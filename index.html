@@ -859,10 +859,10 @@ function pasiriRescue(c){
   spendAction(); talkGradeDown();
   const line0=TATTLE_LINE[T.id].split('{X}').join(fn(c)).split('{P}').join(S.name);
   if(Math.random()<0.45){
-   S.pasiriHidden=1; bond(c.id,-2); updateHud();
+   S.pasiriHidden=1; const affB=S.affinity[c.id]||0; bond(c.id,-2); const loss=affB-(S.affinity[c.id]||0); updateHud();
    const teacherKind=Math.random()<0.5?'頼りない先生':'生徒に甘い先生';
    const teacherText=teacherKind==='頼りない先生'?'チクられた先生は「まあまあ、友達同士仲良くね」と言うだけで、何もしてくれなかった…。':'チクられた先生は'+c.name+'に甘く、「'+c.name+'はそんな子じゃないよ」と取り合ってくれなかった…。';
-   show2(c.img,T.img,T.name+'が先生にチクった', fn(T)+'「'+line0+'」\n\n'+teacherText+'\nパシリはやめさせてもらえず、'+c.name+'はみんなにバレないようにやるようになった。もう注意されることも、チクられることもない…。しかも命令はエスカレートしていく（お使いの金額アップ）。\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
+   show2(c.img,T.img,T.name+'が先生にチクった', fn(T)+'「'+line0+'」\n\n'+teacherText+'\nパシリはやめさせてもらえず、'+c.name+'はみんなにバレないようにやるようになった。もう注意されることも、チクられることもない…。しかも命令はエスカレートしていく（お使いの金額アップ）。\n\n'+(loss>0?'💔 '+c.name+'の好感度-'+loss:'（'+c.name+'の好感度は最低のまま）')+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
     {label:'言うことを聞く（パシリ会話）',next:()=>pasiriTalk(c)},
     {label:'学園生活に戻る',next:()=>hub()}]);
    return true;
@@ -880,7 +880,7 @@ function pasiriRescue(c){
  return false;
 }
 
-const PASIRI_GENDER_START={"crimson": "おい{P}、お前さ、男のくせに頼りなさすぎだろ。へへ、ちょうどいいや。俺のパシリになれよ。買い出しとか、面倒なこと全部やってもらうから。女の子に頼むのは悪いけど、お前なら別にいいだろ", "snake": "あんた、男同士なんだから遠慮はいらねえよな。俺のパシリになれ。買い物行って、荷物持って、俺の言うこと聞いてりゃいいんだよ。文句あんなら、蛇に言いな", "cyan": "{P}、正直に言うね。僕は女の子と仲良くする気はないんだ。でも、使い走りくらいなら役に立つでしょ。僕のパシリになれば、相手にしてあげるよ。ありがたく思ってね", "elf": "女の子と馴れ合う趣味はないんだ。でも、{P}が僕の用事を済ませてくれるなら話は別だよ。パシリとしてなら、そばに置いてあげてもいい。光栄に思うことだね", "glacier": "女に構ってる暇はねえ。けど、お前が俺のパシリになるなら話は別だ。買い出しでも何でもやれ。嫌なら今すぐ消えろ", "abyss": "僕は女の子に興味はないんだ。ただ、雑用をしてくれる手は欲しい。{P}、僕のパシリにならない？ 君にそれ以外の価値があるとは思えないけど", "violetknight": "男と馴れ合うつもりはない。だが、{P}が私のパシリとして働くなら、相手をしてやってもいい。騎士の荷物持ちくらい、男ならできるだろう", "voodoo": "ふふ、{P}。女の子同士で仲良くする気はないの。でも、この子の言いなりになってくれるなら話は別よ。私のパシリになって、色々運んでちょうだい"};
+const PASIRI_GENDER_START={"crimson": "おい{P}、お前さ、男のくせに頼りなさすぎだろ。へへ、ちょうどいいや。俺のパシリになれよ。買い出しとか、面倒なこと全部やってもらうから。女の子に頼むのは悪いけど、お前なら別にいいだろ", "snake": "あんた、男同士なんだから遠慮はいらねえよな。俺のパシリになれ。買い物行って、荷物持って、俺の言うこと聞いてりゃいいんだよ。文句あんなら、蛇に言いな", "cyan": "{P}、正直に言うね。僕は女の子と仲良くする気はないんだ。でも、使い走りくらいなら役に立つでしょ。僕のパシリになれば、相手にしてあげるよ。ありがたく思ってね", "elf": "君みたいな男の人の子と馴れ合う趣味はないんだ。でも、{P}が僕の用事を済ませてくれるなら話は別だよ。パシリとしてなら、そばに置いてあげてもいい。光栄に思うことだね", "glacier": "男に構ってる暇はねえ。けど、お前が俺のパシリになるなら話は別だ。買い出しでも何でもやれ。嫌なら今すぐ消えろ", "abyss": "僕は女の子に興味はないんだ。ただ、雑用をしてくれる手は欲しい。{P}、僕のパシリにならない？ 君にそれ以外の価値があるとは思えないけど", "violetknight": "男と馴れ合うつもりはない。だが、{P}が私のパシリとして働くなら、相手をしてやってもいい。騎士の荷物持ちくらい、男ならできるだろう", "voodoo": "ふふ、{P}。女の子同士で仲良くする気はないの。でも、この子の言いなりになってくれるなら話は別よ。私のパシリになって、色々運んでちょうだい"};
 function pasiriGenderMode(c){
  const pref=CHAR_PREF[c.id], g=CHAR_GENDER[c.id], p=S.gender;
  if(g==='male'&&pref==='likeF')return p==='female'?'never':'eager';
@@ -923,9 +923,9 @@ function pasiriDo(c,E,cost){
  if(cost>0){
   if((S.money||0)>=cost){ S.money-=cost; note+='\n💸 所持金-'+cost+'円（残り '+(S.money||0)+'円）'; }
   else{
-   bond(c.id,-1); S.grade=Math.max(0,S.grade-10);
+   const affB=S.affinity[c.id]||0; bond(c.id,-1); const loss=affB-(S.affinity[c.id]||0); S.grade=Math.max(0,S.grade-10);
    updateHud();
-   show(c.img,c.name+'（パシリ中）', fn(c)+'「'+PASIRI_REACT[c.id].noMoney+'」\n\n所持金が足りず、買ってあげることができなかった…。'+c.name+'は不機嫌になり、なぜか先生にも怒られてしまった。\n\n💔 '+c.name+'の好感度-1（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-13（現在 '+S.grade+'点）　残り行動：'+S.actions+'回　所持金：'+(S.money||0)+'円',[
+   show(c.img,c.name+'（パシリ中）', fn(c)+'「'+PASIRI_REACT[c.id].noMoney+'」\n\n所持金が足りず、買ってあげることができなかった…。'+c.name+'は不機嫌になり、なぜか先生にも怒られてしまった。\n\n'+(loss>0?'💔 '+c.name+'の好感度-'+loss:'（'+c.name+'の好感度は最低のまま）')+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-13（現在 '+S.grade+'点）　残り行動：'+S.actions+'回　所持金：'+(S.money||0)+'円',[
     {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
     {label:'学園生活に戻る',next:()=>hub()}]);
    return;
@@ -934,23 +934,26 @@ function pasiriDo(c,E,cost){
  if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-5;
  if(E.type==='help'){ spendAction(); note+='\n⏰ 手伝いで、さらに1行動消費した'; }
  const pasiriGain=(pasiriGenderMode(c)==='worse'||pasiriGenderMode(c)==='eager')?1:2;
- bond(c.id,pasiriGain);
+ const affBefore=S.affinity[c.id]||0;
+ S.affinity[c.id]=Math.min(30,Math.max(-5,affBefore+pasiriGain));
+ const gained=S.affinity[c.id]-affBefore;
+ const gainNote=gained>0?'💗 '+c.name+'の好感度+'+gained+'（現在 ♥'+(S.affinity[c.id]||0)+'）':'（'+c.name+'の好感度は上がらなかった。現在 ♥'+(S.affinity[c.id]||0)+'）';
  if((S.affinity[c.id]||0)>=20){
   S.pasiri=null; S.quitCount=0; addExPasiri(c); updateHud();
-  show(c.img,c.name, fn(c)+'「'+E.done.split('{P}').join(S.name)+'」\n\n'+fn(c)+'「'+PASIRI_RELEASE[c.id].split('{P}').join(S.name)+'」\n\n従順に命令を聞き続けたあなたは、'+c.name+'に解放された。\nだが、'+c.name+'はもうあなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n💗 '+c.name+'の好感度+'+pasiriGain+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+note,[
+  show(c.img,c.name, fn(c)+'「'+E.done.split('{P}').join(S.name)+'」\n\n'+fn(c)+'「'+PASIRI_RELEASE[c.id].split('{P}').join(S.name)+'」\n\n従順に命令を聞き続けたあなたは、'+c.name+'に解放された。\nだが、'+c.name+'はもうあなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n'+gainNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+note,[
    {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
  if(Math.random()<0.3){ S.grade=Math.max(0,S.grade-20); note+='\n😱 パシリをしている所を先生に見つかり、めちゃくちゃ怒られた！ 成績ポイント-20'; }
  updateHud();
- show(c.img,c.name+'（パシリ中）', fn(c)+'「'+E.done.split('{P}').join(S.name)+'」\n\n💗 '+c.name+'の好感度+'+pasiriGain+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+note,[
+ show(c.img,c.name+'（パシリ中）', fn(c)+'「'+E.done.split('{P}').join(S.name)+'」\n\n'+gainNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+note,[
   {label:'続けて'+fn(c)+'の言うことを聞く',next:()=>pasiriTalk(c)},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function pasiriRefuse(c){
- spendAction(); talkGradeDown(); bond(c.id,-2); updateHud();
- show(c.img,c.name+'（パシリ中）', fn(c)+'「'+PASIRI_REACT[c.id].refuse+'」\n\n'+c.name+'は明らかに不機嫌になった。\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
+ spendAction(); talkGradeDown(); const affB=S.affinity[c.id]||0; bond(c.id,-2); const loss=affB-(S.affinity[c.id]||0); updateHud();
+ show(c.img,c.name+'（パシリ中）', fn(c)+'「'+PASIRI_REACT[c.id].refuse+'」\n\n'+c.name+'は明らかに不機嫌になった。\n\n'+(loss>0?'💔 '+c.name+'の好感度-'+loss:'（'+c.name+'の好感度は最低のまま）')+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
   {label:'やっぱり言うことを聞く',next:()=>pasiriTalk(c)},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
@@ -967,9 +970,9 @@ function pasiriQuit(c){
   return;
  }
  if(style==='never'||(style==='stubborn'&&S.quitCount<2)){
-  S.quitCount++; bond(c.id,-2); updateHud();
+  S.quitCount++; const affB=S.affinity[c.id]||0; bond(c.id,-2); const loss=affB-(S.affinity[c.id]||0); updateHud();
   const line=(S.quitCount===1?PASIRI_QUIT[c.id].quitRefuse1:PASIRI_QUIT[c.id].quitRefuse2).split('{P}').join(S.name);
-  show(c.img,c.name+'（パシリ中）', fn(c)+'「'+line+'」\n\n'+c.name+'は、パシリをやめさせてくれない…。'+(style==='never'?'このままでは、ずっと抜け出せなさそうだ。好感度をすごく高くすれば、解放してくれるかもしれないが…。':'何度も言えば、いつかはやめさせてくれるかもしれないが…。')+'\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
+  show(c.img,c.name+'（パシリ中）', fn(c)+'「'+line+'」\n\n'+c.name+'は、パシリをやめさせてくれない…。'+(style==='never'?'このままでは、ずっと抜け出せなさそうだ。好感度をすごく高くすれば、解放してくれるかもしれないが…。':'何度も言えば、いつかはやめさせてくれるかもしれないが…。')+'\n\n'+(loss>0?'💔 '+c.name+'の好感度-'+loss:'（'+c.name+'の好感度は最低のまま）')+'（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
    {label:'言うことを聞く（パシリ会話）',next:()=>pasiriTalk(c)},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
@@ -1069,7 +1072,7 @@ function talkTo(c,bypassRelMenu){
   spendAction(); talkGradeDown(); updateHud();
   show(c.img,c.name, fn(c)+'「'+pasiriStartLine(c)+'」\n\n'+c.name+'に、パシリとして利用されそうだ…。言うことを聞けば相手にしてくれるが、他のクラスメイトは通常の会話をしてくれなくなり、お金も行動も成績も減っていく。\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
    {label:'言うことを聞く（パシリになる）',next:()=>{ S.actions++; S.grade+=3; startPasiri(c); }},
-   {label:'きっぱり断る',next:()=>{ bond(c.id,-2); updateHud(); show(c.img,c.name, fn(c)+'「'+PASIRI_REACT[c.id].offerRefused+'」\n\n'+c.name+'は興味を失ったように去っていった。\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）　残り行動：'+S.actions+'回',[{label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); }}]);
+   {label:'きっぱり断る',next:()=>{ const affB=S.affinity[c.id]||0; bond(c.id,-2); const loss=affB-(S.affinity[c.id]||0); updateHud(); show(c.img,c.name, fn(c)+'「'+PASIRI_REACT[c.id].offerRefused+'」\n\n'+c.name+'は興味を失ったように去っていった。\n\n'+(loss>0?'💔 '+c.name+'の好感度-'+loss:'（'+c.name+'の好感度は最低のまま）')+'（現在 ♥'+(S.affinity[c.id]||0)+'）　残り行動：'+S.actions+'回',[{label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); }}]);
   return;
  }
  const att=gradeAttitude(c), rankNow=myRank();
