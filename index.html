@@ -559,7 +559,7 @@ function approachChance(c){
  if(st==='never')return 0;
  let p=st==='pushy'?0.20:st==='blocker'?0.18:st==='friendly'?0.09:0.02;
  const aff=S.affinity[c.id]||0;
- if(likeMFemale(c)&&!relOf(c.id))return aff<0?0.016:0.04;
+ if(likeMismatch(c)&&!relOf(c.id))return aff<0?0.016:0.04;
  if(relOf(c.id))p+=0.12;
  if(aff>=20)p+=0.06; else if(aff>=10)p+=0.03;
  if(aff<0)p*=0.4;
@@ -625,12 +625,12 @@ function approachResult(c,ch,idx){
  if(ch.k==='good'){ const gained=bond(c.id,2); S.score+=5; eff='好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）'; }
  else if(ch.k==='bad'){ const lost=bond(c.id,-1); eff='好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）'; }
  else eff='好感度は変わらなかった（現在 '+affText(c.id)+'）';
- if(APPROACH_STYLE[c.id]==='blocker'&&!likeMFemale(c))S.followBlock={id:c.id,day:S.day};
+ if(APPROACH_STYLE[c.id]==='blocker'&&!likeMismatch(c))S.followBlock={id:c.id,day:S.day};
  let dozeNote='';
  if(sleepRoll()){ bond(c.id,-1); dozeNote='\n😴 睡眠不足で、'+c.name+'と話している最中に寝てしまった…（好感度-1）'; }
  updateHud();
  const late=S.actions<=0;
- show(c.img,c.name,ch.reply.split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+((APPROACH_STYLE[c.id]==='blocker'&&!likeMFemale(c))?'\n（'+c.name+'がついてきている…。他の子と話そうとすると邪魔されそうだ）':''),
+ show(c.img,c.name,ch.reply.split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+((APPROACH_STYLE[c.id]==='blocker'&&!likeMismatch(c))?'\n（'+c.name+'がついてきている…。他の子と話そうとすると邪魔されそうだ）':''),
   late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
    {label:(S.place==='library'?'図書室に戻る':S.place==='visit'?'部屋の前に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
@@ -1009,13 +1009,20 @@ function exPasiriTalk(c){
 const JEALOUS_LINE={
 rose:'ロゼリア「あら、{P}。{T}と随分仲がいいのね。ピクも気にしているわ。……私の前で、そんなに楽しそうにしないでくださらない？」',
 melty:'ミラ「{P}、{T}と何話してたの？ わたしより{T}のほうがいいの？ ……ねえ、こっち見て」ミラは袖を掴んで、離そうとしない。',
-verde:'エメラ「ふふ、{P}。{T}と仲良くしてるの、見てたわよ。私の目を見て、本当の気持ちを教えて？」エメラは回り込んで、紫の瞳でじっと見つめてくる。'};
-function jealousInterrupt(blocker,target){
+verde:'エメラ「ふふ、{P}。{T}と仲良くしてるの、見てたわよ。私の目を見て、本当の気持ちを教えて？」エメラは回り込んで、紫の瞳でじっと見つめてくる。',
+ignis:'イグニス「おい、{P}。{T}と何話してんだ。俺の前で楽しそうにすんな」',
+crimson:'セイン「{P}、{T}と随分仲いいね。……俺のほうが、{T}のこと分かってるけど」',
+snake:'セト「は？ {P}、{T}と何してんの。身の程知らずだね」'};
+const MALICIOUS_LINE={
+ignis:'イグニス「{T}、こんなやつのどこがいいんだ？ 俺のほうが絶対いいだろ」イグニスは{P}を睨みつけて、{T}の前に立ちはだかった。',
+crimson:'セイン「{T}、こんなやつと付き合って楽しい？ 俺ならもっと大事にするのに」セインは笑っているが、目が笑っていない。',
+snake:'セト「{T}、こんなやつのどこがいいんだか。見る目ないね」セトは{P}を一瞥して、鼻で笑った。'};
+function jealousInterrupt(blocker,target,malicious){
  const opts=[
   {label:'「誤解だよ、ただ話してただけ」',k:'good'},
   {label:'「ごめん、少しだけ話させて」',k:'normal'},
   {label:'「関係ないでしょ」',k:'bad'}];
- show(blocker.img,blocker.name,'（'+target.name+'と仲良くしているのを見て、'+blocker.name+'が嫉妬して割り込んできた！）\n\n'+JEALOUS_LINE[blocker.id].split('{P}').join(S.name).split('{T}').join(target.name)+'\n\nどうする？（邪魔されて1行動を消費）',
+ show(blocker.img,blocker.name,'（'+target.name+'と仲良くしているのを見て、'+blocker.name+'が'+(malicious?'悪意むき出しで':'嫉妬して')+'割り込んできた！）\n\n'+(malicious&&MALICIOUS_LINE[blocker.id]?MALICIOUS_LINE[blocker.id]:JEALOUS_LINE[blocker.id]).split('{P}').join(S.name).split('{T}').join(target.name)+'\n\nどうする？（邪魔されて1行動を消費）',
   opts.map(o=>({label:o.label,next:()=>{
     if(dayGuard())return;
     spendAction(); markTalk(blocker); addStat('talk'); talkGradeDown(); charGradeDown(blocker);
@@ -1048,6 +1055,14 @@ function talkTo(c,bypassRelMenu){
      const b=jealous[Math.floor(Math.random()*jealous.length)];
      if(!S.jealousDay)S.jealousDay={}; S.jealousDay[b.id]=S.day;
      jealousInterrupt(b,c); return;
+   }
+ }
+ if(!bypassRelMenu&&!S.pasiri&&S.gender==='male'&&CHAR_GENDER[c.id]==='female'&&((S.affinity[c.id]||0)>=8||relOf(c.id))){
+   const jealous=freeRoster().filter(x=>['ignis','crimson','snake'].includes(x.id)&&x.id!==c.id&&(!S.jealousDay||S.jealousDay[x.id]!==S.day)&&(S.affinity[x.id]||0)>-5&&!isExPasiriId(x.id)&&!(S.disgustNever&&S.disgustNever[x.id]));
+   if(jealous.length&&Math.random()<(relOf(c.id)==='lover'?0.60:0.35)){
+     const b=jealous[Math.floor(Math.random()*jealous.length)];
+     if(!S.jealousDay)S.jealousDay={}; S.jealousDay[b.id]=S.day;
+     jealousInterrupt(b,c,relOf(c.id)==='lover'); return;
    }
  }
  if(!S.pasiri && isExPasiriId(c.id)){ exPasiriTalk(c); return; }
@@ -3222,7 +3237,7 @@ function maybeLibInvite(roster){
  const cands=roster.filter(c=>LIB_DATA[c.id]&&LIB_DATA[c.id].invite&&!libBlockedTalk(c)).sort(()=>Math.random()-0.5);
  for(const c of cands){
    if(relOf(c.id)==='lover'&&loverEventCheck(c)){ markTalk(c); return true; }
-   let p=likeMFemale(c)&&!relOf(c.id)?0.04:(APPROACH_STYLE[c.id]==='blocker'||APPROACH_STYLE[c.id]==='pushy'?0.15:0.12);
+   let p=likeMismatch(c)&&!relOf(c.id)?0.04:(APPROACH_STYLE[c.id]==='blocker'||APPROACH_STYLE[c.id]==='pushy'?0.15:0.12);
    if(relOf(c.id))p+=0.1;
    if((S.affinity[c.id]||0)>=10)p+=0.05;
    if(Math.random()<p){ libInvite(c); return true; }
@@ -3428,6 +3443,14 @@ function visitRoom(c){
      const b=jealous[Math.floor(Math.random()*jealous.length)];
      if(!S.jealousDay)S.jealousDay={}; S.jealousDay[b.id]=S.day;
      jealousInterrupt(b,c); return;
+   }
+ }
+ if(!S.pasiri&&S.gender==='male'&&CHAR_GENDER[c.id]==='female'&&((S.affinity[c.id]||0)>=8||relOf(c.id))){
+   const jealous=freeRoster().filter(x=>['ignis','crimson','snake'].includes(x.id)&&x.id!==c.id&&(!S.jealousDay||S.jealousDay[x.id]!==S.day)&&(S.affinity[x.id]||0)>-5&&!isExPasiriId(x.id)&&!(S.disgustNever&&S.disgustNever[x.id]));
+   if(jealous.length&&Math.random()<(relOf(c.id)==='lover'?0.60:0.35)){
+     const b=jealous[Math.floor(Math.random()*jealous.length)];
+     if(!S.jealousDay)S.jealousDay={}; S.jealousDay[b.id]=S.day;
+     jealousInterrupt(b,c,relOf(c.id)==='lover'); return;
    }
  }
  if(S.pasiri&&S.pasiri!==c.id){ pasiriBlocked(c); return; }
