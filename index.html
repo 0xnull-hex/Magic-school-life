@@ -2856,10 +2856,17 @@ const GRADE_BASE={cyan:[985,7],mono:[970,7],scholarblue:[958,6],chrono:[945,6],v
 const MAGIC_POWER={ruby:95,ignis:90,volt:88,glacier:85,violetknight:90,void:92,fallen:85,snake:88,ember:85,aegis:80,elf:85,abyss:88,shadowwolf:86,crimson:84,cyan:78,mono:60,scholarblue:45,chrono:70,verde:72,blackrose:86,rose:65,necro:80,seraph:75,alchemist:55,lily:50,aqualily:68,prim:66,ghost:62,voodoo:74,melty:58,catlantern:60,dream:52,spiral:48,prism:64,demonpink:70};
 function gradePoints(c){ const g=GRADE_BASE[c.id]||[500,2]; return g[0]+((S.day||1)-1)*g[1]*3+(((MAGIC_POWER[c.id]||60)-60)*2)-((S.gradePenalty&&S.gradePenalty[c.id])||0); }
 function charGradeDown(c){ if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+3; }
-function gradeRanking(){ const list=chars.map(c=>({name:c.name,pts:gradePoints(c),me:false})); list.push({name:S.name+'（あなた）',pts:(S.grade===undefined?650:S.grade),me:true}); list.sort((a,b)=>b.pts-a.pts); return list; }
+function examRankSum(){ return EXAM_ELEMENTS.reduce((a,e)=>a+examRankIdx(e.id),0); }
+function exploreAlloc(){ ensurePlayerStats(); const st=STAT_KEYS.reduce((a,k)=>a+Math.max(0,(S.playerStats[k]||10)-10),0); const el=Object.values(S.elemLv||{}).reduce((a,v)=>a+Math.max(0,v||0),0); return st+el; }
+function practicalBonus(){ const ex=examRankSum(), al=exploreAlloc(); return 4*Math.min(ex,al,40)+Math.min(ex,10)+Math.min(al,10); }
+function gradeCap(){ const pts=chars.map(c=>gradePoints(c)).sort((a,b)=>b-a); return pts[10]+10+practicalBonus(); }
+function playerGradePts(){ return Math.min(S.grade===undefined?650:S.grade, gradeCap()); }
+function gradeCapped(){ return (S.grade===undefined?650:S.grade)>gradeCap(); }
+function gradeCapNote(){ if(!gradeCapped())return ''; return '\n\n📕 座学ポイントは'+S.grade+'点ありますが、実技評価が伴っていないため、成績は'+gradeCap()+'点までしか認められません。「座学だけ優秀で、実技は苦手」という扱いです。10位以内に入るには、探索で敵を倒してステータスを上げることと、魔法実技試験でランクを上げることの両方が必要です（実技試験ランク合計 '+examRankSum()+'／探索ステータス振り分け '+exploreAlloc()+'）。'; }
+function gradeRanking(){ const list=chars.map(c=>({name:c.name,pts:gradePoints(c),me:false})); list.push({name:S.name+'（あなた）',pts:playerGradePts(),me:true}); list.sort((a,b)=>b.pts-a.pts); return list; }
 function myRank(){ return gradeRanking().findIndex(x=>x.me)+1; }
 function showGrades(){ const list=gradeRanking(); const lines=list.map((x,i)=>{ const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'　'; return medal+(i+1)+'位　'+x.name+'　'+x.pts+'点'+(x.me?'　◀ あなた':''); }).join('\n');
- show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n成績は勉強だけでなく魔法の強さも影響します。頭が良くて強い者だけが上位に立てます。5位以内は特待生、1位は首席です。\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
+ show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n成績は勉強だけでなく魔法の強さも影響します。授業で全問正解を続けても、探索で敵を倒してステータスを上げ、魔法実技試験も受けなければ10位以内には入れません。座学だけでは「座学だけ優秀で、実技は苦手」という扱いになります。頭が良くて強い者だけが上位に立てます。5位以内は特待生、1位は首席です。\nあなたの座学ポイント：'+(S.grade===undefined?650:S.grade)+'点／実技評価による上限：'+gradeCap()+'点（実技試験ランク合計 '+examRankSum()+'、探索ステータス振り分け '+exploreAlloc()+'）'+gradeCapNote()+'\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
 function normalizeLessonSeen(){ if(!S.lessonSeen||typeof S.lessonSeen!=='object')S.lessonSeen={}; if(!S.lessonLast||typeof S.lessonLast!=='object')S.lessonLast={}; if(!S.lessonPending||typeof S.lessonPending!=='object')S.lessonPending={}; LESSONS.forEach(L=>{ const n=(S.lessons&&S.lessons[L.id])||0; if(!Array.isArray(S.lessonSeen[L.id])){ S.lessonSeen[L.id]=n>=5?[0,1,2,3,4]:Array.from({length:n},(_,i)=>i); if(n>0&&S.lessonLast[L.id]===undefined)S.lessonLast[L.id]=(n-1)%5; } S.lessonSeen[L.id]=[...new Set(S.lessonSeen[L.id].filter(i=>Number.isInteger(i)&&i>=0&&i<L.qs.length))]; }); }
 function lessonMenu(){
  if(dayGuard())return;
@@ -2907,7 +2914,7 @@ function lessonResult(L,correct,Q,qIdx){
  show('', T.name+'（'+L.subject+' Lv.'+S.lessons[L.id]+'）',
   (correct?Q.out+'\n\n小テスト正解！ スコア+15':(TEACHER_WRONG[L.teacher]||(T.name+'「そこは違いますね。授業ノートを見直しておきなさい」')))
   +(lessonBond?'\n\n一緒に受けた生徒・'+st.name+'との好感度'+(lessonGained>0?'+'+lessonGained:(prefMatch(st.id)<0?'は上がらなかった（'+PREF_LABEL[CHAR_PREF[st.id]]+'で距離を置かれているようだ）':'は上がらなかった'))+'　':(isExPasiriId(L.student)?'\n\n一緒に受けた生徒・'+st.name+'は、あなたを「元パシリ」としか見ておらず、目も合わせなかった…（好感度は上がらない）　':(S.pasiri&&S.pasiri!==L.student)?'\n\n一緒に受けた生徒・'+st.name+'は、パシリをしているあなたとは距離を置いていた…（好感度は上がらない）　':'\n\n一緒に受けた生徒・'+st.name+'は、あなたと距離を置いていて目も合わせなかった…（好感度は上がらない）　'))+L.subject+'の受講回数：'+S.lessons[L.id]+'回目　MP+10回復'
-   +lessonSleepNote+(friendBonus?'\n🤝 親友の'+st.name+'と教え合いながら受けたので、成績ポイント+5！':'')+'\n\n📊 成績ポイント '+(((correct?10:-8)+friendBonus)>=0?'+':'')+((correct?10:-8)+friendBonus)+(friendBonus?'（授業'+(correct?'+10':'-8')+'＋親友ボーナス+5）':'')+'（現在 '+S.grade+'点）　成績順位：'+rankBefore+'位 → '+rankAfter+'位　残り行動：'+S.actions+'回',
+   +lessonSleepNote+(friendBonus?'\n🤝 親友の'+st.name+'と教え合いながら受けたので、成績ポイント+5！':'')+'\n\n📊 成績ポイント '+(((correct?10:-8)+friendBonus)>=0?'+':'')+((correct?10:-8)+friendBonus)+(friendBonus?'（授業'+(correct?'+10':'-8')+'＋親友ボーナス+5）':'')+'（現在 '+S.grade+'点）　成績順位：'+rankBefore+'位 → '+rankAfter+'位　残り行動：'+S.actions+'回'+gradeCapNote(),
   [{label:'他の授業を受ける',next:()=>lessonMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
