@@ -712,11 +712,104 @@ function blockerInterrupt(blocker,target,cont){
 }
 
 function backToTalkPlace(){ if(S.place==='library')library(); else if(S.place==='visit')visitMenu(); else freeTime(); }
+
+const CHAR_GIFT_DATA={"ruby": {"line": "ルビア「あんたにやるよ、{I}。あたしにはもういらないけど、捨てるのもったいなくてさ」", "item": "欠けた竜の爪の先"}, "cyan": {"line": "シアン「{P}、{I}を作ってきたよ。全部食べてくれると嬉しいな。……味の感想、後で聞かせて」", "item": "ハーブ入りスープ"}, "rose": {"line": "ロゼリア「{P}、{I}を差し上げるわ。ピクが選んだのよ。きっと似合うと思うけれど、いかがかしら」", "item": "黒薔薇の香水"}, "ignis": {"line": "イグニス「おい{P}、{I}やるよ。俺の炎で焼いたんだ。……使い道は自分で考えろ」", "item": "焦げた木炭"}, "crimson": {"line": "セイン「{P}、{I}作ってきた。俺の自信作だから、残さず食べてよ」", "item": "赤い実のタルト"}, "volt": {"line": "ライガ「{P}、{I}やる。静電気が溜まってて面白いだろ。……まあ、ゴミだけどな」", "item": "切れた電線の束"}, "void": {"line": "ノクト「……渡す物は、ない。……俺に、期待するな」", "item": ""}, "mono": {"line": "ハル「{P}、これをあげるよ。{I}だ。僕が検算に使っているのと同じ物だから、勉強の役に立つはずだ」", "item": "精密な計算尺"}, "melty": {"line": "ミラ「{P}、はい♡ わたしが作った{I}だよ。わたしだけを見て、全部食べてね」", "item": "手作りチョコレートケーキ"}, "necro": {"line": "モルガ「……{P}、これ。{I}を、作ったの。……温かいうちに、食べて」", "item": "きのこのクリームスープ"}, "fallen": {"line": "ルカ「{P}、いいもの拾ったからやるよ。{I}だ。……たぶん、何かの役には立つんじゃないかな」", "item": "曲がって錆びた釘"}, "elf": {"line": "シルヴェ「{P}、僕から物を贈る習慣はないよ。用があるなら、言葉で済ませてくれるかな」", "item": ""}, "chrono": {"line": "ティオ「{P}、これをどうぞ。{I}です。時間を大切にしてくれる人に、持っていてほしいんです」", "item": "銀の懐中時計"}, "glacier": {"line": "レイ「{P}、俺から物をやる理由がない。欲しいものは自分で手に入れろ」", "item": ""}, "blackrose": {"line": "ヴェル「{P}さん、申し訳ありません。私からお渡しできるものはございません。……期待させてしまいましたら、すみません」", "item": ""}, "seraph": {"line": "セラフィ「{P}さん、よかったら召し上がってください。{I}を作ってみたんです。お口に合えば嬉しいです」", "item": "白百合ハーブのシチュー"}, "ember": {"line": "フレア「あんた、これあげる！ {I}！ ……え、ゴミじゃないよ？ コエンが拾ってきた宝物なんだから！」", "item": "焦げて真っ黒な小石"}, "ghost": {"line": "ミコ「……{P}、これ……。{I}を、作ったの。……食べて、くれる……？」", "item": "青い炎で温めたおにぎり"}, "dream": {"line": "ネム「{P}……これ、あげる……。{I}……作りながら、寝ちゃったけど……たぶん、美味しい……」", "item": "星型のホットケーキ"}, "snake": {"line": "セト「ほら、あんたにやるよ。{I}。俺が作ったんだ、残さず食えよ」", "item": "特製スパイスカレー"}, "aegis": {"line": "ユーリ「{P}、これを受け取ってくれ。{I}だ。君が危険な目に遭ったとき、きっと役に立つはずだ」", "item": "聖なる盾の加護のお守り"}, "verde": {"line": "エメラ「{P}、私の目を見て。……ふふ、素直ね。ご褒美に{I}をあげるわ。私の前で、全部食べてちょうだい」", "item": "手作りのハーブクッキー"}, "violetknight": {"line": "ヴィオラ「{P}、これを受け取ってくれ。{I}だ。騎士として、信頼する者にこそ良い装備を渡したい」", "item": "ミスリル製の護身短剣"}, "catlantern": {"line": "フェリ「にゃは、{P}にプレゼントだよ！ ほら、{I}。僕が大事に集めてた宝物なんだからね」", "item": "拾った空き缶のプルトップ"}, "voodoo": {"line": "ラヴィ「ふふ、{P}。あなたのためだけに焼いたのよ、{I}を。残さず食べてくれるわよね」", "item": "手作りのベリータルト"}, "aqualily": {"line": "リーリア「……{P}に、渡せるものは……ないの。……ごめんなさい。……私のものは、水に流れてしまうから」", "item": ""}, "prim": {"line": "プリム「{P}様、申し訳ございません。星が今は贈り物の時ではないと告げていますので、私からはお渡しできません」", "item": ""}, "abyss": {"line": "カイ「{P}に渡すものなんてないよ。僕のものは深海の底に沈めてあるし、君にくれてやる理由もない」", "item": ""}, "alchemist": {"line": "{P}、これをあげるよ。私が調合した{I}だ。どんな傷にも効くはずだから、大事に使ってね", "item": "万能薬エリクサー"}, "prism": {"line": "{P}、見て見て！ これ、{I}だよ。光に当てると虹色に輝くの。{P}にぴったりだと思って持ってきたんだ", "item": "虹色に光る結晶"}, "demonpink": {"line": "{P}、僕が心を込めて作った{I}です。どうか食べてください。{P}のためだけに作ったんですから", "item": "ハート型のピンククッキー"}, "lily": {"line": "{P}……これ、{I}です。……体に優しい味付けにしたので、よかったら食べてください", "item": "百合の花びら入り野菜スープ"}, "shadowwolf": {"line": "……俺は、そういうのやらない。悪いな", "item": ""}, "scholarblue": {"line": "{P}、これを渡しておくよ。{I}だ。貴重な資料だから、読み終わったら感想を聞かせてほしいな", "item": "古代魔法書の写本"}, "spiral": {"line": "{P}、これあげる。{I}なんだけど……なんか、捨てるのもったいなくてさ", "item": "ぐちゃぐちゃに丸めた失敗作のスケッチ"}};
+const CHAR_GIFT_STYLE={"ruby": "trash", "cyan": "drug", "rose": "good", "ignis": "trash", "crimson": "drug", "volt": "trash", "void": "never", "mono": "good", "melty": "drug", "necro": "drug", "fallen": "trash", "elf": "never", "chrono": "good", "glacier": "never", "blackrose": "never", "seraph": "cook", "ember": "trash", "ghost": "cook", "dream": "cook", "snake": "drug", "aegis": "good", "verde": "drug", "violetknight": "good", "catlantern": "trash", "voodoo": "drug", "aqualily": "never", "prim": "never", "abyss": "never", "alchemist": "good", "prism": "good", "demonpink": "drug", "lily": "cook", "shadowwolf": "never", "scholarblue": "good", "spiral": "trash"};
+function maybeCharGift(roster){
+ if(S.pasiri||isSick())return false;
+ const key=S.day+'-'+timeSlot();
+ if(S.charGiftKey===key)return false;
+ S.charGiftKey=key; saveGame();
+ const cands=roster.filter(c=>{
+   const aff=S.affinity[c.id]||0;
+   return CHAR_GIFT_STYLE[c.id]!=='never'&&aff>-5&&!isExPasiriId(c.id)
+     &&!(S.disgustNever&&S.disgustNever[c.id])&&!isDistanced(c.id)&&!isColdExLover(c.id)
+     &&!(likeMismatch(c)&&!relOf(c.id));
+ }).sort(()=>Math.random()-0.5);
+ for(const c of cands){
+   const aff=S.affinity[c.id]||0, st=CHAR_GIFT_STYLE[c.id];
+   let p=st==='trash'?0.10:st==='drug'?0.07:0.08;
+   if(aff>=20)p+=0.06; else if(aff>=10)p+=0.03;
+   if(relOf(c.id))p+=0.05;
+   if(aff<0)p*=0.3;
+   if(Math.random()<p){ charGiftScene(c); return true; }
+ }
+ return false;
+}
+function charGiftScene(c){
+ const st=CHAR_GIFT_STYLE[c.id], d=CHAR_GIFT_DATA[c.id];
+ const head='（'+c.name+'が、いきなりプレゼントを渡してきた！）\n\n'+d.line.split('{P}').join(S.name).split('{I}').join(d.item);
+ markTalk(c);
+ if(st==='good'){
+   const items=['candy','quill','bouquet','clover','moon','bookmark','amulet','hourglass'];
+   const item=items[Math.floor(Math.random()*items.length)];
+   gainItem(item);
+   const gained=bond(c.id,1);
+   updateHud();
+   show(c.img,c.name,head+'\n\n🎁 '+d.item+'を受け取った！（アイテム欄に追加された）\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',[
+    {label:'談話室に戻る',next:()=>backToTalkPlace()},
+    {label:'学園生活に戻る',next:()=>hub()}]);
+   return;
+ }
+ if(st==='trash'){
+   show(c.img,c.name,head+'\n\n（どう見てもゴミだ…。どうする？）',[
+    {label:'ありがとう、大事にするね',next:()=>{
+       const gained=bond(c.id,2); updateHud();
+       show(c.img,c.name,'（'+c.name+'は嬉しそうだ。ゴミはそっと処分した）\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',[
+        {label:'談話室に戻る',next:()=>backToTalkPlace()},
+        {label:'学園生活に戻る',next:()=>hub()}]);
+    }},
+    {label:'これ、ゴミじゃん',next:()=>{
+       const lost=bond(c.id,-2); updateHud();
+       show(c.img,c.name,'（'+c.name+'はむっとした顔で去っていった）\n\n'+c.name+'の好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）',[
+        {label:'談話室に戻る',next:()=>backToTalkPlace()},
+        {label:'学園生活に戻る',next:()=>hub()}]);
+    }}]);
+   return;
+ }
+ // cook / drug
+ show(c.img,c.name,head+'\n\n（手料理だ。食べるまで、何が起こるか分からない…）',[
+  {label:'その場で食べる',next:()=>eatCharCooking(c,st)},
+  {label:'ありがとう、後で食べるね',next:()=>{
+     const gained=bond(c.id,1); updateHud();
+     show(c.img,c.name,'（'+d.item+'を受け取った。……結局、食べる勇気が出ずに処分した）\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',[
+      {label:'談話室に戻る',next:()=>backToTalkPlace()},
+      {label:'学園生活に戻る',next:()=>hub()}]);
+  }},
+  {label:'ごめん、遠慮する',next:()=>{
+     const lost=bond(c.id,-2); updateHud();
+     show(c.img,c.name,'（'+c.name+'は寂しそうに手料理を下げた）\n\n'+c.name+'の好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）',[
+      {label:'談話室に戻る',next:()=>backToTalkPlace()},
+      {label:'学園生活に戻る',next:()=>hub()}]);
+  }}]);
+}
+function eatCharCooking(c,st){
+ let text;
+ if(st==='cook'){
+   S.hp=Math.min(S.maxHp,S.hp+25); S.mp=Math.min(S.maxMp,S.mp+20);
+   const gained=bond(c.id,2);
+   text='（美味しい！ 普通の、温かい手料理だった）\n\nHP+25、MP+20回復した。\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）';
+ }else{
+   const r=Math.random();
+   if(r<0.2){ const gained=bond(c.id,5); text='（食べた途端、胸がドキドキして'+c.name+'のことしか考えられなくなった…。何か薬が混ぜられていたようだ）\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）'; }
+   else if(r<0.4){ S.actions=Math.max(0,S.actions-2); S.dayActionsUsed=(S.dayActionsUsed||0)+2; text='（急に眠くなって、その場で寝てしまった…。睡眠薬が混ぜられていたようだ）\n\n行動を2回分、無駄にしてしまった。残り行動：'+S.actions+'回'; }
+   else if(r<0.6){ S.hp=Math.max(1,S.hp-20); S.sickUntil=S.day+3; text='（お腹が痛くなってきた…。変な薬が混ぜられていたようだ）\n\nHP-20。3日間、体調不良で寮の自室で眠る以外の行動ができなくなった。'; }
+   else if(r<0.8){ S.grade=Math.max(0,S.grade-15); text='（頭がぼんやりして、勉強したことが頭から抜けていく…。忘れ薬が混ぜられていたようだ）\n\n成績ポイント-15（現在 '+S.grade+'点）'; }
+   else { S.hp=S.maxHp; S.mp=S.maxMp; const gained=bond(c.id,2); text='（体がぽかぽかして、力がみなぎってきた！ どうやら滋養強壮の薬が混ぜられていたようだ）\n\nHP・MP全回復。\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）'; }
+ }
+ updateHud();
+ const late=S.actions<=0;
+ show(c.img,c.name,text,late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+  {label:'談話室に戻る',next:()=>backToTalkPlace()},
+  {label:'学園生活に戻る',next:()=>hub()}]);
+}
+
 function freeTime(){
  if(dayGuard())return;
  S.place='free';
  updateHud();
  const slotNow=timeSlot(); const rosterNow=freeRoster();
+ if(maybeCharGift(rosterNow))return;
  if(maybeApproach(rosterNow))return;
  const followC=(S.followBlock&&S.followBlock.day===S.day)?chars.find(x=>x.id===S.followBlock.id):null;
  const followNote=followC?'\n（'+followC.name+'がついてきている…。他の子と話そうとしたり、二人の会話に混ざろうとすると邪魔されそうだ）':'';
@@ -2782,7 +2875,7 @@ function lessonResult(L,correct,Q){
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
 let expelled=false;
-function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','moralsCount','dormBan','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','charGiftKey','moralsCount','dormBan','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadSaveData(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function resumeGame(){ const d=loadSaveData(); if(!d||!d.name) return; S={name:'あなた',school:'魔法学園',score:0,grade:650,actions:10,money:1000,pasiri:null,pasiriCount:0,gradePenalty:{},hp:100,maxHp:100,mp:60,maxMp:60,potions:3,affinity:{},talked:{},talkCount:{},support:null,day:1,mode:'hub',freeReturn:'hub',lessons:{},attended:{},lessonTotal:0,pairTalk:0,lastPair:'',relationship:{},storySeen:{},relDay:{},relMenuDay:{},relSeen:{},items:{},itemFlags:{},dayActionsUsed:0}; Object.keys(d).forEach(k=>S[k]=d[k]); S.mode='hub'; S.freeReturn='hub'; S.support=null; chars.forEach(c=>{ if(S.affinity[c.id]===undefined) S.affinity[c.id]=0; if(S.affinity[c.id]>30)S.affinity[c.id]=30; }); if(!S.relationship)S.relationship={}; if(!S.storySeen)S.storySeen={}; if(!S.relSeen)S.relSeen={}; if(!S.items)S.items={}; if(!S.itemFlags)S.itemFlags={}; if(!S.gender)S.gender=playerGenderSel||'male'; if(!S.sameSexSeen)S.sameSexSeen={}; if(!S.sameSexSkip)S.sameSexSkip={}; if(!S.weatherCount)S.weatherCount={}; if(!S.disgustNever)S.disgustNever={}; if(!S.distancedUntil)S.distancedUntil={}; if(!S.loverSince)S.loverSince={}; if(!S.exLover)S.exLover={}; if(!S.cheatCount)S.cheatCount={}; if(!S.breakCooldown)S.breakCooldown={}; if(!S.loverRollDay)S.loverRollDay={}; if(!S.gifts)S.gifts={}; if(!S.stats)S.stats={}; if(!S.quests)S.quests=[]; chars.forEach(c=>{ if(relOf(c.id)==='lover'&&CHAR_GENDER[c.id]===S.gender)S.relationship[c.id]='friend'; }); normalizeExPasiri(); $('title').classList.add('hidden'); $('gallery').classList.add('hidden'); $('game').classList.remove('hidden'); updateHud(); hub(); }
 function deleteSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} $('resumeArea').classList.add('hidden'); }
