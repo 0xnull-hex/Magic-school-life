@@ -256,6 +256,7 @@ function normalizeBestFriend(){ if(!S||!S.relationship)return; chars.forEach(c=>
 function relTag(id){ const r=relOf(id); return r?(' '+REL_TYPES[r].icon+REL_TYPES[r].label):''; }
 function affText(id){ const a=(S.affinity[id]||0); return '♥'+a+(a>=affCap(id)?' MAX':''); }
 function loverChar(exceptId){ return chars.find(c=>c.id!==exceptId&&relOf(c.id)==='lover'&&!isGone(c.id))||null; }
+function deathIncident(){ return !!(typeof S!=='undefined'&&S&&S.miraIncident&&S.miraIncident.type==='death'); }
 function normalizeGone(){ if(!S)return; if(!S.deadChars)S.deadChars={}; if(!S.goneChars)S.goneChars={};
  if(!S.miraIncident&&S.goneChars.melty){ const deadId=Object.keys(S.deadChars)[0]; S.miraIncident=S.goneChars.melty==='prison'?{type:'death',friend:deadId||null,day:S.day}:{type:'expelled',friend:null,day:S.day}; if(!S.incidentSeen)S.incidentSeen={}; } chars.forEach(c=>{ if(isGone(c.id)&&S.relationship)delete S.relationship[c.id]; }); if(S.pasiri&&isGone(S.pasiri)){ S.pasiri=null; S.pasiriHidden=0; S.quitCount=0; } if(S.roommateId&&isGone(S.roommateId)){ S.roommateId=null; S.roommateSince=0; } if(S.followBlock&&isGone(S.followBlock.id))S.followBlock=null; if(S.support&&isGone(S.support.id))S.support=null; if(S.roommateGuestId&&isGone(S.roommateGuestId))S.roommateGuestId=''; }
 
@@ -767,6 +768,20 @@ function maybeCharGift(roster){
 }
 function charGiftScene(c){
  const st=CHAR_GIFT_STYLE[c.id], d=CHAR_GIFT_DATA[c.id];
+ if(S.miraIncident){
+   const items=['candy','bouquet','quill','clover','amulet','moon','rainbow','bookmark'];
+   const item=items[(c.id.charCodeAt(0)+c.id.length)%items.length];
+   gainItem(item); markTalk(c);
+   const cheer={trash:c.name+'「……これやるから、元気出せよ。いつものゴミじゃねえから」'+c.name+'は照れくさそうに目を逸らした。',
+     drug:c.name+'「……変な薬は入れてない。これやるから、少しは元気出しな」',
+     cook:c.name+'「これ、食べて。……元気出してほしいから作ったの」',
+     good:c.name+'「これをあげる。……少しでも、元気が出たらいいんだけど」'}[st]||c.name+'「これやるから、元気出して」';
+   const gained=bond(c.id,1); updateHud();
+   show(c.img,c.name,cheer+'\n\n🎁 '+ITEMS[item].icon+' '+ITEMS[item].name+'を受け取った！\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',[
+    {label:'「……ありがとう」',next:()=>backToTalkPlace()},
+    {label:'学園生活に戻る',next:()=>hub()}]);
+   return;
+ }
  const head='（'+c.name+'が、いきなりプレゼントを渡してきた！）\n\n'+d.line.split('{P}').join(S.name).split('{I}').join(d.item);
  markTalk(c);
  if(st==='good'){
@@ -1222,16 +1237,20 @@ function miraDanger(){
 const INCIDENT_STYLE={"ruby": "curious", "cyan": "blame", "rose": "curious", "ignis": "curious", "crimson": "blame", "volt": "curious", "void": "avoid", "mono": "blame", "necro": "avoid", "fallen": "curious", "elf": "blame", "chrono": "sad", "glacier": "blame", "blackrose": "blame", "seraph": "sad", "ember": "sad", "ghost": "sad", "dream": "sad", "snake": "curious", "aegis": "sad", "verde": "curious", "violetknight": "blame", "catlantern": "curious", "voodoo": "avoid", "aqualily": "avoid", "prim": "avoid", "abyss": "blame", "alchemist": "sad", "prism": "sad", "demonpink": "curious", "lily": "sad", "shadowwolf": "avoid", "scholarblue": "blame", "spiral": "sad"};
 const INCIDENT_REACT={"crimson": {"death": "セイン「{F}が死んでミラは刑務所か。{P}、お前の糸に絡まった奴は、みんな不幸になるな。……次は誰だ？ 俺は遠慮しとくぜ」セインは笑っているが、目は全く笑っていなかった。", "expelled": "セイン「へえ、ミラが退学ね。{P}、お前があの子をその気にさせたんじゃねえの？ 恋人面して近づいて、最後は退学に追い込むとか、糸の切り方が雑だよな」セインはにやにやと笑いながら言った。"}, "cyan": {"death": "シアン「{F}が死んで、ミラは刑務所か。{P}、君はあの夜、なぜ一人でミラの部屋に行ったんだい。危険だと分かっていたはずだ。その判断が{F}を巻き込んだ、とは思わないかい」シアンの声は静かだが、責める色が濃かった。", "expelled": "シアン「{P}、ミラが退学になった件だけど。君がもっと早く誰かに相談していれば、こんな騒ぎにはならなかったんじゃないかな。……まあ、済んだことを言っても仕方ないか」シアンは冷ややかに肩をすくめた。"}, "ignis": {"death": "イグニス「……{F}のこと、聞いたぜ。ミラの魔法が暴走したんだってな。なあ{P}、あの夜お前を助けに行った{F}は、最後まで何て言ってたんだ。俺はそれが知りてえ」イグニスは拳を握り、炎を小さく揺らしていた。", "expelled": "イグニス「よお{P}！ ミラに魅了魔法かけられかけたんだってな。どんな感じだった？ 頭がぼーっとするのか？ 俺の炎で焼き切れたりしねえのかな」イグニスは腕を組み、好奇心を隠そうともしなかった。"}, "mono": {"death": "ハル「{F}が死んだのは、偶然なんかじゃないよ{P}。君がミラの危険性を軽く見て、一人で部屋に行った。その結果がこれだ。……僕はまだ、君を許す気にはなれない」ハルは冷たい目で言い切った。", "expelled": "ハル「{P}、ミラの件は聞いたよ。でもね、僕は前から言ってたはずだ。あの子の独占欲は異常だって。君が聞き流したから、退学騒ぎにまでなったんじゃないのかな」ハルは眼鏡を押し上げ、ため息をついた。"}, "necro": {"death": "モルガ「……{F}の魂は、まだ彷徨っている気がするの。だから、ごめんなさい。あなたの近くにいると、死の気配が強くて……」モルガはそう言い残し、足早に去っていった。", "expelled": "モルガ「……」モルガは{P}を見ると、小さく首を振って物陰へ消えていった。ミラの退学以来、彼女は{P}と目を合わせようとしない。"}, "rose": {"death": "ロゼリア「{F}が亡くなって、ミラは刑務所……。{P}、あの夜のことを聞かせてくださらない？ ミラは最期に何と言いましたの。ピクも、ずっと気にして泣いてますのよ」ロゼリアは珍しく笑顔を消して言った。", "expelled": "ロゼリア「あら{P}、ミラが退学になったんですって？ ピクも心配してましたのよ。ねえ、魅了魔法をかけられた時って、どんな気持ちでしたの？ 詳しく聞かせてくださらない？」ロゼリアは扇で口元を隠しながら興味津々に尋ねた。"}, "ruby": {"death": "ルビア「……{F}が死んだって聞いた。ミラの魔法が暴走したんだって？ なあ{P}、あの夜、本当は何があったんだ。あたしは噂じゃなくて、お前の口から聞きたい」ルビアはいつもの勢いをなくし、爪を握りしめていた。", "expelled": "ルビア「おい{P}、ミラの部屋で何があったんだ？ 魅了魔法で支配されかけたって本当か？ あたしにだけ詳しく教えろよ、角に誓って誰にも言わねえから」ルビアは目を輝かせて顔を近づけてきた。"}, "void": {"death": "ノクト「……近づくな」ノクトは{P}と目を合わせようともせず、剣の柄に手をかけたまま距離を取った。{F}の死以来、彼は{P}を露骨に避けている。", "expelled": "ノクト「……」ノクトは{P}の顔を見るなり、無言で方向を変え、足早に去っていった。関わりたくない、という意思だけがはっきり伝わってきた。"}, "volt": {"death": "ライガ「{F}が……死んだのか。ミラは刑務所だって？ なあ{P}、あの夜、俺がその場にいたら雷の速さで間に合ったんじゃねえかって、ずっと考えちまうんだ。何があったか、教えてくれ」ライガは珍しく声を落としていた。", "expelled": "ライガ「おい{P}、ミラの魅了魔法って速攻で逃げられなかったのか？ 俺なら雷の速さで魔法陣から飛び出せたと思うんだけどな。なあ、実際どうだったんだ？」ライガは身を乗り出して聞いてきた。"}, "blackrose": {"death": "ヴェル「{F}さんのご冥福をお祈りします。……{P}さん、あなたがミラさんとの関係に早く終止符を打っていれば、この悲劇は避けられたのではないでしょうか」ヴェルは深く一礼したが、その目は厳しかった。", "expelled": "ヴェル「{P}さん。ミラさんの退学は、学園の判断としては当然でしょう。ですが、彼女の執着を長く放置していたあなたの責任も、決して小さくはないはずです」ヴェルは丁寧な口調のまま、容赦なく切り込んできた。"}, "chrono": {"death": "ティオ「{F}の分まで、時間は進んでいくんだね。……{P}、無理に元気なふりしなくていいよ。僕は、少しだけ時を止めてあげたいくらいだ」ティオは悲しそうに微笑んで、時計の針をそっと撫でた。", "expelled": "ティオ「{P}……ミラ、もう戻ってこないんだね。あの子、時間の感覚がおかしくなるくらい君に執着してたんだと思う。……もっと早く、誰かが止めてあげられたら」ティオは懐中時計を握りしめ、俯いた。"}, "dream": {"death": "ネム「{F}、夢に出てきたよ。『{P}を頼む』って言ってた。……わたし、起きたら泣いてた。{P}は、ちゃんと眠れてる……？」ネムは心配そうにこちらを見上げた。", "expelled": "ネム「{P}……ミラがいない教室、静かだね。わたし、夢の中でミラに会ったよ。……あの子、ずっと{P}のこと探してた」ネムは星型の枕を抱え、眠そうに、でも寂しそうに言った。"}, "elf": {"death": "シルヴェ「{F}は君を助けて死んだ。ミラは刑務所だ。……君は生き残って、普通に学校に来ている。僕にはそれが、どうしても納得できないんだ」シルヴェの声は静かだが、はっきりと責める響きがあった。", "expelled": "シルヴェ「{P}。ミラの独占欲に気づいていながら、なぜ放っておいたんだい。君がもっと早く距離を取っていれば、退学で済む話じゃなかったはずだ」シルヴェは冷たく言い放ち、こちらを見ようともしない。"}, "ember": {"death": "フレア「{F}……もう会えないんだよね。あたし、まだ信じられないよ。{P}、あんたも辛いよね。……ごめん、あたしが泣いてどうすんの」フレアは目を擦りながら、無理に笑おうとした。", "expelled": "フレア「{P}……ミラ、いなくなっちゃったね。あたし、あの子がそんなに怖いこと考えてたなんて知らなかった。コエンも、なんか元気ないんだ」フレアは小竜を抱えたまま、しょんぼりしている。"}, "fallen": {"death": "ルカ「{P}、{F}が飛び込んできた時って、ミラはなんて言ってたの？ 魔法陣ってどんな形だった？ ……あ、ごめん、聞きすぎた？ でも気になっちゃって」ルカは悪気なく、根掘り葉掘り聞いてくる。", "expelled": "ルカ「ねえねえ{P}、ミラの部屋って結局どうなってたの？ 写真とか本当に壁一面だった？ 僕、噂でしか聞いてなくてさ」ルカは目を輝かせて身を乗り出してきた。面白がっているのが丸わかりだ。"}, "ghost": {"death": "ミコ「{F}の気配、時々感じるの……。きっと、あなたのことが心配で見守ってるんだと思う。……ミラの方は、暗いところで泣いてる気がする」ミコは悲しそうに目を伏せた。", "expelled": "ミコ「{P}……ミラの部屋、まだ霊の気配がするの。あの子の執着が、残ってるみたいで……。ねえ、あなたは平気……？」ミコは不安そうに、翼を小さく震わせた。"}, "glacier": {"death": "レイ「{F}が死んで、ミラは刑務所。で、お前は無傷か。……なあ{P}、お前がもっと早くミラを突き放してりゃ、{F}は死なずに済んだんじゃねえのか」レイの言葉は氷のように冷たかった。", "expelled": "レイ「おい{P}。ミラがあそこまで狂ってたの、気づいてなかったとは言わせねえぞ。お前が甘い顔してたから、あいつ増長したんだろ」レイは腕を組み、吐き捨てるように言った。"}, "seraph": {"death": "セラフィ「{F}さんのために、毎日祈っています。ミラさんのことも。……{P}さん、悲しみは一人で抱え込まないでくださいね。私でよければ、いつでも話を聞きます」セラフィの声は優しく、少し震えていた。", "expelled": "セラフィ「{P}さん、ミラさんのことは残念でしたね。彼女の愛は、祈りでは救えないほど歪んでしまっていたのでしょう。……あなたも、どうか自分を責めすぎないでください」セラフィは静かに手を合わせた。"}, "abyss": {"death": "カイ「{F}が死に、ミラは刑務所。{P}、君は人を死なせた自覚があるのかい？ あの女の異常さに気づいていながら、放置した君にも責任はある」カイの視線は深海のように冷たく、容赦がなかった。", "expelled": "カイ「{P}。ミラが退学になったそうだね。魅了魔法に手を出すような相手と付き合っていた君の見る目のなさには、呆れるばかりだ」カイは魔導書を閉じ、冷ややかに言い放った。"}, "aegis": {"death": "ユーリ「{F}のことは……本当に残念だ。君を助けようとして亡くなったなんて。僕がもっと早く気づいていれば、ミラを止められたかもしれないのに」ユーリは唇を噛み、俯いたまま動かなかった。", "expelled": "ユーリ「{P}……ミラが退学になったと聞いた。君を支配しようとしたのは許せないことだけど、同じクラスだった子がいなくなるのは、やっぱり寂しいよ。君は大丈夫かい？」ユーリは盾を下ろし、心配そうに顔を覗き込んだ。"}, "aqualily": {"death": "リーリア「{F}さんが亡くなって、ミラさんは刑務所に……。{P}、私……あなたを見るたびに、その夜のことを思い出してしまうんです」リーリアは涙ぐみながら、逃げるようにその場を去った。", "expelled": "リーリア「{P}……ごめんなさい。ミラの事件のことを考えると、どうしても落ち着かなくて……。少し、一人にしてください」リーリアは水のヴェールに身を隠すようにして、静かに離れていった。"}, "catlantern": {"death": "フェリ「{F}が死んじゃって、ミラは刑務所なんだって……。{P}、そのとき何が起きたの？ 僕、怖いけど知りたいにゃ。最初から全部話して」フェリは耳を伏せながらも、好奇心を抑えきれない様子だった。", "expelled": "フェリ「{P}、{P}！ ミラが退学になったって聞いたにゃ！ 魅了魔法で{P}を操ろうとしたって本当？ ねえねえ、どんな感じだったの？ 教えて教えて！」フェリはランタンを振り回しながら、目を輝かせて詰め寄ってきた。"}, "prim": {"death": "プリム「{F}様がお亡くなりになり、ミラ様は刑務所へ……。{P}様、私はあなた様の傍にいるのが恐ろしくなりました。どうか、お許しください」プリムは深く頭を下げ、そのまま立ち去ってしまった。", "expelled": "プリム「{P}様……申し訳ありません。ミラ様の退学の件で、学園内は騒然としております。私も、あなた様とお話しする気持ちになれません」プリムは影に溶け込むように、静かに姿を消した。"}, "snake": {"death": "セト「{F}が死んで、ミラは刑務所か。すごい話だね、{P}。あんたはその場で何を見てたの？ 魅了魔法が暴走する瞬間って、どんな感じだった？」興味津々という顔で、セトは一歩近づいてきた。", "expelled": "セト「ねえ{P}、ミラが退学になったって本当？ あんたの部屋の前で何があったのか、最初から最後まで聞かせてよ。先生たちは全然教えてくれないんだ」セトは笑いながら、蛇みたいにじっとこちらを見ている。"}, "verde": {"death": "エメラ「{F}が亡くなって、ミラは刑務所……。{P}、あなたは生き残ったのね。その夜、ミラはどんな顔をしていたの？ 魅了魔法の暴走を間近で見た感想を聞かせて」エメラの瞳が、好奇心で妖しく光った。", "expelled": "エメラ「あら、{P}。ミラが魅了魔法で退学だなんて、学園中その話で持ちきりよ。ねえ、彼女に何を囁かれたの？ 私の目を見て、全部話してちょうだい」エメラは微笑みながら、逃がさないように腕を組んだ。"}, "violetknight": {"death": "ヴィオラ「{F}が命を落とし、ミラは刑務所へ。{P}、これはあなたの甘さが招いた結果です。危険な兆候を見過ごした代償を、決して忘れないでください」ヴィオラの声は冷たく、取り付く島もなかった。", "expelled": "ヴィオラ「{P}。ミラの退学は当然の処分です。ですが、あなたにも責任がないとは言えません。あれほど独占欲を見せていた彼女を、なぜ放置していたのですか」ヴィオラはレイピアの柄に手を置き、厳しい目で見据えた。"}, "voodoo": {"death": "ラヴィ「{F}が死んで、ミラは刑務所……。{P}の周りでは、どうしてこんなことが起きるの？ 私、あなたと関わるのが怖い」ラヴィは人形を盾のように構え、後ずさりして逃げていった。", "expelled": "ラヴィ「……{P}。ごめんなさい、私、今はあなたと話したくないの。ミラのことが頭から離れなくて……」ラヴィは呪いの人形を抱きしめ、露骨に目を逸らして足早に去っていった。"}, "alchemist": {"death": "ユーリス「{F}さんのこと、まだ信じられなくて……。昨日まで普通に話してたのに。{P}さん、大丈夫ですか？ 私でよければ、話くらい聞きます。……ミラさんのことは、考えると胸が苦しくなります」", "expelled": "ユーリス「ミラさんが退学したって聞いて、私、実験の手が止まってしまいました。……魅了魔法って、薬の調合と似てるんです。量を間違えれば毒になる。彼女は、きっと分量を間違えたんでしょうね」ユーリスはフラスコを見つめたまま、しばらく黙っていた。"}, "demonpink": {"death": "アゼル「{F}が死んで、ミラが刑務所だって？ 君、すごい渦中にいたんだね。ねえ、現場ってどんなだったの？ ミラ、最後に何て言ってた？ 僕、こういう話大好きなんだ。ほら、もっと聞かせてよ」", "expelled": "アゼル「ねえねえ{P}、ミラが退学したって本当？ 魅了魔法で君を自分のものにしようとしたんだって？ へえ、やるねえ。で、どんな気分だったの？ 意識がとろける感じ？ 詳しく聞かせてよ、君の話、面白そうじゃん」アゼルは距離を詰めて、にやにやしながら聞いてきた。"}, "lily": {"death": "ユリカ「{F}さんが……亡くなったと聞いて、私、ずっと泣いてしまって。……ミラさんも、刑務所だなんて。{P}さん、どうか無理しないでください。私にできることがあれば……」", "expelled": "ユリカ「ミラさんのこと……聞きました。退学、だそうです。……私、ミラさんとあまり話したことはなかったけど、空いた席を見ると、胸が痛くて。{P}さんは……大丈夫ですか」ユリカは百合の花を握りしめ、小さな声で言った。"}, "prism": {"death": "ルミナ「{F}の席を見るたびに、涙が出そうになるの。あたし、キラキラしたものが好きなのに、今日は結晶を見ても綺麗だと思えなくて。……{P}、無理に笑わなくていいからね」", "expelled": "ルミナ「ねえ{P}、ミラの席、空っぽなの見た？ あたし、朝からずっと落ち着かなくて。退学って聞いたとき、虹色の光も出せなかった。……ミラ、もう戻ってこないんだよね」ルミナの声は、いつもの元気がなかった。"}, "scholarblue": {"death": "レオ「{F}は死に、ミラは刑務所だ。{P}、君はこの結末を本当に予測できなかったのか。彼女の異常な執着に気づいていながら、止めなかった責任は君にもある。……反省しているなら、態度で示したまえ」", "expelled": "レオ「{P}、君は分かっているのか。ミラの魅了魔法は、君が彼女の独占欲を放置し続けた結果でもある。記録によれば、兆候は前からあったはずだ。……退学で済んだのは、まだ幸運だったと言える」レオは本を閉じ、冷たく言った。"}, "shadowwolf": {"death": "ガロ「……来るな」ガロは短く言い捨て、影狼を盾にするようにして去っていった。{F}の死以来、ガロはあなたを露骨に避けている。", "expelled": "ガロ「……」ガロはあなたと目が合うと、露骨に視線を逸らし、影狼を連れて反対側の廊下へ歩いていった。ミラの退学以来、ガロはあなたを避け続けている。"}, "spiral": {"death": "ノイ「{F}の絵、描きかけのままなんだ。完成させる気になれなくて。……{P}、僕は君を責めるつもりはないよ。ただ、少しだけ、静かにしていたいな」", "expelled": "ノイ「ミラの退学、聞いたよ。僕、絵に描こうとしたけど、色が決まらなくて。……彼女の色は、黒とピンクが混ざってて、綺麗なのに怖かった。もう描けないんだね」ノイはスケッチブックを閉じた。"}};
 const DARK_TALKS={"crimson": ["セイン「へへ、{P}の糸に絡まった奴は不幸になるって言ったろ。{F}は死んで、ミラは刑務所。……次は誰の番かな、へへ」セインは笑っているが、目が笑っていなかった。", "セイン「お前さ、{F}が助けに来るって分かってて、あの部屋に行ったんじゃないのか。……違うって言うなら、目を見て言ってみなよ」", "セイン「教室の空席、気味悪いよな。{F}の糸だけ、ぷつんと切れてる。……お前が切ったんだよ、{P}。自覚ある？」"], "cyan": ["シアン「{P}、君がミラの部屋に行く前に、誰かに相談していれば{F}は死ななかった。計算すれば分かることだ。……分かっていたはずだ、君も」シアンは冷たく言い放った。", "シアン「ミラが刑務所に入って、問題は解決したと思っているのかい？ {F}のいない教室で、僕たちは毎日その代償を見せられてるんだよ」", "シアン「君の顔を見ると、あの夜のことを思い出すんだ。……避けてるわけじゃない。ただ、君と普通に話す気には、まだなれない」"], "ignis": ["イグニス「おい{P}、あの夜、俺が近くにいたらミラの魔法ごと焼き尽くしてやれたのに。……{F}の代わりに、俺が燃えてりゃよかったのかもな」イグニスは拳を握って俯いた。", "イグニス「訓練場で炎を出すたび、{F}の顔が浮かぶ。……情けねえ。俺の炎は、誰も守れなかったんだな」", "イグニス「ミラが刑務所から出てきたら、俺はどうすりゃいいんだ。殴りたいけど、殴っても{F}は戻らねえ。……なあ、{P}はどう思ってんだ」"], "mono": ["ハル「{P}、僕は記録を読み返したよ。ミラの異常に気づく機会は、何度もあったはずだ。君が黙っていたから、{F}は死んだんだ」ハルは眼鏡を押し上げ、冷たく言った。", "ハル「{F}の机を片付ける日が決まったそうだ。……君は来るのかい？ 来る資格があると思うかい？」", "ハル「ミラが刑務所に入っても、僕の疑問は消えない。なぜ君だけ生き残ったのか。……説明してくれるまで、普通には話せない」"], "necro": ["モルガ「{F}の魂は、まだこの学園を彷徨っている気がするの……。{P}、あなたの周りだけ、空気が冷たいわ……」モルガは距離を取って呟いた。", "モルガ「死霊学では、死者は嘘をつかないの。……{F}に聞いてみたい。あの夜、本当は何があったのか……でも、怖くてできない」", "モルガ「ミラは刑務所で生きているのに、{F}は土の下……。不公平よね……。あなたに近づくと、死の気配が強くなるの。ごめんなさい……」モルガは目を逸らして離れていった。"], "rose": ["ロゼリア「ねえ{P}、ミラは刑務所で反省してるのかしら。手紙を出したら、返事は来るのかしら。……{F}のことを、どう思ってるか聞きたいの」ロゼリアはピクを抱きしめていた。", "ロゼリア「{F}の席に花を置いてきたわ。……でも、枯れたらどうするの？ 毎日置き直すの？ わたし、いつまで続ければいいのかしら」", "ロゼリア「噂では、ミラは刑務所でも{P}の名前を呼んでるらしいわ。……怖い。でも、気になって眠れないの。ねえ、本当のところを教えて」"], "ruby": ["ルビア「なあ{P}、あの夜の話、まだ聞かせてくれないのかよ。{F}がどんな顔で死んだか、あたしは知りたいんだ。知らなきゃ、夢に出てくるんだよ」ルビアは爪を握りしめて、笑おうとして笑えなかった。", "ルビア「食堂で{F}の好きだった肉まん見たら、食えなくなった。……なあ、ミラは刑務所で何食ってんだろうな。あいつだけ生きてて、ずるいよな」", "ルビア「あたしさ、{F}の席が空いてる教室、見るたび腹立つんだ。誰に腹立ててるのかも分かんねえけど。……{P}、お前はちゃんと寝てんのかよ」"], "void": ["ノクト「……{F}の席。……まだ、ある」ノクトはそれだけ言って、目を逸らした。", "ノクト「近づくな。……お前からは、死の匂いがする」ノクトは剣の柄に手をかけたまま、後ずさった。", "ノクト「……ミラ。……刑務所。……それで、終わりか」ノクトは答えを待たずに去っていった。"], "volt": ["ライガ「なあ{P}、あの夜、俺が一番速く駆けつけてたら間に合ったんじゃないか。ずっと考えてる。……速さ自慢してたのに、何の役にも立たなかった」ライガは珍しく静かだった。", "ライガ「{F}と競争した廊下、もう走れない。走ると思い出すんだ。……ミラは刑務所で走ることもできないんだろうな。それでいいのかな」", "ライガ「お前、最近全然笑ってないな。……俺もだ。{F}の話をしないと、逆に苦しくてさ。あの夜のこと、聞かせてくれないか」"], "blackrose": ["ヴェル「{P}さん、{F}さんのご家族に手紙は書かれましたか。謝罪の言葉は、早ければ早いほどよいと存じます。……逃げていては、いつまでも終わりませんよ」", "ヴェル「ミラさんの裁判の傍聴に行ってまいりました。彼女は終始、あなたの名前を呼んでいました。……あなたは、あの光景に耐えられますか」", "ヴェル「学園の評判も地に落ちました。転校する生徒も出ています。{P}さん、この責任の重さを、どうお考えですか」"], "chrono": ["ティオ「{P}、元気出して、とは言わないよ。言っても無理だって分かってる。……でも、ご飯だけは食べて。{F}だって、君が倒れるのは望んでないはずだから」ティオは言いながら、自分の弁当にも手をつけていなかった。", "ティオ「時間を戻す魔法、調べてみたんだ。……無理だった。過去は変えられないって、どの本にも書いてあった。ごめん、役に立たなくて」", "ティオ「今日、{F}の誕生日だったんだってね。誰もお祝いできないけど、せめて覚えておこうと思って。……{P}は、覚えてた？」"], "dream": ["ネム「{P}、元気出して……。あたし、夢の中で{F}に会ったよ。笑ってた。でも起きたら、いなくて……枕、濡れてた」", "ネム「最近、眠るのが怖いんだ。夢にあの夜が出てくるから。でも起きてても、{F}はいないし……どっちもつらいね」", "ネム「ミラの夢も見たよ。刑務所の暗い部屋で、ずっと{P}の名前を呼んでた。……あたし、どうしたらいいんだろう」"], "elf": ["シルヴェ「{F}の葬儀で、君は泣かなかったそうだね。泣く資格がないと思っているのか、それとも涙も出ないのか。どちらにせよ、僕は君を許す気はないよ」", "シルヴェ「ミラの面会に行った生徒がいるらしい。君は行ったのかい？ 彼女をあそこまで追い込んだのは、君の優柔不断さだと思うけどね」", "シルヴェ「教室の空気が重いのは君のせいだ、{P}。{F}の名前を出すだけで皆黙る。……その責任、どう取るつもりだい」"], "ember": ["フレア「{P}、元気出してよ。……って言っても、あたしも全然元気出ないや。コエンも最近、火を吹かなくなったんだ。{F}がいないの、分かるのかな」", "フレア「食堂で{F}の好きだったメニュー見たら、涙出てきちゃった。あたし、まだ全然だめだ。{P}は、平気な顔してて逆に心配だよ」", "フレア「ミラのことも、憎いのに憎みきれないんだ。あたし、どうしたらいいか分かんない。……{P}も、同じだよね」"], "fallen": ["ルカ「ねえ{P}、{F}の席、まだ誰も座らないんだ。先生も何も言わないし。……あの夜、僕が空から見てたら何か変わったのかな」ルカは羽を畳んだまま、窓の外を見ていた。", "ルカ「ミラの部屋、封鎖されたままなんだって。壁の写真も全部証拠として持っていかれたらしいよ。……{P}、あれ見たとき、怖くなかった？」", "ルカ「{F}が死んでから、笑い話をしても誰も笑わなくなったね。僕もさ、面白いこと言おうとして、途中でやめちゃうんだ」"], "ghost": ["ミコ「{P}……元気、出して……って、言いたいけど、私も出ないの。{F}の気配、まだ教室に残ってる気がして……」ミコの翼は力なく垂れていた。", "ミコ「夜、{F}の声が聞こえた気がしたの。気のせいだって分かってるけど……{P}も、聞こえる？」", "ミコ「ミラの部屋の前を通ると、寒気がするの。あの夜の魔力が、まだ残ってるみたいで……近づけない」"], "glacier": ["レイ「おい{P}。{F}のロッカー、片付けたのは俺だ。中にあったノート、お前の名前ばっかりだったぞ。……見たくなかった」", "レイ「ミラが刑務所で何年入るか知らねえが、出てきても俺は許さねえ。お前もだ。あの夜、助けを呼ぶのが遅れたのはお前だろ」", "レイ「最近、飯がまずい。{F}がいた頃はうるさくて、それが当たり前だったのに。……お前と話すと、余計に思い出すんだよ」"], "seraph": ["セラフィ「{P}さん、どうか元気を出してください、と申し上げたいのですが……私の言葉では、届かないのでしょうね。せめて、祈らせてください。{F}さんのためにも、あなたのためにも」", "セラフィ「礼拝堂に{F}さんのための花を供えてきました。ミラさんの分も、です。……許すことは難しくても、祈ることならできますから」", "セラフィ「眠れていないのではありませんか、{P}さん。目の下が真っ黒です。……{F}さんの夢を見るのですね。私も、時々見ます」"], "abyss": ["カイ「{P}。{F}が死んだのは、君がミラの部屋へ行ったからだ。その事実から、目を逸らすな」カイは冷たい目で、あなたを見下ろした。", "カイ「ミラが刑務所に入ったところで、{F}は戻らない。……君が生きていることが、{F}の代わりになるわけでもない」", "カイ「自分を責める暇があるなら、なぜあの夜止められなかったのか考えろ。……僕は、君を慰めるつもりはない」"], "aegis": ["ユーリ「{P}、元気出して……なんて、簡単に言えることじゃないのは分かってる。でも、僕は君のそばにいるから。{F}の分まで、君を守りたいんだ」ユーリは盾を握る手に、ぎゅっと力を込めた。", "ユーリ「食事は取れてる？ 眠れてる？ ……{F}が君を助けたのは、君に生きてほしいからだと思う。だから、どうか自分を責めすぎないで」", "ユーリ「僕がもっと早く気づいていれば、{F}を止められたかもしれない。……ごめん、{P}。励ますつもりが、僕のほうが暗くなってるね」"], "aqualily": ["リーリア「……{P}さん。ごめんなさい、{F}さんのことを思い出すと、涙が出てきて……」リーリアは目を潤ませ、足早にその場を離れた。", "リーリア「ミラさんが刑務所に入ったと聞いても、{F}さんは戻ってこないんですよね……。私、まだ信じられなくて」", "リーリア「……教室の{F}さんの席を見るのが、つらいんです。{P}さんも、そうですよね。ごめんなさい、今は話せなくて……」"], "catlantern": ["フェリ「{P}、ねえ、ミラの魔法陣って本当に光ってたの？ ……ごめん、こんなこと聞く場合じゃないよね。{F}のこと、僕もまだ信じられなくて」フェリのランタンの明かりが、弱々しく揺れた。", "フェリ「{F}がいない教室、静かだね。……ねえ{P}、あの夜のこと、話してくれたら少しは楽になるかなって思ったんだけど、やっぱり無理？」", "フェリ「僕、夜になると{F}のことを思い出すんだ。ミラも刑務所だし、もう誰も戻ってこないんだね。……{P}、大丈夫？ 顔色悪いよ」"], "prim": ["プリム「……{P}様。申し訳ございません、{F}様のことを思い出してしまい、まともに向き合えません」プリムは深く頭を下げ、影の中へ消えていった。", "プリム「ミラ様は刑務所、{F}様はお亡くなりに……。学園は、もう元には戻りませんね。……失礼いたします」", "プリム「あの夜のことを考えると、胸が締めつけられます。{P}様、どうかお一人で抱え込まないでください。……私は、ここで失礼します」"], "snake": ["セト「ねえ{P}、あんたまだ{F}のこと考えてるの？ 顔に出てるよ。……俺は面白半分で聞いてるわけじゃないけど、あの夜の話、もう一度だけ聞かせて」セトは蛇のように静かに、あなたの目をのぞき込んだ。", "セト「{F}の席、空いたままだね。あんたが見るたび、俺も見ちゃう。……ミラが刑務所に入ったって聞いても、全然すっきりしないんだよね」", "セト「あんた、最近笑ってないね。無理もないけどさ。……{F}が助けに来なかったら、今頃あんたがどうなってたか、考えると寒気がするよ」"], "verde": ["エメラ「ねえ{P}、ミラの部屋の写真、あれ本当に全部あなたのだったの？ ……ごめん、聞かずにいられなくて。{F}のことも、まだ信じられないの」エメラの瞳が、じっとあなたを見つめた。", "エメラ「みんな噂してるわよ、あなたのこと。……私は直接聞きたいの。あの夜、ミラはどんな顔をしてたの？ {F}は、最後に何か言った？」", "エメラ「あなた、最近ずっと暗い顔ね。……まあ、{F}が死んでミラが刑務所じゃ、明るくなれるわけないか。ねえ、少しだけ話してくれない？」"], "violetknight": ["ヴィオラ「{P}。あなたが深夜にミラの部屋へ行かなければ、{F}は死なずに済んだ。……その自覚はありますか。私は、まだあなたを許せていません」ヴィオラはまっすぐ、厳しい目であなたを見た。", "ヴィオラ「ミラは刑務所に入りました。それで終わりではありません。{F}の空席を見るたび、私はあの夜のことを思い出します。あなたも、そうでしょう」", "ヴィオラ「自分を責めるだけでは、何も償えません。……ですが、今のあなたに何を言っても届かないのでしょうね。{F}のためにも、生きなさい」"], "voodoo": ["ラヴィ「……{P}。ごめんなさい、今はあなたの顔を見ると、{F}のことを思い出してしまうの」ラヴィは呪いの人形を抱きしめ、目を逸らして去っていった。", "ラヴィ「ミラは刑務所……{F}は、もういない。……ふふ、笑えないわね。ごめんなさい、{P}。私、あなたと普通には話せない」", "ラヴィ「あの夜の噂を聞くたび、胸が苦しくなるの。……{P}、お願いだから、しばらく私に近づかないで」"], "alchemist": ["ユーリス「{P}さん、錬金術で人は戻せないんです。……私、ずっと考えてたんですけど、{F}さんを戻す薬なんて、どこにもないんですよ」ユーリスはフラスコを握ったまま、うつむいた。", "ユーリス「元気出してください、なんて言えません。……私も、{F}さんの席を見るたびに、手が止まってしまうんです」", "ユーリス「ミラさんの部屋、封鎖されたままです。……あの魔法陣の跡、消えないそうです。私、見に行ってしまいました」"], "demonpink": ["アゼル「ねえ君、あの夜の話、もっと詳しく聞かせてよ。ミラが最後に何て言ったかとかさ。……え、そんな顔しないでよ。僕はただ、知りたいだけだよ」アゼルは距離を詰めて、じっと見つめてきた。", "アゼル「{F}が死んだ部屋、まだそのままなんだってね。君、見に行った？ 僕と一緒に行かない？ ……怖いもの見たさ、ってやつだよ」", "アゼル「君が生きて{F}が死んだの、運命の悪戯だよね。ねえ、今どんな気持ち？ 正直に言ってみてよ」"], "lily": ["ユリカ「{P}さん……{F}さんのお墓に、花を供えてきました。……ユリの花、すぐに枯れてしまって……ごめんなさい」ユリカは目を赤くして、袖を握りしめていた。", "ユリカ「元気を出して、なんて……私には言えません。……{P}さんが眠れていないこと、知っています」", "ユリカ「ミラさんのこと、考えると胸が苦しくなります。……あの人も、もう帰ってこないんですよね……」"], "prism": ["ルミナ「ねえ{P}、元気出して？ ……ごめん、言ってみたけど、全然元気出ないよね。私も、虹色の光を出す気になれないの」ルミナの結晶は、くすんだまま光らなかった。", "ルミナ「{F}の笑顔、思い出そうとすると泣いちゃう。……{P}は、もっと辛いよね。何かできること、ないかな」", "ルミナ「食堂で{F}の好きだったデザート見て、買っちゃった。……誰に渡せばいいのか、分からなくなっちゃった」"], "scholarblue": ["レオ「{P}、記録しておくべきだと思って、あの夜のことを書き残した。……君が一人でミラの部屋に行った判断が、{F}を死なせた。それは事実だよ」レオは本を閉じて、冷たく言った。", "レオ「相談していれば、結果は違った。僕は何度も言ったはずだ。……今さら謝っても、{F}は戻らない」", "レオ「ミラの裁判の記事、読んだかい。……君の名前も出ていた。学園中の噂になっているよ」"], "shadowwolf": ["ガロ「……近づくな。{F}の匂いが、まだお前に残ってる」ガロは低く唸って、影の中へ下がった。", "ガロ「話すことはない。……あの夜のことは、忘れられない。お前も、だろう」ガロは目を合わせずに去っていった。", "ガロ「……{F}の席に、誰も座らない。……それでいい」ガロは短く言って、背を向けた。"], "spiral": ["ノイ「{P}、元気出して……なんて、僕が言っても空回りだよね。……僕も、絵を描く手が止まっちゃうんだ」ノイはスケッチブックを閉じたままだった。", "ノイ「{F}の似顔絵、描きかけのままなんだ。……完成させたら、本当にいなくなっちゃう気がして」", "ノイ「渦巻きみたいに、考えがぐるぐる回って眠れない。……{P}も、同じだよね」"]};
-const DARK_CHOICES=[['「元気なんて、出ないよ」','「全部、僕のせいだ」','「僕が死ねばよかったのに」'],['「そんなの無理だよ」','「僕のせいで、死んだんだ」','「生きてるのが、申し訳ない」'],['「笑えないよ、もう」','「あの夜に戻れたら……」','「僕なんか、消えればいい」']];
+const DARK_CHOICES=[['「元気なんて、出ないよ」','「全部、僕のせいだ」','「僕が死ねばよかったのに」'],['「そんなの無理だよ」','「僕のせいで、死んだんだ」','「生きてるのが、申し訳ない」'],['「笑えないよ、もう」','「あの夜に戻れたら……」','「僕なんか、消えればいい」'],['「励まされても、無理だ」','「僕が部屋に行かなければ」','「代わりに僕が死ねばよかった」'],['「大丈夫じゃないよ」','「全部、僕が悪かった」','「もう、どこにも居場所がない」'],['「前向きになんて、なれない」','「僕のせいで、みんな不幸だ」','「眠ったら、もう起きたくない」'],['「元気なふりは、できない」','「謝っても、帰ってこない」','「僕が生きてる理由が分からない」'],['「話す気力も、ないんだ」','「僕が選んだ結果だ」','「消えてしまいたい」']];
 function darkTalk(c){
  spendAction(); talkGradeDown(); charGradeDown(c); markTalk(c);
  if(!S.darkCount)S.darkCount={}; const n=S.darkCount[c.id]||0; S.darkCount[c.id]=n+1;
  const inc=S.miraIncident; const fname=inc.friend&&byId[inc.friend]?byId[inc.friend].name:'親友';
- const line=DARK_TALKS[c.id][n%DARK_TALKS[c.id].length].split('{P}').join(S.name).split('{F}').join(fname);
+ let line=DARK_TALKS[c.id][n%DARK_TALKS[c.id].length].split('{P}').join(S.name).split('{F}').join(fname);
+ if((S.affinity[c.id]||0)<=-5&&(SCHEMERS[c.id]||INCIDENT_STYLE[c.id]==='blame')){
+   const harsh=[c.name+'「お前が死ねばよかったのにね」',c.name+'「暗すぎてキモい。近寄らないで」',c.name+'「目障りだから退学したら？」',c.name+'「なんで君が被害者ぶってるの？」',c.name+'「生き残ったくせに、悲劇の主人公気取り？」'];
+   line=harsh[n%harsh.length];
+ }
  const st=INCIDENT_STYLE[c.id]||'sad';
  updateHud();
  show(c.img,c.name+'（事件のあと）',line+'\n\n（'+fname+'が死んでから、'+c.name+'とも暗い話しかできない。昔のような会話には、もう戻れない）',
-  DARK_CHOICES[n%DARK_CHOICES.length].map((label,i)=>({label,next:()=>{
+  DARK_CHOICES[(n+c.id.length)%DARK_CHOICES.length].map((label,i)=>({label,next:()=>{
     const reply=st==='sad'?c.name+'は悲しそうに目を伏せて、それ以上何も言えなかった。'
       :st==='blame'?c.name+'は冷たい目であなたを見て、黙って背を向けた。'
       :st==='avoid'?c.name+'は露骨に距離を取って、去っていった。'
@@ -1296,7 +1315,7 @@ function miraDeath(){
 function talkTo(c,bypassRelMenu){
  if(dayGuard())return;
  if(isGone(c.id)){ show(c.img,c.name,c.name+'はもう学園にいない（'+goneLabel(c.id)+'）。話しかけることはできない。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
- if(S.miraIncident&&S.miraIncident.type==='death'&&c.id!=='melty'&&!S.pasiri){
+ if(deathIncident()&&c.id!=='melty'){
    if(!(S.incidentSeen&&S.incidentSeen[c.id])){ incidentTalk(c); return; }
    darkTalk(c); return;
  }
@@ -2190,7 +2209,7 @@ function doExplore(place){
   const rarePool=Object.keys(ITEMS).filter(id=>ITEMS[id].rarity==='rare');
   const id=rarePool[Math.floor(Math.random()*rarePool.length)];
   gainItem(id); S.score+=20; updateHud();
-  show(support.img,'🧭 探索 ― '+place.name, place.icon+' '+place.name+'の奥で、黄金の鍵にぴったり合う宝箱を見つけた！\n'+EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n\n🎁 宝箱の中から '+itemText(id)+' を手に入れた！（スコア+20）\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
+  show(support.img,'🧭 探索 ― '+place.name, place.icon+' '+place.name+'の奥で、黄金の鍵にぴったり合う宝箱を見つけた！\n'+(deathIncident()?support.name+'は事件以来、探索中もほとんど口を開かなかった。静かなまま、見つけたものを指さした。':EXPLORE_LINE[support.id].split('{P}').join(S.name))+'\n\n🎁 宝箱の中から '+itemText(id)+' を手に入れた！（スコア+20）\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
    [{label:'続けて探索する',next:()=>exploreMenu()},{label:'アイテムを見る・使う',next:()=>itemMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -2206,13 +2225,13 @@ function doExplore(place){
  if(roll<0.12){
   const dmg=rnd(5,12); S.hp=Math.max(1,S.hp-dmg);
   const id=rollItem(place,useLuck); gainItem(id);
-  text+=place.trap+'\n💥 HP-'+dmg+'（現在 '+S.hp+'/'+S.maxHp+'）\nそれでも、'+EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n\n🎁 '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc;
+  text+=place.trap+'\n💥 HP-'+dmg+'（現在 '+S.hp+'/'+S.maxHp+'）\nそれでも、'+(deathIncident()?support.name+'は事件以来、探索中もほとんど口を開かなかった。静かなまま、見つけたものを指さした。':EXPLORE_LINE[support.id].split('{P}').join(S.name))+'\n\n🎁 '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc;
  }else if(roll<0.22){
   S.mp=Math.min(S.maxMp,S.mp+20); S.score+=10;
   text+=place.calm+'\n✨ MP+20回復、スコア+10。アイテムは見つからなかった。';
  }else{
   const id=rollItem(place,useLuck); gainItem(id);
-  text+=place.find+'\n'+EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n\n🎁 '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc;
+  text+=place.find+'\n'+(deathIncident()?support.name+'は事件以来、探索中もほとんど口を開かなかった。静かなまま、見つけたものを指さした。':EXPLORE_LINE[support.id].split('{P}').join(S.name))+'\n\n🎁 '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc;
   const extraChance=relOf(support.id)==='partner'?0.30:((S.affinity[support.id]||0)>=20?0.15:0);
   if(Math.random()<extraChance){
    const id2=rollItem(place,useLuck); gainItem(id2);
@@ -2292,6 +2311,7 @@ function giftMenu(){
   if(blocked)d.style.opacity='.45';
   d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="small">好感度 ${affText(c.id)}${relTag(c.id)}${isGone(c.id)?'（'+goneLabel(c.id)+'・今は贈れない）':blocked?'（今は贈れない）':''}</p></div>`;
   if(!blocked)d.onclick=()=>{
+   if(deathIncident()){ talkTo(c); return; }
    if(!S.items||!(S.items.bouquet>0))return;
    S.items.bouquet--; if(S.items.bouquet<=0)delete S.items.bouquet;
    markTalk(c); const giftGained=bond(c.id,3); updateHud();
@@ -2532,6 +2552,7 @@ function nextEvent(){
 function eventKey(ev){ return seasonYear()+'-'+ev.season+'-'+ev.day; }
 const EVENT_INVITE={"blackrose": {"accept": "私をお誘いくださるとは光栄です。喜んでご一緒させていただきます、あなたと回る行事は楽しみです", "refuse": "申し訳ありませんが、あなたとご一緒するお約束はいたしかねます。どうかご容赦ください"}, "chrono": {"accept": "僕でいいの？ ありがとう。懐中時計で時間を測りながら、ゆっくり回ろうね", "refuse": "ごめん、君と過ごす時間は……今の僕にはもったいなくて。別の機会にね"}, "crimson": {"accept": "へえ、俺を誘うんだ。いいよ、糸みたいにくっついて回ってやる。はぐれんなよ？", "refuse": "えー、君と？ 悪いけど糸を引く気になれないな。別の誰か誘いなよ"}, "cyan": {"accept": "僕でいいなら付き合うよ。君と行く方が、行事の楽しみ方も効率よく回れそうだしね", "refuse": "なんで君なんかと？ 僕の時間を割く価値があるとは思えないんだけど"}, "elf": {"accept": "僕を誘うとは、身の程をわきまえた選択だね。いいだろう、付き合ってあげる", "refuse": "なんで君なんかと行かなければならないんだ。僕の品位が下がる"}, "ember": {"accept": "あたしとコエンでよければ行くよ！ コエンも尻尾振ってるし、楽しみだね！", "refuse": "えー、あんたと？ コエンもなんか乗り気じゃないみたい。あたしは遠慮しとく"}, "fallen": {"accept": "僕を誘うなんて大胆だね。いいよ、ちょっとした悪戯も含めて楽しませてあげる", "refuse": "うーん、君と行っても面白い悪戯が思いつかないや。パスで"}, "ghost": {"accept": "……私を、誘ってくれるの……？ ……うれしい。……透けてても、隣にいるね", "refuse": "……ごめんね。……あなたとは、あまり一緒にいたくないの……"}, "glacier": {"accept": "……いいぜ。お前となら行ってやる。はしゃぎすぎんなよ", "refuse": "なんでお前なんかと行くんだよ。うぜえ、他を当たれ"}, "ignis": {"accept": "おう、行こうぜ！ 俺と一緒なら退屈なんてさせねえ。思いっきり楽しもうぜ！", "refuse": "悪いけど、お前と行く気にはなれねえ。俺は俺で楽しむから、他を当たってくれ"}, "melty": {"accept": "わたしを誘ってくれるの？ うれしい♡ ずっとわたしの隣にいてね、他の子に取られちゃだめだよ♡", "refuse": "えー、あなたと行くの？ わたし、あなたにはあんまり興味ないんだよね。ごめんね♡"}, "mono": {"accept": "僕でよければ同行するよ。行事の由来や仕組みを調べながら回るのも、悪くないはずだ", "refuse": "君と行く合理的な理由が見当たらない。僕は一人で回る方が有意義だと思う"}, "necro": {"accept": "……私を、誘ってくれるの……？ ……うれしい。……一緒に行く", "refuse": "……ごめんなさい。……あなたとは、行きたくないの"}, "rose": {"accept": "あら、私を誘ってくださるの？ ピクも喜んでいますわ。喜んでご一緒いたします", "refuse": "まあ、あなたとですか。……遠慮しておきますわ。ピクも首を振っていますもの"}, "ruby": {"accept": "あたしを誘うなんて、見る目あるじゃん！ いいよ、ついてってやる。ただし退屈したらあたしが仕切るからね", "refuse": "はぁ？ なんであんたなんかと行かなきゃいけないの。あたしはもっとマシな相手と行くから"}, "seraph": {"accept": "私でよろしければ、喜んでご一緒いたします。あなたと行事を楽しめるなんて、嬉しいです", "refuse": "申し訳ありません……。私のような者がご一緒しても、ご迷惑になってしまうかもしれません。どうか他の方をお誘いください"}, "void": {"accept": "……いい。……お前となら、行く", "refuse": "……行かない。……お前とは、特に"}, "volt": {"accept": "いいぜ！ 俺と一緒なら全部の催しを最速で回れる。置いていかれないようについてこいよ！", "refuse": "なんでお前なんかと回らなきゃいけねえんだ。俺の速さについてこれる奴と行くわ"}, "abyss": {"accept": "……いいだろう。魔導書は置いていく。その代わり、つまらなかったらすぐ帰る", "refuse": "なぜ僕が君なんかと行かなければならない。時間の無駄だ、他を当たれ"}, "aegis": {"accept": "もちろん！ 一緒に行こう。混雑で何かあっても、僕の盾で守るから安心して", "refuse": "ごめん、今日は巡回の当番があって……。誘ってくれたのは嬉しいんだけど、また今度誘ってくれる？"}, "alchemist": {"accept": "いいですね。屋台の材料を見て回るのも研究になります。私でよければ、ぜひ", "refuse": "申し訳ありません、今は実験の途中なんです。……正直、あなたと行く理由も見当たらなくて"}, "aqualily": {"accept": "……うん、行く。……あなたとなら、静かに楽しめそう", "refuse": "……ごめんなさい。……今日は、一人で水の音を聞いていたい"}, "catlantern": {"accept": "にゃは！ 行く行く！ 提灯持ってくから、夜でも明るいよ。屋台も全部回ろうね", "refuse": "えー、僕は他の子と約束しちゃった。……ごめんね、また今度にゃ"}, "demonpink": {"accept": "え、僕を誘ってくれるの？ やった！ 君と一緒なら、どこでも楽しいよ。ずっと隣にいていい？ 手、繋いでもいい？ それ以上は君次第だけど", "refuse": "えー……君と？ ごめんね、今日は他の子と約束しちゃって。……また今度ね"}, "dream": {"accept": "……いいよ。星の枕、持っていく。……途中で寝ちゃったら、起こしてね", "refuse": "……ごめん、眠い。……私、今日は枕と一緒にいたい気分なの"}, "lily": {"accept": "……ありがとう。……私でよければ、一緒に行く。百合の花、持っていくね", "refuse": "……ごめんなさい。……今日は、少し一人でいたくて。……誘ってくれて、ありがとう"}, "prim": {"accept": "承知しました。影からお供します。星明かりの下なら、私も少しは目立てるでしょうか", "refuse": "申し訳ございません。私のような者がお供しても、場が白けるだけですので"}, "prism": {"accept": "やった！ 行こう行こう！ 結晶みたいにキラキラした一日になるよ、きっと", "refuse": "えー、ごめん。今日は他の子と回る約束なんだ。……また誘ってね"}, "scholarblue": {"accept": "いいよ。イベントの由来を調べたところだから、案内しながら回ろう。面白い話もできるはず", "refuse": "ごめん、読みかけの本があってね。……君と行くより、続きが気になるんだ"}, "shadowwolf": {"accept": "……ああ、行く。……影の狼も、ついてくる。……それでいいなら", "refuse": "……断る。……俺は、お前とは行かない"}, "snake": {"accept": "へえ、あんたが俺を誘うんだ。いいぜ、面白そうじゃん。蛇も連れてっていいよな", "refuse": "は？ なんであんたなんかと行かなきゃいけないわけ。俺は一人で楽しむから"}, "spiral": {"accept": "いいね！ 螺旋みたいにぐるぐる回って、全部見て回ろう。スケッチ帳も持っていくよ", "refuse": "うーん、ごめん。僕は一人で絵を描いていたい気分なんだ。また今度ね"}, "verde": {"accept": "あら、私を誘うなんて勇気あるわね。いいわよ、その瞳で見つめ返してあげる", "refuse": "ふふ、どうして私があなたと？ もっと面白い相手がいるから、そっちに行くわ"}, "violetknight": {"accept": "承知しました。私でよければ同行します。礼儀正しく、楽しみましょう", "refuse": "申し訳ありませんが、お断りします。……今のあなたとは、少し距離を置きたいので"}, "voodoo": {"accept": "ふふ、いいわよ。私の人形も連れて行くけど、怖くない？ ふふふ", "refuse": "ふふ……なんで私があなたと行くの？ 人形の方が、ずっと話が合うもの"}};
 function eventInviteBlocked(c){
+ if(deathIncident())return '事件のあと・誘えない';
  if(isGone(c.id))return goneLabel(c.id)+'・誘えない';
  const aff=S.affinity[c.id]||0;
  if(aff<=-5)return '💔 好感度最低・誘えない';
@@ -2568,6 +2589,7 @@ function eventInvite(ev,c){
 function eventMenu(){
  const ev=todayEvent();
  if(!ev){ hub(); return; }
+ if(deathIncident()){ const fname=S.miraIncident.friend&&byId[S.miraIncident.friend]?byId[S.miraIncident.friend].name:'親友'; show('',ev.icon+' 季節イベント：'+ev.name,'今日は'+ev.name+'の日だったはずだ。けれど'+fname+'が死に、ミラが刑務所に入った事件のあと、学園で笑って行事を楽しめる者はいない。会場は静まり返り、イベントは中止になった。\n\n（誰かを誘って普通に楽しむことも、もうできない）',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  if(!S.eventDone)S.eventDone={};
  if(S.eventDone[eventKey(ev)]){ show('',ev.icon+' '+ev.name,'今日のイベントにはもう参加した。また来年楽しもう。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  if(dayGuard())return;
@@ -2584,6 +2606,7 @@ function eventMenu(){
  area.appendChild(g);
 }
 function eventChoice(ev,c){
+ if(deathIncident()){ eventMenu(); return; }
  show(c?c.img:'',ev.icon+' '+ev.name,ev.desc+(c?'\n\n'+c.name+'を誘うと、嬉しそうに頷いてくれた。\n\n'+c.name+'「'+EVENT_INVITE[c.id].accept+'」\n'+c.name+'と一緒に参加することにした。':'\n\n一人で参加することにした。'),
   ev.choices.map(ch=>({label:ch.label,next:()=>eventResult(ev,c,ch)})));
 }
@@ -2801,7 +2824,7 @@ function giftConsume(g){
 }
 function giveGift(c,g){
  if(dayGuard())return;
- if(isGone(c.id)){ talkTo(c); return; }
+ if(isGone(c.id)||deathIncident()){ talkTo(c); return; }
  if(!giftAvailable(g))return;
  spendAction(); talkGradeDown(); charGradeDown(c); markTalk(c);
  const style=GIFT_STYLE[c.id]||'happy';
@@ -2948,7 +2971,7 @@ function endBattle(){
   const expNote=gainExp(40);
   S.score+=40; S.mp=Math.min(S.maxMp,S.mp+20);
   const id=rollItem(place,true); gainItem(id); updateHud();
-  show(support?support.img:'', '🧭 探索 ― '+place.name, '🎉 '+place.enemy.name+'を倒した！（スコア+40、MP+20回復、経験値+40）'+expNote+'\n'+(support?EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n':'')+'\n🎁 魔物が落とした '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
+  show(support?support.img:'', '🧭 探索 ― '+place.name, '🎉 '+place.enemy.name+'を倒した！（スコア+40、MP+20回復、経験値+40）'+expNote+'\n'+(support?(deathIncident()?support.name+'は事件以来、探索中もほとんど口を開かなかった。静かなまま、見つけたものを指さした。':EXPLORE_LINE[support.id].split('{P}').join(S.name))+'\n':'')+'\n🎁 魔物が落とした '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
    [{label:'続けて探索する',next:()=>exploreMenu()},{label:'アイテムを見る・使う',next:()=>itemMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -3219,7 +3242,7 @@ function roomRefuse(c,text,note,mark){
 }
 function inviteToRoom(c){
  if(dayGuard())return;
- if(isGone(c.id)){ talkTo(c); return; }
+ if(isGone(c.id)||deathIncident()){ talkTo(c); return; }
  if(S.roommateId===c.id){ roommateTalk(); return; }
  const guestNow=currentRoommateGuest();
  if(guestNow&&guestNow.id===c.id){ roommateTalk(); return; }
@@ -3329,6 +3352,7 @@ const REL_TIME_COME={"rose": "ロゼリアは眠そうに目をこすりなが�
 function relRoomSeenList(c,rel){ if(!S.relRoomSeen)S.relRoomSeen={}; if(!S.relRoomSeen[c.id])S.relRoomSeen[c.id]={}; if(!S.relRoomSeen[c.id][rel])S.relRoomSeen[c.id][rel]=[]; return S.relRoomSeen[c.id][rel]; }
 function roomHangout(c,visited,timeCome){
  if(dayGuard())return;
+ if(deathIncident()){ talkTo(c); return; }
  const d=ROOM_DATA[c.id];
  let head=visited?d.visit:d.accept;
  if(!visited&&timeCome==='rel'&&REL_TIME_COME[c.id]){
@@ -3450,7 +3474,7 @@ function roomHangoutResult(c,ch,visited,idx,relKey){
    {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub()))return; hub(); }}]);
 }
 function maybeRoomVisit(){
- if(S.pasiri||(S.actions!==undefined&&S.actions<1)) return false;
+ if(deathIncident()||S.pasiri||(S.actions!==undefined&&S.actions<1)) return false;
  if(timeSlot()<3) return false; // 早朝・朝・昼は遊びに来ない（夕・夜・深夜のみ）
  if(currentRoommateGuest()) return false; // ルームメイトが友人を呼んでいる間は勝手に遊びに来ない
  if(S.visitRollDay===S.day) return false;
@@ -3541,7 +3565,7 @@ function libBlockerSilence(blocker,contLabel,contNext){
 }
 function libCharMenu(c){
  if(dayGuard())return;
- if(isGone(c.id)){ talkTo(c); return; }
+ if(isGone(c.id)||deathIncident()){ talkTo(c); return; }
  if(S.followBlock&&S.followBlock.day===S.day&&S.followBlock.id!==c.id){
    const blocker=chars.find(x=>x.id===S.followBlock.id&&!isGone(x.id));
    if(blocker){ libBlockerSilence(blocker,c.name+'のところへ行く',()=>libCharMenu(c)); return; }
@@ -3556,6 +3580,7 @@ function libCharMenu(c){
 }
 function libStudyTogether(c){
  if(dayGuard())return;
+ if(deathIncident()){ talkTo(c); return; }
  spendAction(); markTalk(c); addStat('talk');
  if(sleepRoll()){ libDoze(c); return; }
  const aff=S.affinity[c.id]||0;
@@ -3580,6 +3605,7 @@ function libStudyTogether(c){
 }
 function libChat(c){
  if(dayGuard())return;
+ if(deathIncident()){ talkTo(c); return; }
  spendAction(); markTalk(c); addStat('talk'); talkGradeDown(); charGradeDown(c);
  if(sleepRoll()){ libDoze(c); return; }
  let text=LIB_DATA[c.id].chat.split('{P}').join(S.name)+'\n\n';
@@ -3603,7 +3629,7 @@ function libChat(c){
   {label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
 }
 function maybeLibInvite(roster){
- if(S.pasiri||isSick())return false;
+ if(deathIncident()||S.pasiri||isSick())return false;
  const key=S.day+'-'+timeSlot();
  if(S.libInviteKey===key)return false;
  S.libInviteKey=key;
@@ -3618,6 +3644,7 @@ function maybeLibInvite(roster){
  return false;
 }
 function libInvite(c){
+ if(deathIncident()){ talkTo(c); return; }
  show(c.img,c.name,'（'+c.name+'のほうから声をかけてきた）\n\n'+LIB_DATA[c.id].invite.split('{P}').join(S.name)+'\n\nどうする？',
   [{label:'一緒に勉強する（1行動）',next:()=>{
      if(dayGuard())return;
@@ -3805,7 +3832,7 @@ function detainCheck(c,count,allow){
 
 function visitRoom(c){
  if(dayGuard())return;
- if(isGone(c.id)){ talkTo(c); return; }
+ if(isGone(c.id)||deathIncident()){ talkTo(c); return; }
  if(S.roommateId===c.id){ S.place='dorm'; roommateTalk(); return; }
  S.place='visit';
  if(!S.pasiri&&S.followBlock&&S.followBlock.day===S.day&&S.followBlock.id!==c.id){
@@ -3960,7 +3987,7 @@ function chooseRoommate(c){
  const aff=S.affinity[c.id]||0;
  const key=aff<=-3?'assignLow':aff>=8?'assignHigh':'assignMid';
  updateHud();
- show(c.img,c.name+'（ルームメイト）','先生から寮の割り当てが発表された。'+S.name+'のルームメイトは'+c.name+'だ。先生が決めたことなので、'+c.name+'は断ることができない。'+(old&&old.id!==c.id?'\n（'+old.name+'は別の部屋へ移っていった）':'')+'\n\n'+roommateText(c,key)+(aff<0?'\n\n⚠️ 好感度が低いので、'+c.name+'が先生にルームメイト変更を頼んでしまうかもしれません。':'')+'\n\n現在の'+c.name+'の好感度：'+affText(c.id),[
+ show(c.img,c.name+'（ルームメイト）','先生から寮の割り当てが発表された。'+S.name+'のルームメイトは'+c.name+'だ。先生が決めたことなので、'+c.name+'は断ることができない。'+(old&&old.id!==c.id?'\n（'+old.name+'は別の部屋へ移っていった）':'')+'\n\n'+(deathIncident()?c.name+'は何も言わず、うつむいたまま荷物を置いた。事件のあと、普通の挨拶もできない空気が部屋に残っていた。':roommateText(c,key))+(aff<0?'\n\n⚠️ 好感度が低いので、'+c.name+'が先生にルームメイト変更を頼んでしまうかもしれません。':'')+'\n\n現在の'+c.name+'の好感度：'+affText(c.id),[
   ...(roommateLocation(c)==='room'?[{label:c.name+'とルームメイト専用会話をする（1行動）',next:()=>roommateTalk()}]:[]),
   {label:'寮の自室に戻る',next:()=>dormRoom()},
   {label:'学園生活に戻る',next:()=>hub()}]);
@@ -4014,6 +4041,7 @@ function roommateTalk(){
  if(!c){ roommateMenu(); return; }
  const loc=roommateLocation(c);
  if(loc!=='room'){ roommateAbsent(c,loc); return; }
+ if(deathIncident()){ talkTo(c); return; }
  if(S.pasiri&&S.pasiri===c.id){ pasiriTalk(c); return; }
  if(S.pasiri){ pasiriBlocked(c); return; }
  if(isExPasiriId(c.id)){ exPasiriTalk(c); return; }
@@ -4170,6 +4198,7 @@ function roommateHubText(){
  return '\n🏠 ルームメイト：'+rm.name+'（'+affText(rm.id)+'、'+roommateLocationText(rm,roommateLocation(rm))+'）';
 }
 function roommateGuest(c){
+ if(deathIncident())return null;
  normalizeRoommate();
  if(isGone(c.id))return null;
  const slot=timeSlot();
@@ -4207,6 +4236,7 @@ function roommateAbsent(c,loc){
  show(c.img,c.name+'（ルームメイト・不在）','ルームメイトの'+c.name+'は自室にいない。'+where+'\n\n（寝る時間になれば部屋に戻ってくる。談話室や図書室に入り浸る子とは、あまり話す機会がない）',choices);
 }
 function roommateGuestTalk(c,guest){
+ if(deathIncident()){ talkTo(c); return; }
  S.place='dorm'; updateHud();
  const slot=timeSlot();
  const genre=FB_GENRES[(S.day+slot+guest.id.length)%FB_GENRES.length];
@@ -4355,10 +4385,10 @@ function hub(){ if(dayGuard())return; normalizeGone(); normalizeBestFriend(); S.
    return;
  }
  show('', '学園生活 ― '+S.day+'日目 '+seasonLabel()+' '+timeLabel(), S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n'+season().icon+' '+season().name+'：'+season().desc+(todayEvent()?'\n🎉 今日は季節イベント「'+todayEvent().name+'」の日だ！':'\n次の季節イベント「'+nextEvent().ev.name+'」まであと'+nextEvent().inDays+'日。')+'\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'+myRank()+'位／'+gradeRanking().length+'人中'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'　総合魔法ランク：'+overallMagicRank()+'　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+roommateHubText()+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(aliveChars().some(c=>relOf(c.id))?'\n関係：'+aliveChars().filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(aliveChars().some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
-  ...(todayEvent()?[{label:todayEvent().icon+' 季節イベント「'+todayEvent().name+'」に参加する（今日だけ・1行動）',next:()=>eventMenu()}]:[]),
+  ...(todayEvent()?[{label:todayEvent().icon+' 季節イベント「'+todayEvent().name+'」'+(deathIncident()?'（事件のあと・中止）':'に参加する（今日だけ・1行動）'),next:()=>eventMenu()}]:[]),
   ...(miraDangerReady()?[{label:'⚠️ ミラの部屋に行く（ミラからの特別な誘い・深夜のみ）',next:()=>miraDanger()}]:[]),
   ...(loverChar()?[{label:'💔 恋人の'+loverChar().name+'に別れたいと言う（いつでも言える・付き合ってすぐでもOK）',next:()=>playerBreakup(loverChar())}]:[]),
-  ...aliveChars().filter(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id])).map(c=>({label:'🌟 好感度MAX会話を見る（'+c.name+'）',next:()=>talkTo(c)})),
+  ...(deathIncident()?[]:aliveChars().filter(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id])).map(c=>({label:'🌟 好感度MAX会話を見る（'+c.name+'）',next:()=>talkTo(c)}))),
   {label:'談話室に行く（クラスメイトと話せる・1回話すごとに1行動）',next:()=>freeTime()},
   {label:'📚 図書室に行く（勉強・一緒に勉強できる子がいる'+(libBanned()?'・出禁中あと'+(S.libBanUntil-S.day)+'日':'')+'）',next:()=>library()},
   {label:'授業を受ける',next:()=>lessonMenu()},
