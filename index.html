@@ -2746,7 +2746,7 @@ function lessonResult(L,correct,Q){
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
 let expelled=false;
-function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','moralsCount','dormBan','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadSaveData(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function resumeGame(){ const d=loadSaveData(); if(!d||!d.name) return; S={name:'あなた',school:'魔法学園',score:0,grade:650,actions:10,money:1000,pasiri:null,pasiriCount:0,gradePenalty:{},hp:100,maxHp:100,mp:60,maxMp:60,potions:3,affinity:{},talked:{},talkCount:{},support:null,day:1,mode:'hub',freeReturn:'hub',lessons:{},attended:{},lessonTotal:0,pairTalk:0,lastPair:'',relationship:{},storySeen:{},relDay:{},relMenuDay:{},relSeen:{},items:{},itemFlags:{},dayActionsUsed:0}; Object.keys(d).forEach(k=>S[k]=d[k]); S.mode='hub'; S.freeReturn='hub'; S.support=null; chars.forEach(c=>{ if(S.affinity[c.id]===undefined) S.affinity[c.id]=0; if(S.affinity[c.id]>30)S.affinity[c.id]=30; }); if(!S.relationship)S.relationship={}; if(!S.storySeen)S.storySeen={}; if(!S.relSeen)S.relSeen={}; if(!S.items)S.items={}; if(!S.itemFlags)S.itemFlags={}; if(!S.gender)S.gender=playerGenderSel||'male'; if(!S.sameSexSeen)S.sameSexSeen={}; if(!S.sameSexSkip)S.sameSexSkip={}; if(!S.weatherCount)S.weatherCount={}; if(!S.disgustNever)S.disgustNever={}; if(!S.distancedUntil)S.distancedUntil={}; if(!S.loverSince)S.loverSince={}; if(!S.exLover)S.exLover={}; if(!S.cheatCount)S.cheatCount={}; if(!S.breakCooldown)S.breakCooldown={}; if(!S.loverRollDay)S.loverRollDay={}; if(!S.gifts)S.gifts={}; if(!S.stats)S.stats={}; if(!S.quests)S.quests=[]; chars.forEach(c=>{ if(relOf(c.id)==='lover'&&CHAR_GENDER[c.id]===S.gender)S.relationship[c.id]='friend'; }); normalizeExPasiri(); $('title').classList.add('hidden'); $('gallery').classList.add('hidden'); $('game').classList.remove('hidden'); updateHud(); hub(); }
 function deleteSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} $('resumeArea').classList.add('hidden'); }
@@ -2983,28 +2983,49 @@ function roomHangout(c,visited,timeCome){
 
 const MORALS_LINE={"ruby": "ルビア「あんた、{T}の部屋から出てきたの見たよ。……風紀委員に言っとくからね、面白そうだし」", "cyan": "シアン「{P}が{T}の部屋に出入りしてるの、見ちゃったな。風紀委員に報告したら、どんな顔するか楽しみだ」", "rose": "ロゼリア「あら、{P}。{T}の部屋から出てきたところ、見てしまったわ。ピクも騒いでいるし、風紀委員に伝えておくわね」", "ignis": "イグニス「おい{P}、{T}の部屋にいたのかよ。……まあ、風紀委員には言っとくけどな」", "crimson": "セイン「あれ、{P}って{T}の部屋から出てきた？ へえ、風紀委員に言ったらどうなるかな」", "volt": "ライガ「{P}、{T}の部屋の前で見たぞ。風紀委員に言っとくから覚悟しとけよ」", "void": "ノクト「……{P}。{T}の部屋、見た。……風紀委員に、言う」", "mono": "ハル「{P}が{T}の部屋に出入りしているのを見てしまったよ。規則は規則だから、風紀委員に報告するね」", "melty": "ミラ「{P}、{T}の部屋にいたの？ わたし以外の部屋に行くなんて……風紀委員に言って、もう行けないようにしてもらう」", "necro": "モルガ「……{P}、{T}の部屋から出てきたね。……風紀委員に、伝えておく」", "fallen": "ルカ「お、{P}が{T}の部屋から出てきた。いいネタ見ちゃったな、風紀委員に教えてあげようっと」", "elf": "シルヴェ「{P}、{T}の部屋に出入りするとは風紀の乱れだ。風紀委員に報告しておく」", "chrono": "ティオ「{P}、{T}の部屋に行っていたんですね。……心配なので、風紀委員には伝えておきます」", "glacier": "レイ「{P}、{T}の部屋から出てきたな。風紀委員に言う。文句は言わせねえ」", "blackrose": "ヴェル「{P}さん、{T}さんのお部屋に出入りなさるのは風紀に反します。風紀委員にお伝えいたします」", "seraph": "セラフィ「{P}、{T}の部屋に出入りしてはいけません。風紀を乱すなと、風紀委員として注意します」", "ember": "フレア「あんた、{T}の部屋から出てきたでしょ。コエンも見てたよ。風紀委員に言っとくから」", "ghost": "ミコ「……{P}、{T}の部屋、見ちゃった。……風紀委員に、言っておくね」", "dream": "ネム「……{P}が{T}の部屋から出てきたの、見ちゃった。……風紀委員に言わないと、夢の中で怒られそう」", "snake": "セト「おい{P}、{T}の部屋に何しに行ってたんだ？ 面白いから、風紀委員にチクっとくね」", "aegis": "ユーリ「{P}、{T}の部屋への出入りは見過ごせないよ。風紀を乱すな。風紀委員として、先生に報告させてもらう」", "verde": "エメラ「ふふ、{P}が{T}の部屋から出てくるの見ちゃった。私の目を誤魔化せると思った？ 風紀委員に教えてあげる」", "violetknight": "ヴィオラ「{P}、{T}の部屋に出入りするとは。風紀を乱すな。騎士として、この件は風紀委員会に報告する」", "catlantern": "フェリ「にゃは、{P}が{T}の部屋に入ってくの見ちゃったにゃ。風紀委員さんに言ったら、どうなるかにゃ？」", "voodoo": "ラヴィ「ふふ、{P}と{T}の秘密、見ちゃった。風紀委員にチクったら、どんな顔するか楽しみだわ」", "aqualily": "リーリア「……{P}が{T}の部屋から出てくるの、見てしまった。……黙っているのも、よくないと思うから」", "prim": "プリム「{P}様が{T}様のお部屋へ行かれるのを見ました。星も見ております。風紀委員へお伝えしなければ」", "abyss": "カイ「{P}、{T}の部屋の前で何してたの。規則違反だよ。風紀委員に報告しておく」", "alchemist": "ユーリス「{P}が{T}の部屋から出てきたところを見てしまいました。実験の記録と同じで、事実は報告しないと」", "prism": "ルミナ「あ、{P}が{T}の部屋から出てきた！ すごい虹色の秘密だね。でも風紀委員に言わないとダメだよね」", "demonpink": "アゼル「{P}が{T}の部屋に行くの、僕見ちゃいました。風紀委員にチクったら、僕のこと褒めてくれるかな」", "lily": "ユリカ「……{P}、{T}の部屋に行くのは危ないよ。心配だから、風紀委員の人に相談させてね」", "shadowwolf": "ガロ「……{P}、{T}の部屋。見た。風紀委員に言う」", "scholarblue": "レオ「{P}、{T}の部屋への出入りは校則違反だ。風紀を乱すな。記録して、風紀委員会に提出する」", "spiral": "ノイ「{P}が{T}の部屋から出てくる絵、描けそうだな。でも風紀委員に言わないと、僕まで怒られそう」"};
 const MORALS_COMMITTEE=['violetknight','aegis','seraph','scholarblue'];
-function moralsCheck(c,after){
+const FALSE_ACCUSE={"cyan": "シアン「先生、{P}に襲われそうになりました。証拠？ 僕の言葉が証拠ですよ」", "rose": "ロゼリア「先生、{P}に襲われたの。ピクも見ていたわ。ね、ピク？」", "crimson": "セイン「先生、{P}に襲われた。俺、怖くて何もできなかった」", "melty": "ミラ「先生、{P}に襲われたの。わたし、ずっと我慢してたけど、もう無理」", "necro": "モルガ「先生、{P}に襲われた。……死者も、見ていた」", "fallen": "ルカ「先生、{P}に襲われたんだ。堕天使の僕でも、さすがに怖かったよ」", "elf": "シルヴェ「先生、{P}に襲われた。エルフの誇りにかけて、嘘はつかない」", "glacier": "レイ「先生、{P}に襲われた。……それ以上は、言いたくない」", "snake": "セト「先生、{P}に襲われた。俺、抵抗したけど無理だった」", "verde": "エメラ「先生、{P}に襲われたの。私の目を見て、嘘だと思う？」", "violetknight": "ヴィオラ「先生、{P}に襲われた。騎士の名誉にかけて報告する」", "voodoo": "ラヴィ「先生、{P}に襲われたの。ふふ、人形も証言してくれるわ」", "abyss": "カイ「先生、{P}に襲われた。魔導書にも、記録が残っている」", "demonpink": "アゼル「先生、{P}に襲われたんです。僕、怖くて震えが止まらなくて……」"};
+function moralsCheck(c,after,visitedTheirRoom){
  if(CHAR_GENDER[c.id]===S.gender)return false;
+ const aff=S.affinity[c.id]||0;
+ if(visitedTheirRoom&&SCHEMERS[c.id]&&aff<5&&Math.random()<0.12){
+   expelled=true; try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+   show(c.img,'退学','（'+c.name+'が、先生に嘘の告発をした！）\n\n'+FALSE_ACCUSE[c.id].split('{P}').join(S.name)+'\n\n言い分は聞き入れられず、'+S.name+'は'+S.school+'を退学になってしまった…。\nクラスメイトたちとも、もう会えない。\n\nセーブデータは消えました。最初からやり直してください。',[{label:'タイトルに戻る',next:()=>location.reload()}]);
+   return true;
+ }
  const caught=Math.random()<0.20;
- const tattle=!caught&&Math.random()<0.15;
- if(!caught&&!tattle)return false;
+ const hostTattle=!caught&&visitedTheirRoom&&aff<3&&Math.random()<(aff<0?0.30:0.18);
+ const tattle=!caught&&!hostTattle&&Math.random()<0.15;
+ if(!caught&&!tattle&&!hostTattle)return false;
  let who,text;
  if(caught){
    const pool=MORALS_COMMITTEE.filter(id=>id!==c.id);
    who=chars.find(x=>x.id===pool[Math.floor(Math.random()*pool.length)]);
    text='（部屋を出たところで、巡回中の風紀委員・'+who.name+'に見つかってしまった！）\n\n'+MORALS_LINE[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
+ }else if(hostTattle){
+   who=c;
+   text='（'+c.name+'本人が、風紀委員にチクっていた！）\n\n'+MORALS_LINE[c.id].split('{P}').join(S.name).split('{T}').join(c.name);
  }else{
    const pool=chars.filter(x=>x.id!==c.id);
    who=pool[Math.floor(Math.random()*pool.length)];
    text='（'+who.name+'に、異性の部屋の出入りを目撃されていた…。風紀委員にチクられてしまった！）\n\n'+MORALS_LINE[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
  }
  const loverNote=relOf(c.id)==='lover'?'\n（恋人同士でも、風紀委員には関係なかった…）':'';
- S.grade=Math.max(0,S.grade-20); S.score-=10;
+ S.moralsCount=(S.moralsCount||0)+1;
+ const gradeLoss=20+10*(S.moralsCount-1);
+ S.grade=Math.max(0,S.grade-gradeLoss); S.score-=10;
  if(!S.gradePenalty)S.gradePenalty={};
  S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+15;
  const lost=bond(c.id,-2);
  updateHud();
- show(who.img,'風紀委員',text+loverNote+'\n\n🚨 風紀違反のペナルティ：成績ポイント-20（現在 '+S.grade+'点）、スコア-10\n'+c.name+'も罰を受けて成績が下がり、好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）',[
+ let banNote='';
+ if(S.moralsCount>=3&&!S.dormBan){
+   S.dormBan=true;
+   banNote='\n\n🚫 何度注意されてもやめないため、反省していないと判断された。\n'+(S.gender==='male'?'女子寮':'男子寮')+'付近への出入り禁止となり、二度と異性の寮の自室に遊びに行けなくなった…。';
+ }else if(S.moralsCount===2){
+   banNote='\n\n⚠️ 風紀違反は2回目。次に見つかれば、'+(S.gender==='male'?'女子寮':'男子寮')+'付近への出入り禁止になる。';
+ }
+ updateHud();
+ show(who.img,'風紀委員',text+loverNote+'\n\n🚨 風紀違反のペナルティ（'+S.moralsCount+'回目）：成績ポイント-'+gradeLoss+'（現在 '+S.grade+'点）、スコア-10\n'+c.name+'も罰を受けて成績が下がり、好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）'+banNote,[
   {label:'学園生活に戻る',next:after}]);
  return true;
 }
@@ -3275,8 +3296,8 @@ function visitMenu(){
  if(dayGuard())return;
  S.place='visit';
  updateHud();
- const cands=dormCandidates();
- show('','🚪 クラスメイトの部屋に行く（'+timeLabel()+'）','談話室にも図書室にもいない子は、寮の自室にいるはずだ。\n留守の子や、談話室・図書室にいる子の部屋には行けない。\nドアを開けてくれるかどうかは、時間帯・性格・関係・性別で変わる。早朝や深夜に叩くと、起こして怒られることもある。'+((S.followBlock&&S.followBlock.day===S.day)?'\n（'+(chars.find(x=>x.id===S.followBlock.id)||{}).name+'がついてきている…。他の子の部屋に行こうとすると邪魔されそうだ）':'')+'\n（今日の残り行動：'+S.actions+'回）',[]);
+ const cands=dormCandidates().filter(c=>!S.dormBan||CHAR_GENDER[c.id]===S.gender);
+ show('','🚪 クラスメイトの部屋に行く（'+timeLabel()+'）','談話室にも図書室にもいない子は、寮の自室にいるはずだ。\n留守の子や、談話室・図書室にいる子の部屋には行けない。\nドアを開けてくれるかどうかは、時間帯・性格・関係・性別で変わる。早朝や深夜に叩くと、起こして怒られることもある。'+(S.dormBan?'\n🚫 風紀違反を繰り返したため、'+(S.gender==='male'?'女子寮':'男子寮')+'付近は出入り禁止。異性の部屋には二度と行けない。':'')+''+((S.followBlock&&S.followBlock.day===S.day)?'\n（'+(chars.find(x=>x.id===S.followBlock.id)||{}).name+'がついてきている…。他の子の部屋に行こうとすると邪魔されそうだ）':'')+'\n（今日の残り行動：'+S.actions+'回）',[]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  cands.forEach(c=>{
    const d=document.createElement('div'); d.className='char';
@@ -3460,8 +3481,8 @@ function visitRoom(c){
     const late=S.actions<=0;
     show(c.img,c.name+'の部屋',ch.reply.split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',
      late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
-      {label:'部屋を出る',next:()=>{ if(moralsCheck(c,()=>visitMenu()))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; visitMenu(); }},
-      {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub()))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; hub(); }}]);
+      {label:'部屋を出る',next:()=>{ if(moralsCheck(c,()=>visitMenu(),true))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; visitMenu(); }},
+      {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub(),true))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; hub(); }}]);
   }})));
 }
 
