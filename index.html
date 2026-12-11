@@ -1185,6 +1185,7 @@ function miraLover(){ return relOf('melty')==='lover'&&!isGone('melty'); }
 function miraStage(){ return S.miraStage||0; }
 function miraNextEvent(){ if(!miraLover())return null; const ev=MIRA_EVENTS[miraStage()]; if(miraStage()===1&&timeSlot()!==0)return null; return (ev&&(S.affinity.melty||0)>=ev.aff)?ev:null; }
 function miraDangerReady(){ return miraLover()&&miraStage()>=MIRA_EVENTS.length&&(S.affinity.melty||0)>=48&&!(S.miraDangerUntil&&S.day<S.miraDangerUntil); }
+function miraDangerTonight(){ return miraDangerReady()&&timeSlot()===5; }
 function miraEvent(c){
  const ev=miraNextEvent(); if(!ev){ talkTo(c,true); return; }
  markTalk(c); spendAction(); talkGradeDown(); charGradeDown(c);
@@ -1208,6 +1209,7 @@ function miraJealous(target){
 function miraDanger(){
  const c=byId.melty;
  if(!miraDangerReady()){ hub(); return; }
+ if(timeSlot()!==5){ show(c.img,'⚠️ ミラからの特別な誘い','ミラからの誘いは「今夜、深夜にわたしの部屋に来て」というものだった。今は'+TIME_SLOTS[timeSlot()]+'なので、まだ行けない。深夜になったら、ミラの部屋に行ける。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  show(c.img,'⚠️ ミラの部屋 ― 永遠の約束','深夜、ミラの部屋。壁一面のあなたの写真に見下ろされながら、ミラが魅了魔法の魔法陣の中心にあなたを座らせた。\n\nミラ「大丈夫だよ、{P}。わたしの魅了魔法で、{P}の意識をわたしだけのものにするの。そうすれば{P}は、もう誰にも心を奪われない。ずっと、ずっと、わたしだけを見て生きていけるの♡」\n\n甘い香りと魔力が渦巻き、意識が遠のいていく。ミラの手が、あなたの頬に触れた。'.split('{P}').join(S.name),
   [{label:'ミラに全てを委ねる',next:()=>{ const bf=bestFriendChar(); if(bf&&bf.id!=='melty')miraRescue(bf); else miraDeath(); }},
    {label:'魅了魔法を解くよう頼む',next:()=>{ S.miraDangerUntil=S.day+7; bond('melty',-5); updateHud(); show(c.img,'⚠️ ミラの部屋','ミラ「……解く？ どうして？ わたしの愛が、重いの？ ……分かった、今はやめる。でも、諦めないから」\n\n魔法陣の光が消え、あなたは部屋を出た。ミラの好感度-5（現在 '+affText('melty')+'）。危険な誘いは、しばらく来なさそうだ。',[{label:'学園生活に戻る',next:()=>hub()}]); }},
@@ -4302,7 +4304,7 @@ function hub(){ if(dayGuard())return; normalizeGone(); normalizeBestFriend(); S.
  }
  show('', '学園生活 ― '+S.day+'日目 '+seasonLabel()+' '+timeLabel(), S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n'+season().icon+' '+season().name+'：'+season().desc+(todayEvent()?'\n🎉 今日は季節イベント「'+todayEvent().name+'」の日だ！':'\n次の季節イベント「'+nextEvent().ev.name+'」まであと'+nextEvent().inDays+'日。')+'\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'+myRank()+'位／'+gradeRanking().length+'人中'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'　総合魔法ランク：'+overallMagicRank()+'　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+roommateHubText()+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(aliveChars().some(c=>relOf(c.id))?'\n関係：'+aliveChars().filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(aliveChars().some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
   ...(todayEvent()?[{label:todayEvent().icon+' 季節イベント「'+todayEvent().name+'」に参加する（今日だけ・1行動）',next:()=>eventMenu()}]:[]),
-  ...(miraDangerReady()?[{label:'⚠️ ミラの部屋に行く（ミラからの特別な誘い）',next:()=>miraDanger()}]:[]),
+  ...(miraDangerReady()?[{label:'⚠️ ミラの部屋に行く（ミラからの特別な誘い・深夜のみ）',next:()=>miraDanger()}]:[]),
   ...(loverChar()?[{label:'💔 恋人の'+loverChar().name+'に別れたいと言う（いつでも言える・付き合ってすぐでもOK）',next:()=>playerBreakup(loverChar())}]:[]),
   ...aliveChars().filter(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id])).map(c=>({label:'🌟 好感度MAX会話を見る（'+c.name+'）',next:()=>talkTo(c)})),
   {label:'談話室に行く（クラスメイトと話せる・1回話すごとに1行動）',next:()=>freeTime()},
