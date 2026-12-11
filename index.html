@@ -256,7 +256,7 @@ function disgustTrigger(c){
 }
 function loverProposal(c,cost){
  if(!disgustTrigger(c)||!DISGUST_DATA[c.id]){
-  show(c.img,c.name,GENDER_DATA[c.id].loverRefuse.split('{P}').join(S.name)+'\n\n（同性の相手とは恋人になれません。親友・ライバル・相棒ならなれます）',relChoices(c,cost).filter(o=>!o.label.includes('恋人になりたい')).concat([{label:'今はまだ決められない',next:()=>freeTime()}]));
+  show(c.img,c.name,GENDER_DATA[c.id].loverRefuse.split('{P}').join(S.name)+'\n\n（同性の相手とは恋人になれません。親友・ライバル・相棒ならなれます）',relChoices(c,cost).filter(o=>!o.label.includes('恋人になりたい')).concat([{label:'今はまだ決められない',next:()=>backToTalkPlace()}]));
   return;
  }
  if(cost){ spendAction(); talkGradeDown(); }
@@ -280,7 +280,7 @@ function loverProposal(c,cost){
  }
  updateHud();
  show(c.img,c.name,D.scene.split('{P}').join(S.name)+result+rumor,[
-  {label:'他のクラスメイトと話す',next:()=>freeTime()},
+  {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 
@@ -317,18 +317,18 @@ function breakupProposal(c,kind){
     if(futile){
      const note=doBreakup(c); updateHud();
      show(c.img,c.name,D.refuse.split('{P}').join(S.name)+'\n\n（断っても無駄だった…）'+note,[
-      {label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+      {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
     }else{
      if(!S.breakCooldown)S.breakCooldown={}; S.breakCooldown[c.id]=S.day+7;
      S.affinity[c.id]=Math.max(-5,(S.affinity[c.id]||0)-5); updateHud();
      show(c.img,c.name,D.refuse.split('{P}').join(S.name)+'\n\n（何とか別れずに済んだが、'+c.name+'の好感度-5（現在 '+affText(c.id)+'）。このまま冷たくしていると、また別れを切り出されるかもしれない）',[
-      {label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+      {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
     }
   }},
   {label:'わかった、別れよう',next:()=>{
     const note=doBreakup(c); updateHud();
     show(c.img,c.name,scene+note,[
-     {label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+     {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
   }}]);
 }
 function cheatEvent(c){
@@ -340,12 +340,12 @@ function cheatEvent(c){
   {label:'許す',next:()=>{
     const affBefore=S.affinity[c.id]||0; S.affinity[c.id]=Math.max(-5,affBefore-10); const affLoss=affBefore-S.affinity[c.id]; updateHud();
     show(c.img,c.name,(second?'二股を許してしまった…。'+c.name+'は調子に乗っているようだ。':'浮気を許した。'+c.name+'は謝っているが、またやるかもしれない…。')+'\n\n💔 '+c.name+'の好感度-'+affLoss+'（現在 '+affText(c.id)+'）',[
-     {label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+     {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
   }},
   {label:'別れる',next:()=>{
     const note=doBreakup(c); updateHud();
     show(c.img,c.name,'浮気は許せない。'+c.name+'と別れることにした。'+note,[
-     {label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+     {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
   }}]);
 }
 function breakupChance(c){
@@ -414,12 +414,12 @@ function relStory(c){
  const st=REL_STORY[c.id];
  updateHud();
  show(c.img,'🌟 特別な物語 ― '+st.title, st.scene.split('{P}').join(S.name)+'\n\n🌟 '+c.name+'の好感度がMAX（♥30）になり、特別な物語が解放された！\nこれから、'+c.name+'とどういう関係でいたい？\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',
-  relChoices(c,false).concat([{label:'今はまだ決められない（あとで話しかければ選べる）',next:()=>{ show(c.img,c.name,'答えは急がなくていい。決めたら、また話しかけてほしい。\n\n（'+c.name+'に話しかけると、いつでも関係を選べます）',[{label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]); }}]));
+  relChoices(c,false).concat([{label:'今はまだ決められない（あとで話しかければ選べる）',next:()=>{ show(c.img,c.name,'答えは急がなくていい。決めたら、また話しかけてほしい。\n\n（'+c.name+'に話しかけると、いつでも関係を選べます）',[{label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); }}]));
 }
 function relChoiceScreen(c){
  const st=REL_STORY[c.id];
  show(c.img,c.name+'（特別な物語：'+st.title+'）','🌟 '+c.name+'との関係を決める時だ。どういう関係でいたい？\n（選ぶと1行動を消費します）',
-  relChoices(c,true).concat([{label:'やっぱり今は決めない',next:()=>freeTime()}]));
+  relChoices(c,true).concat([{label:'やっぱり今は決めない',next:()=>backToTalkPlace()}]));
 }
 function chooseRel(c,type,cost,confirmed){
  if(type==='lover'&&!confirmed&&relOf(c.id)!=='lover'&&!(S.gender&&CHAR_GENDER[c.id]===S.gender)){
@@ -428,7 +428,7 @@ function chooseRel(c,type,cost,confirmed){
     {label:'やっぱりやめる（あとで話しかければまた選べます）',next:()=>hub()}]); return;
  }
  if(type==='lover'&&S.gender&&CHAR_GENDER[c.id]===S.gender){ loverProposal(c,cost); return; }
- if(relOf(c.id)===type){ show(c.img,c.name+'（'+REL_TYPES[type].icon+REL_TYPES[type].label+'）', c.name+'とはすでに'+REL_TYPES[type].label+'の関係です。変更なしなので、行動も成績も減りません。',[{label:'続けて他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]); return; }
+ if(relOf(c.id)===type){ show(c.img,c.name+'（'+REL_TYPES[type].icon+REL_TYPES[type].label+'）', c.name+'とはすでに'+REL_TYPES[type].label+'の関係です。変更なしなので、行動も成績も減りません。',[{label:'続けて他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); return; }
  if(relOf(c.id)==='lover'&&type!=='lover'){
    show(c.img,c.name+'（💗恋人）',c.name+'とは恋人の関係です。関係を変える前に、まず別れ話をしなければなりません。別れられるかどうかは'+c.name+'次第で、絶対に別れようとしない相手もいます。\n（この画面では行動も成績も減りません）',[
     {label:'💔 '+c.name+'に別れたいと言う',next:()=>playerBreakup(c)},
@@ -452,7 +452,7 @@ function chooseRel(c,type,cost,confirmed){
  updateHud();
  const react=REL_STORY[c.id].react[type].split('{P}').join(S.name);
  show(c.img,c.name+'（'+REL_TYPES[type].icon+REL_TYPES[type].label+'）', react+'\n\n'+REL_TYPES[type].icon+' '+c.name+'と'+REL_TYPES[type].label+'になった！'+(first?'（スコア+30）':'')+'\n効果：'+REL_TYPES[type].desc+'\n'+REL_TYPES[type].icon+' '+REL_TYPES[type].label+'専用の会話（残り'+relTalkRemaining(c)+'種類）が解放された！ 話しかけると見られます（この関係のときだけ）。'+note+'\n\n現在の'+c.name+'の好感度：'+affText(c.id)+'　残り行動：'+S.actions+'回',
-  [{label:'続けて他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]);
+  [{label:'続けて他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]);
 }
 function relMenu(c){
  const type=relOf(c.id);
@@ -629,7 +629,7 @@ function approachResult(c,ch,idx){
  const late=S.actions<=0;
  show(c.img,c.name,ch.reply.split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+(APPROACH_STYLE[c.id]==='blocker'?'\n（'+c.name+'がついてきている…。他の子と話そうとすると邪魔されそうだ）':''),
   late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
-   {label:'談話室に戻る',next:()=>freeTime()},
+   {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
 }
 
@@ -673,7 +673,7 @@ function blockerTagAlong(blocker,targets){
  text+='\n（'+blocker.name+'の邪魔で、'+names+'とまともに話せなかった…。残り行動：'+S.actions+'回）';
  const late=S.actions<=0;
  const choices=late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
-   {label:'談話室に戻る',next:()=>freeTime()},
+   {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}];
  if(targets.length===1)show2(blocker.img,targets[0].img,blocker.name+'と'+targets[0].name,text,choices);
  else show2(targets[0].img,targets[1].img,names+'と'+blocker.name,text,choices);
@@ -700,16 +700,18 @@ function blockerInterrupt(blocker,target,cont){
     const late=S.actions<=0;
     show(blocker.img,blocker.name,d[o.k].split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',
      late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:(o.k==='good'?[
-      {label:'談話室に戻る',next:()=>freeTime()},
+      {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
       {label:'学園生活に戻る',next:()=>hub()}]:[
       {label:'それでも'+(cont?cont.label:target.name+'と話しに行く'),next:()=>blockerTagAlong(blocker,(cont&&cont.targets)?cont.targets:[target])},
-      {label:'諦めて談話室に戻る',next:()=>freeTime()},
+      {label:(S.place==='library'?'諦めて図書室に戻る':'諦めて談話室に戻る'),next:()=>backToTalkPlace()},
       {label:'学園生活に戻る',next:()=>hub()}]));
   }})));
 }
 
+function backToTalkPlace(){ if(S.place==='library')library(); else freeTime(); }
 function freeTime(){
  if(dayGuard())return;
+ S.place='free';
  updateHud();
  const slotNow=timeSlot(); const rosterNow=freeRoster();
  if(maybeApproach(rosterNow))return;
@@ -840,7 +842,7 @@ function pasiriRescue(c){
   if(Math.random()<chance){
    S.pasiri=null; S.quitCount=0; S.affinity[c.id]=-5; addExPasiri(c); const jGained=bond(J.id,2); updateHud();
    show2(c.img,J.img,J.name+'が止めに入った', fn(J)+'「'+line+'」\n'+fn(c)+'「'+react+'」\n\nだが、'+J.name+'に言われて、'+c.name+'は渋々あなたをパシリから解放した。\nだが、'+c.name+'はもうあなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n'+(jGained>0?'💗 '+J.name+'の好感度+'+jGained+'（現在 ♥'+(S.affinity[J.id]||0)+'）':'（'+J.name+'の好感度は上がらなかった）')+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-    {label:'他のクラスメイトと話す',next:()=>freeTime()},
+    {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
     {label:'学園生活に戻る',next:()=>hub()}]);
   }else{
    const cBefore=S.affinity[c.id]||0; bond(c.id,-2); const cLoss=cBefore-(S.affinity[c.id]||0); updateHud();
@@ -871,7 +873,7 @@ function pasiriRescue(c){
   const tGained=bond(T.id,1); updateHud();
   const line=TATTLE_LINE[T.id].split('{X}').join(fn(c)).split('{P}').join(S.name);
   show2(c.img,T.img,T.name+'が先生にチクった', fn(T)+'「'+line+'」\n\n先生にチクったのは'+T.name+'だと、'+c.name+'にもはっきり分かったようだ。先生にめちゃくちゃ怒られた'+c.name+'は、あなたをパシリから解放した。'+c.name+'の成績は大きく下がったようだ。\n'+c.name+'はチクった'+T.name+'を逆恨みしている…。あなたがチクったわけではないが、'+c.name+'はもう普通に友達扱いしてくれず、「元パシリ」と呼ばれ続けるようだ。\n\n'+(tGained>0?'💗 '+T.name+'の好感度+'+tGained+'（現在 ♥'+(S.affinity[T.id]||0)+'）':'（'+T.name+'の好感度は上がらなかった）')+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return true;
  }
@@ -903,7 +905,7 @@ function pasiriDo(c,E,cost){
    bond(c.id,-1); S.grade=Math.max(0,S.grade-10);
    updateHud();
    show(c.img,c.name+'（パシリ中）', fn(c)+'「'+PASIRI_REACT[c.id].noMoney+'」\n\n所持金が足りず、買ってあげることができなかった…。'+c.name+'は不機嫌になり、なぜか先生にも怒られてしまった。\n\n💔 '+c.name+'の好感度-1（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-13（現在 '+S.grade+'点）　残り行動：'+S.actions+'回　所持金：'+(S.money||0)+'円',[
-    {label:'他のクラスメイトと話す',next:()=>freeTime()},
+    {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
     {label:'学園生活に戻る',next:()=>hub()}]);
    return;
   }
@@ -914,7 +916,7 @@ function pasiriDo(c,E,cost){
  if((S.affinity[c.id]||0)>=20){
   S.pasiri=null; S.quitCount=0; addExPasiri(c); updateHud();
   show(c.img,c.name, fn(c)+'「'+E.done.split('{P}').join(S.name)+'」\n\n'+fn(c)+'「'+PASIRI_RELEASE[c.id].split('{P}').join(S.name)+'」\n\n従順に命令を聞き続けたあなたは、'+c.name+'に解放された。\nだが、'+c.name+'はもうあなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n💗 '+c.name+'の好感度+2（現在 ♥'+(S.affinity[c.id]||0)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+note,[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -938,7 +940,7 @@ function pasiriQuit(c){
  if(aff>=25){
   S.pasiri=null; S.quitCount=0; addExPasiri(c); updateHud();
   show(c.img,c.name, fn(c)+'「'+PASIRI_QUIT[c.id].quitRelease.split('{P}').join(S.name)+'」\n\n好感度がすごく高くなったので、'+c.name+'はあなたをパシリから解放してくれた。\nだが、'+c.name+'はもう、あなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -954,7 +956,7 @@ function pasiriQuit(c){
  if(style==='cold'){ if(!S.neverTalk)S.neverTalk={}; S.neverTalk[c.id]=1; }
  updateHud();
  show(c.img,c.name, fn(c)+'「'+PASIRI_REACT[c.id].quit+'」\n\nあなたは'+c.name+'のパシリをやめた。'+c.name+'の好感度は最低（♥-5）になった'+(style==='cold'?'し、二度と話してくれなさそうだ':'')+'。\nだが、'+c.name+'はもう、あなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-  {label:'他のクラスメイトと話す',next:()=>freeTime()},
+  {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function pasiriBlocked(c){
@@ -962,7 +964,7 @@ function pasiriBlocked(c){
  const X=pasiriChar();
  const line=(PASIRI_REFUSE[c.id]||'').split('{X}').join(X?fn(X):'あの子').split('{P}').join(S.name);
  show(c.img,c.name, fn(c)+'「'+line+'」\n\n'+(X?X.name:'あの子')+'のパシリをしている間は、他のクラスメイトは通常の会話をしてくれない…。\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-  {label:'他のクラスメイトと話す',next:()=>freeTime()},
+  {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function exPasiriTalk(c){
@@ -972,7 +974,7 @@ function exPasiriTalk(c){
  const line=exPasiriLine(c);
  updateHud();
  show(c.img,c.name+'（元パシリ扱い）', fn(c)+'「'+line+'」\n\n'+c.name+'はもう、あなたを普通に友達扱いしてくれない。「元パシリ」と呼ばれ続けるようだ…。'+(grudgeChar?'\n先生にチクった'+grudgeChar.name+'のことを、今でも逆恨みしているようだ。':'')+'\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-  {label:'他のクラスメイトと話す',next:()=>freeTime()},
+  {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function talkTo(c,bypassRelMenu){
@@ -991,7 +993,7 @@ function talkTo(c,bypassRelMenu){
   markTalk(c); spendAction(); talkGradeDown(); charGradeDown(c); updateHud();
   const never=!!(S.disgustNever&&S.disgustNever[c.id]);
   show(c.img,c.name,(DISGUST_DATA[c.id]?DISGUST_DATA[c.id].after:'').split('{P}').join(S.name)+'\n\n('+(never?c.name+'はもう二度とあなたと話してくれない…':c.name+'は距離を置いていて、普通に話してくれない…あと'+(S.distancedUntil[c.id]-S.day)+'日くらいかかりそうだ')+')\n\n好感度は変わらなかった（現在 '+affText(c.id)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1003,7 +1005,7 @@ function talkTo(c,bypassRelMenu){
   ex.count=(ex.count||0)+1;
   const styleNote={sarcasm:'嫌味しか言ってくれなくなった…',ignore:'完全に無視されている…',run:'話しかけると逃げてしまう…',victim:'被害者ぶって、周りに聞こえるように嫌味を言ってくる…'}[AFTER_STYLE[c.id]]||'';
   show(c.img,c.name,line+'\n\n（別れた'+c.name+'は、'+styleNote+'）\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1027,7 +1029,7 @@ function talkTo(c,bypassRelMenu){
    markTalk(c); spendAction(); talkGradeDown(); charGradeDown(c); updateHud();
    const line=(wc===0?GENDER_DATA[c.id].pref:(WEATHER_LINE[c.id]||[])[wc-1]||GENDER_DATA[c.id].pref).split('{P}').join(S.name);
    show(c.img,c.name,line+'\n\n（'+c.name+'は'+PREF_LABEL[CHAR_PREF[c.id]]+'で距離を置いている。当たり障りのない話だけで、会話が終わってしまった…）'+(wc===2?'\n（何度も話しかけるうちに、少し慣れてきたようだ。次からは普通に話せるかもしれない）':'')+'\n\n好感度は変わらなかった（現在 '+affText(c.id)+'）\n📊 おしゃべりで勉強していないので成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-    {label:'他のクラスメイトと話す',next:()=>freeTime()},
+    {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
     {label:'学園生活に戻る',next:()=>hub()}]);
    return;
   }
@@ -1037,7 +1039,7 @@ function talkTo(c,bypassRelMenu){
  if((S.affinity[c.id]||0)<=-5){
   show(c.img,c.name+'（好感度：最低）', LOWEST[c.id]+'\n\n💔 '+c.name+'の好感度は最低（♥-5）です。今は普通の会話ができません。',[
    {label:'心から謝る',next:()=>apology(c)},
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1045,7 +1047,7 @@ function talkTo(c,bypassRelMenu){
   spendAction(); talkGradeDown(); updateHud();
   show(c.img,c.name, fn(c)+'「'+(PASIRI_LINES[c.id].start||'').split('{P}').join(S.name)+'」\n\n'+c.name+'に、パシリとして利用されそうだ…。言うことを聞けば相手にしてくれるが、他のクラスメイトは通常の会話をしてくれなくなり、お金も行動も成績も減っていく。\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
    {label:'言うことを聞く（パシリになる）',next:()=>{ S.actions++; S.grade+=3; startPasiri(c); }},
-   {label:'きっぱり断る',next:()=>{ bond(c.id,-2); updateHud(); show(c.img,c.name, fn(c)+'「'+PASIRI_REACT[c.id].offerRefused+'」\n\n'+c.name+'は興味を失ったように去っていった。\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）　残り行動：'+S.actions+'回',[{label:'他のクラスメイトと話す',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]); }}]);
+   {label:'きっぱり断る',next:()=>{ bond(c.id,-2); updateHud(); show(c.img,c.name, fn(c)+'「'+PASIRI_REACT[c.id].offerRefused+'」\n\n'+c.name+'は興味を失ったように去っていった。\n\n💔 '+c.name+'の好感度-2（現在 ♥'+(S.affinity[c.id]||0)+'）　残り行動：'+S.actions+'回',[{label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); }}]);
   return;
  }
  const att=gradeAttitude(c), rankNow=myRank();
@@ -1064,7 +1066,7 @@ function talkTo(c,bypassRelMenu){
   }
   updateHud();
   show(c.img,c.name+'（成績'+rankNow+'位のあなたへの態度）', fn(c)+'「'+line+'」\n\n'+c.name+'は、成績の低いあなたを相手にせず、そのまま行ってしまった…。会話はできなかった。\n\n📊 時間を無駄にして成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回'+extra,[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1074,7 +1076,7 @@ function talkTo(c,bypassRelMenu){
   if(!S.falseScopeDay)S.falseScopeDay={}; S.falseScopeDay[c.id]=S.day;
   S.grade=Math.max(0,(S.grade===undefined?650:S.grade)-25); bond(c.id,-2); updateHud();
   show(c.img,c.name+'（成績'+rankNow+'位のあなたへの態度）', fn(c)+'「'+att.line+'」\n\n'+fn(c)+'「'+envyLine(c,'falseScope')+'」\n\n親切に教えてくれたテスト範囲を信じて、あなたはその範囲だけを必死に勉強した。……だが、実際のテスト範囲は全く違っていた！\n\n😱 嘘のテスト範囲を教えられていた！ 成績ポイント-25（現在 '+S.grade+'点）\n成績順位：'+rankBefore+'位 → '+myRank()+'位\n'+c.name+'の好感度-2（妬まれているようだ）　残り行動：'+S.actions+'回',[
-   {label:'他のクラスメイトと話す',next:()=>freeTime()},
+   {label:'他のクラスメイトと話す',next:()=>backToTalkPlace()},
    {label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1135,7 +1137,7 @@ function apology(c){
  const choices=[];
  if(res.ok) choices.push({label:c.name+'と話す',next:()=>talkTo(c)});
  else if(style==='multi') choices.push({label:'もう一度、心から謝る',next:()=>apology(c)});
- choices.push({label:'他のクラスメイトと話す',next:()=>freeTime()});
+ choices.push({label:'他のクラスメイトと話す',next:()=>backToTalkPlace()});
  choices.push({label:'学園生活に戻る',next:()=>hub()});
  show(c.img,c.name,body,choices);
 }
@@ -1184,7 +1186,7 @@ function talkResult(c,ch){
  if((S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id])) eff+='\n\n🌟 '+c.name+'の好感度がMAXになった！ 次に話しかけると特別な物語が解放され、親友・ライバル・恋人・相棒の関係を選べます！';
  updateHud();
  show(c.img,c.name,ch.reply+'\n\n'+eff+`\n\n現在の${c.name}の好感度：♥${S.affinity[c.id]||0}\n\n📊 話してばかりで勉強していないので成績ポイント-3（現在 ${S.grade}点）\n${c.name}も相手をしていて勉強できないので、成績ポイント-3（現在 ${gradePoints(c)}点）　残り行動：${S.actions}回`+studyNote,[
-  {label:'続けて他のクラスメイトと話す',next:()=>freeTime()},
+  {label:'続けて他のクラスメイトと話す',next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 const PAIR_STYLE={ruby:'hostile',cyan:'sarcasm',rose:'sarcasm',ignis:'hostile',crimson:'tease',volt:'tease',void:'leave',mono:'sarcasm',melty:'bright',necro:'cold',fallen:'sarcasm',elf:'exclude',chrono:'exclude',glacier:'hostile',blackrose:'leave',seraph:'kind',ember:'leave',ghost:'ignore',dream:'kind',snake:'bully',aegis:'kind',verde:'sarcasm',violetknight:'exclude',catlantern:'kind',voodoo:'bully',aqualily:'ignore',prim:'kind',abyss:'cold',alchemist:'bright',prism:'bright',demonpink:'flatter',lily:'kind',shadowwolf:'hostile',scholarblue:'cold',spiral:'bright'};
@@ -1422,7 +1424,7 @@ function pairTalk(){
  if(dayGuard())return;
  if(!S.pairTalk)S.pairTalk=0;
  const roster=freeRoster();
- if(roster.length<2){ show('','談話室（'+timeLabel()+'）','談話室には会話している二人組がいない…。行動して時間を進めると、顔ぶれが変わります。',[{label:'談話室に戻る',next:()=>freeTime()},{label:'学園生活に戻る',next:()=>hub()}]); return; }
+ if(roster.length<2){ show('','談話室（'+timeLabel()+'）','談話室には会話している二人組がいない…。行動して時間を進めると、顔ぶれが変わります。',[{label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},{label:'学園生活に戻る',next:()=>hub()}]); return; }
  let A,B,key,tries=0;
  do{ A=roster[Math.floor(Math.random()*roster.length)]; B=roster[Math.floor(Math.random()*roster.length)]; key=A.id+'-'+B.id; tries++; }while((A===B||(key===S.lastPair&&roster.length>2))&&tries<20);
  S.lastPair=key;
@@ -1437,7 +1439,7 @@ function pairTalk(){
  show2(A.img,B.img, A.name+' と '+B.name+' の会話（談話室・'+timeLabel()+'）', scene+`\n\n（${S.curStudyPair?'一緒に勉強中':'話題：'+T.title}／${A.name}：好感度 ♥${S.affinity[A.id]||0}／${B.name}：好感度 ♥${S.affinity[B.id]||0}）`+(S.curStudyPair?'\n\n📚 成績上位同士で一緒に勉強している。混ざれば、あなたも二人も成績が上がりそうだ。':'')+note,[
   {label:'会話に混ざる',next:()=>joinPair(A,B)},
   {label:'別の二人の会話を見る',next:()=>pairTalk()},
-  {label:'談話室に戻る',next:()=>freeTime()},
+  {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function pairApology(list,A,B){
@@ -1445,7 +1447,7 @@ function pairApology(list,A,B){
  const lines=list.map(c=>fn(c)+' '+c.line).join('\n');
  show2(A.img,B.img, list.map(c=>c.name).join(' と '), 'あなたは頭を下げて、心から謝った。\n\n'+lines+'\n\n'+results.join('\n'),[
   {label:'もう一度、二人の会話を見る',next:()=>pairTalk()},
-  {label:'談話室に戻る',next:()=>freeTime()},
+  {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function pairHash(A,B){ const str=A.id+':'+B.id; let h=0; for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0; return h; }
@@ -1529,7 +1531,7 @@ function pairJoinResult(A,B,opt){
  updateHud();
  show2(A.img,B.img, A.name+' と '+B.name+' との会話（'+T.title+'）', text+'\n\n'+eff(A,typeof gA!=='undefined'?gA:dA)+'／'+eff(B,typeof gB!=='undefined'?gB:dB)+(total>=2?'（スコア+5）':total===1?'（スコア+2）':'')+`\n\n現在の好感度：${A.name} ♥${S.affinity[A.id]||0}／${B.name} ♥${S.affinity[B.id]||0}`+(S.curStudyPair?`\n\n📚 二人と一緒に勉強して、あなたの成績ポイント+4（現在 ${S.grade}点）\n${fn(A)}と${fn(B)}も教え合って、二人とも成績ポイント+5（${fn(A)} ${gradePoints(A)}点／${fn(B)} ${gradePoints(B)}点）　残り行動：${S.actions}回`:`\n\n📊 おしゃべりで勉強していないので成績ポイント-3（現在 ${S.grade}点）\n${fn(A)}と${fn(B)}も相手をしていて勉強できないので、二人とも成績ポイント-3（${fn(A)} ${gradePoints(A)}点／${fn(B)} ${gradePoints(B)}点）　残り行動：${S.actions}回`),[
   {label:'別の二人の会話を見る',next:()=>pairTalk()},
-  {label:'談話室に戻る',next:()=>freeTime()},
+  {label:(S.place==='library'?'図書室に戻る':'談話室に戻る'),next:()=>backToTalkPlace()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 const JOIN_GREET={
@@ -2986,6 +2988,7 @@ function libRoster(){
 }
 function library(){
  if(dayGuard())return;
+ S.place='library';
  if(isSick()){ hub(); return; }
  updateHud();
  if(libBanned()){
@@ -3199,7 +3202,7 @@ function doStudy(L){
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 
-function hub(){ if(dayGuard())return; S.mode='hub'; S.freeReturn='hub';
+function hub(){ if(dayGuard())return; S.mode='hub'; S.freeReturn='hub'; S.place='hub';
  if(isSick()){
    updateHud();
    show('','🤢 体調不良 ― '+S.day+'日目 '+seasonLabel()+' '+timeLabel(),
