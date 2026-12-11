@@ -1721,8 +1721,54 @@ function sellMenu(msg){
 
 
 const EXAM_ELEMENTS=[
- {id:'fire',name:'炎魔法',icon:'🔥'},{id:'ice',name:'氷魔法',icon:'❄️'},{id:'thunder',name:'雷魔法',icon:'⚡'},
- {id:'wind',name:'風魔法',icon:'🌪️'},{id:'light',name:'光魔法',icon:'✨'},{id:'dark',name:'闇魔法',icon:'🌑'}];
+ {id:'fire',name:'炎魔法',icon:'🔥'},{id:'water',name:'水魔法',icon:'💧'},{id:'wind',name:'風魔法',icon:'🌪️'},{id:'earth',name:'土魔法',icon:'🪨'},
+ {id:'ice',name:'氷魔法',icon:'❄️'},{id:'thunder',name:'雷魔法',icon:'⚡'},{id:'light',name:'光魔法',icon:'✨'},{id:'dark',name:'闇魔法',icon:'🌑'}];
+const TEAM_KIND=['seraph','dream','aegis','catlantern','prim','lily'];
+const TEAM_REFUSE={
+ruby:'あたしは勝ちにいきたいの。あんたと組んで足引っ張られたくないし、強いやつと組むわ',
+cyan:'僕は勝率の高い組み合わせを選ぶよ。君と組む理由が、今のところ見当たらないんだ',
+rose:'私と組むなら、それなりの実力を見せてほしいの。ごめんなさいね、今回は他の方と組むわ',
+ignis:'悪い、俺は強いやつと組んで思いっきり暴れたいんだ。お前はもっと鍛えてから来い',
+crimson:'俺と組みたいなら、まず俺を納得させてみろ。今のお前じゃ、糸を引く前に終わる',
+volt:'わりい、俺は速いやつと組んで一気に決めたいんだ。お前とはテンポが合わねえ',
+void:'……組まない。……弱いと、邪魔になる',
+mono:'合理的に考えて、君と組むのは不利だ。感情じゃなく、数字の話だよ',
+melty:'わたしは勝ちたいの♡ だから強い子と組むね。あなたは見てて？',
+necro:'……ごめんなさい。……私、負けたくないの。……強い人と、組む',
+fallen:'悪いね、僕は面白い勝ち方をしたいんだ。今の君とじゃ、絵にならないよ',
+elf:'僕と組みたいなら、相応の力を見せてくれ。今の君では、話にならない',
+chrono:'ごめんね、未来が見えちゃったんだ。君と組むと負ける未来がね',
+glacier:'弱いやつと組む気はねえ。文句があるなら、強くなってから言え',
+blackrose:'申し訳ありません。私は勝てる組み合わせを選びます。あなたとは、組めません',
+seraph:'ごめんなさい、私は誰とでも組みますよ。弱いなんて、言いません',
+ember:'あたしはコエンと一緒に大暴れしたいの！ 弱い子と組んだら、思いっきりできないじゃん',
+ghost:'……ごめん。……あの子たちが、強い人と組んだほうがいいって',
+dream:'んー…ごめんねぇ…強い子と組んだほうが、早く終わって寝られるの…',
+snake:'あんたと組んで負けるのはごめんだね。俺は勝てる相手と組むよ',
+aegis:'すまない、僕は弱い相手を見捨てるような真似はしない。組もう',
+verde:'ふふ、ごめんなさいね。私と組みたいなら、もう少し強くなってから催眠にかかってちょうだい',
+violetknight:'すまない。私は勝利のために最善の編成を選ぶ。今の君とは組めない',
+catlantern:'ごめんにゃ、僕は誰とでも組むにゃ！ 一緒に頑張ろう',
+voodoo:'ふふ、ごめんなさい。私の人形が、あなたとは組むなって言ってるの',
+aqualily:'……ごめんなさい。……私、負けるのは、嫌なの',
+prim:'……ごめんなさい。……私、強い人と組むほうが、いいの',
+abyss:'僕と組む資格があるか、考えてみて。今の君には、まだ早いよ',
+alchemist:'ごめん、実験の成功率を上げたいんだ。君と組むと、変数が増えすぎる',
+prism:'ごめんね！ 私、キラキラ勝ちたいから強い子と組むね！',
+demonpink:'ごめんね、僕は勝ちたいんだ。君と組むと負けちゃいそうで、怖いなあ',
+lily:'ごめんなさい、私は…ううん、組もう。私、回復で支えるから',
+shadowwolf:'……弱いやつと、組まない。……以上だ',
+scholarblue:'申し訳ないが、勝算を計算すると君との編成は不利だ。データは正直だよ',
+spiral:'ごめん、僕の描く勝利の絵に、今の君は入ってないんだ'};
+function teamPartnerBlocked(c,foes){
+ if(foes.some(f=>f.id===c.id))return true;
+ if(S.pasiri&&S.pasiri!==c.id)return true;
+ return isExPasiriId(c.id)||!!(S.disgustNever&&S.disgustNever[c.id])||isDistanced(c.id)||isColdExLover(c.id);
+}
+function teamPartnerPool(foes){
+ const pool=chars.filter(c=>!teamPartnerBlocked(c,foes));
+ return pool.length?pool:chars.filter(c=>!foes.some(f=>f.id===c.id));
+}
 const MAGIC_RANKS=['E','D','C','B','A','S'];
 const ELEM_BEATS={fire:['ice','wind'],water:['fire','earth'],wind:['earth','thunder'],earth:['thunder','fire'],ice:['wind','water'],thunder:['water','wind'],light:['dark'],dark:['light']};
 const ELEM_LABEL={fire:'火',water:'水',wind:'風',earth:'土',ice:'氷',thunder:'雷',light:'光',dark:'闇'};
@@ -1753,6 +1799,13 @@ function playerBestElem(){
  return Object.keys(S.elemLv).sort((a,b)=>S.elemLv[b]-S.elemLv[a])[0];
 }
 function charPower(c){ return (MAGIC_POWER[c.id]||60)*1.6; }
+let examSleepNote='';
+function allyUnit(c){
+ markTalk(c);
+ const rel=relOf(c.id);
+ const bonus=rel==='lover'?20:rel==='partner'?15:rel==='rival'?10:0;
+ return {name:c.name,power:charPower(c)+bonus,elem:CHAR_ELEM[c.id],char:c,relBonus:bonus};
+}
 function elemAdvantage(a,b){ return (ELEM_BEATS[a]||[]).includes(b)?1.35:(ELEM_BEATS[b]||[]).includes(a)?0.75:1; }
 function examRankIdx(id){ return (S.examRank&&S.examRank[id])||0; }
 function overallMagicRank(){
@@ -1768,7 +1821,7 @@ function statMenu(msg){
   Object.keys(ELEM_LABEL).forEach(k=>opts.push({label:ELEM_ICON[k]+' '+ELEM_LABEL[k]+'属性を上げる（現在Lv.'+S.elemLv[k]+'）',next:()=>{ S.elemLv[k]++; S.statPoints--; updateHud(); statMenu(ELEM_LABEL[k]+'属性がLv.'+S.elemLv[k]+'になった。'); }}));
  }
  opts.push({label:'学園生活に戻る',next:()=>hub()});
- show('','📊 ステータス',(msg?msg+'\n\n':'')+S.name+'　Lv.'+S.level+'（経験値 '+S.exp+'／100）　ステータスポイント：'+S.statPoints+'点\n探索で敵を倒すと経験値が入り、レベルアップでポイントを割り振れます。\n\n'+STAT_KEYS.map(k=>k+'（'+STAT_LABEL[k]+'）：'+S.playerStats[k]).join('\n')+'\n\n属性：'+Object.keys(ELEM_LABEL).map(k=>ELEM_ICON[k]+ELEM_LABEL[k]+' Lv.'+S.elemLv[k]).join('　')+'\n戦闘力（得意属性）：'+playerPower(playerBestElem()),opts);
+ show('','📊 ステータス',(msg?msg+'\n\n':'')+S.name+'　Lv.'+S.level+'（経験値 '+S.exp+'／100）　ステータスポイント：'+S.statPoints+'点\n探索で敵を倒すと経験値が入り、レベルアップでポイントを割り振れます。割り振ったステータスは実技試験だけでなく探索バトルにも効きます（STR・INT・属性で攻撃力アップ、VITで受けるダメージ軽減、AGI・LUKで回避、DEX・LUKで会心）。\n\n'+STAT_KEYS.map(k=>k+'（'+STAT_LABEL[k]+'）：'+S.playerStats[k]).join('\n')+'\n\n属性：'+Object.keys(ELEM_LABEL).map(k=>ELEM_ICON[k]+ELEM_LABEL[k]+' Lv.'+S.elemLv[k]).join('　')+'\n戦闘力（得意属性）：'+playerPower(playerBestElem()),opts);
 }
 function examMenu(msg){
  if(dayGuard())return;
@@ -1811,7 +1864,7 @@ function simBattle(myTeam,foeTeam){
 function finishExamBattle(e,format,myTeam,foeTeam,note){
  const res=simBattle(myTeam,foeTeam);
  const rank=examRankIdx(e.id);
- let text=(note?note+'\n\n':'')+res.log.join('\n')+'\n\n';
+ let text=(examSleepNote?examSleepNote+'\n\n':'')+(note?note+'\n\n':'')+res.log.join('\n')+'\n\n'; examSleepNote='';
  const foeChars=foeTeam.filter(u=>u.char).map(u=>u.char);
  const allyChars=myTeam.filter(u=>u.char).map(u=>u.char);
  if(!S.gradePenalty)S.gradePenalty={};
@@ -1840,7 +1893,10 @@ function startExam(e){
  S.examDay[e.id]=S.day;
  const rank=examRankIdx(e.id);
  const myElem=e.id==='thunder'?'thunder':e.id;
- const me={name:S.name,power:playerPower(myElem),elem:myElem,me:true};
+ examSleepNote='';
+ let myPower=playerPower(myElem);
+ if(sleepRoll()){ myPower=Math.max(10,Math.round(myPower*0.8)); examSleepNote='😴 睡眠不足で、試験の途中で一瞬寝てしまった…。集中できず、あなたの戦闘力が下がった状態で戦った。'; }
+ const me={name:S.name,power:myPower,elem:myElem,me:true};
  const roll=Math.random();
  if(roll<0.34){
   const golemPower=Math.round(70+rank*28+Math.random()*50);
@@ -1860,29 +1916,31 @@ function startExam(e){
  const foeA=sorted[Math.floor(Math.random()*8)];
  const foeB=sorted[Math.floor(Math.random()*12)];
  const foes=[foeA,foeB].filter((c,i,a)=>a.indexOf(c)===i);
- while(foes.length<2)foes.push(sorted[Math.floor(Math.random()*20)]);
+ while(foes.length<2){ const cand=sorted[Math.floor(Math.random()*20)]; if(!foes.some(f=>f.id===cand.id))foes.push(cand); }
  const foeTeam=foes.map(c=>({name:c.name,power:charPower(c),elem:CHAR_ELEM[c.id],char:c}));
  const foeNote='相手チームは'+foes.map(c=>c.name+'（戦闘力約'+Math.round(charPower(c))+'）').join('と')+'。強い者同士で組んでいて、手強そうだ。';
  if(Math.random()<0.3){
-  const partner=chars[Math.floor(Math.random()*chars.length)];
+  const pool=teamPartnerPool(foes); const partner=pool[Math.floor(Math.random()*pool.length)];
   show(partner.img,e.icon+' '+e.name+'実技試験','教官「今日はチーム戦だ。チームは私が決める。'+S.name+'は'+partner.name+'と組め」\n\n'+foeNote+'\nあなたの味方は'+partner.name+'（戦闘力約'+Math.round(charPower(partner))+'）。',
-   [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,{name:partner.name,power:charPower(partner),elem:CHAR_ELEM[partner.id],char:partner}],foeTeam,partner.name+'とチームを組んで戦いが始まった！')}]);
+   [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,allyUnit(partner)],foeTeam,partner.name+'とチームを組んで戦いが始まった！')}]);
   return;
  }
- const candidates=chars.slice().sort(()=>Math.random()-0.5).slice(0,6);
+ const candidates=teamPartnerPool(foes).slice().sort(()=>Math.random()-0.5).slice(0,6);
  const opts=candidates.map(c=>({label:c.name+'と組む（戦闘力約'+Math.round(charPower(c))+'・'+ELEM_LABEL[CHAR_ELEM[c.id]]+'属性）',next:()=>{
-   const refuse=charPower(c)>me.power+45&&(S.affinity[c.id]||0)<8;
+   const refuse=charPower(c)>me.power+45&&(S.affinity[c.id]||0)<8&&!TEAM_KIND.includes(c.id);
    if(refuse){
-     const leftover=chars.slice().sort((a,b)=>charPower(a)-charPower(b))[Math.floor(Math.random()*5)];
-     show(c.img,e.icon+' '+e.name+'実技試験',c.name+'「悪いけど、弱いやつと組む気はない。強い者同士で組んだほうが勝てるからね」\n\n断られてしまった。さっさと組まなかったので、余っていた'+leftover.name+'（戦闘力約'+Math.round(charPower(leftover))+'）と組まされることになった…。\n'+foeNote,
-      [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,{name:leftover.name,power:charPower(leftover),elem:CHAR_ELEM[leftover.id],char:leftover}],foeTeam,'余りの'+leftover.name+'とチームを組んで戦いが始まった！')}]);
+     const pool=teamPartnerPool(foes).filter(x=>x.id!==c.id).sort((a,b)=>charPower(a)-charPower(b));
+     const leftover=pool[Math.floor(Math.random()*Math.min(5,pool.length))];
+     show(c.img,e.icon+' '+e.name+'実技試験',c.name+'「'+TEAM_REFUSE[c.id]+'」\n\n断られてしまった。さっさと組まなかったので、余っていた'+leftover.name+'（戦闘力約'+Math.round(charPower(leftover))+'）と組まされることになった…。\n'+foeNote,
+      [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,allyUnit(leftover)],foeTeam,'余りの'+leftover.name+'とチームを組んで戦いが始まった！')}]);
      return;
    }
-   finishExamBattle(e,'チーム戦',[me,{name:c.name,power:charPower(c),elem:CHAR_ELEM[c.id],char:c}],foeTeam,c.name+'とチームを組んで戦いが始まった！');
+   finishExamBattle(e,'チーム戦',[me,allyUnit(c)],foeTeam,c.name+'とチームを組んで戦いが始まった！');
  }}));
  opts.push({label:'誰とも組まず様子を見る（余りのキャラと組まされる）',next:()=>{
-   const leftover=chars.slice().sort((a,b)=>charPower(a)-charPower(b))[Math.floor(Math.random()*5)];
-   finishExamBattle(e,'チーム戦',[me,{name:leftover.name,power:charPower(leftover),elem:CHAR_ELEM[leftover.id],char:leftover}],foeTeam,'様子を見ているうちにチームが決まってしまい、余っていた'+leftover.name+'と組まされた…。');
+   const pool=teamPartnerPool(foes).sort((a,b)=>charPower(a)-charPower(b));
+   const leftover=pool[Math.floor(Math.random()*Math.min(5,pool.length))];
+   finishExamBattle(e,'チーム戦',[me,allyUnit(leftover)],foeTeam,'様子を見ているうちにチームが決まってしまい、余っていた'+leftover.name+'と組まされた…。');
  }});
  show('',e.icon+' '+e.name+'実技試験','教官「今日はチーム戦だ。各自、さっさとチームを組め。遅れると余りの者同士で組まされるぞ」\n\n'+foeNote+'\n強いキャラは強いキャラ同士で組みたがり、弱い相手とは組みたがらない。誰と組む？',opts);
 }
@@ -1998,15 +2056,17 @@ function log(t){ $('battleLog').textContent+=t+'\n'; $('battleLog').scrollTop=99
 function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function attack(type){
  if(!battle||battle.enemyHp<=0)return; let dmg=0;
- if(type==='normal'){ dmg=15+rnd(0,8); log(`✨ ${S.name}の通常魔法！ ${dmg}ダメージ`); }
- if(type==='special'){ if(S.mp<15){log('MPが足りない！');return;} S.mp-=15; const b=bestBond(); const lov=loverChar(null); const partnerBonus=(S.support&&relOf(S.support.id)==='partner')?15:0; dmg=18+rnd(10,24)+(b.v||0)*2+(lov?20:0)+partnerBonus; log(`🌟 連携魔法！ ${lov?('恋人の'+lov.name+'との力が合わさり'):('一番好感度の深い'+(b.c?b.c.name:'仲間')+'との力が合わさり')}${partnerBonus?'、相棒との息もぴったりで':''} ${dmg}ダメージ！`); }
+ ensurePlayerStats();
+ const crit=Math.random()<Math.min(0.3,0.05+Math.max(0,S.playerStats.DEX-10)*0.01+Math.max(0,S.playerStats.LUK-10)*0.005);
+ if(type==='normal'){ dmg=15+rnd(0,8)+Math.floor(Math.max(0,S.playerStats.STR-10)/2)+Math.floor(Math.max(0,S.playerStats.INT-10)/2)+(S.elemLv[playerBestElem()]||0); if(crit)dmg=Math.round(dmg*1.6); log(`✨ ${S.name}の通常魔法！ ${dmg}ダメージ${crit?' 会心の一撃！':''}`); }
+ if(type==='special'){ if(S.mp<15){log('MPが足りない！');return;} S.mp-=15; const b=bestBond(); const lov=loverChar(null); const partnerBonus=(S.support&&relOf(S.support.id)==='partner')?15:0; dmg=18+rnd(10,24)+(b.v||0)*2+(lov?20:0)+partnerBonus+Math.floor(Math.max(0,S.playerStats.INT-10)/2)+(S.elemLv[playerBestElem()]||0)*2; if(crit)dmg=Math.round(dmg*1.6); log(`🌟 連携魔法！ ${lov?('恋人の'+lov.name+'との力が合わさり'):('一番好感度の深い'+(b.c?b.c.name:'仲間')+'との力が合わさり')}${partnerBonus?'、相棒との息もぴったりで':''} ${dmg}ダメージ！`); }
  if(type==='support'){ if(battle.supportLeft!==undefined&&battle.supportLeft<=0){log('サポートの得意魔法はこの戦闘ではもう使えない');return;} if(battle.supportLeft===undefined)battle.supportLeft=1; battle.supportLeft--; battle.supportUsed=battle.supportLeft<=0; const rivalBonus=relOf(S.support.id)==='rival'?10:0; dmg=S.support.atk+rnd(14,26)+rivalBonus; log(`🤝 ${S.support.name}の「${S.support.special}」！${rivalBonus?' ライバルの意地で威力アップ！':''} ${dmg}ダメージ！${battle.supportLeft>0?'（相棒なのであと1回使える）':''}`); }
  if(type==='potion'){ if(S.potions<=0){log('ポーションがない！');return;} S.potions--; S.hp=Math.min(S.maxHp,S.hp+35); log('🧪 ポーションでHP35回復'); updateBattle(); enemyTurn(); return; }
  battle.enemyHp-=dmg; updateBattle();
  if(battle.enemyHp<=0){ log('🎉 敵を倒した！'); setTimeout(endBattle,700); return; }
  enemyTurn();
 }
-function enemyTurn(){ let dmg=rnd(battle.dmgMin||8,battle.dmgMax||16); if(S.itemFlags&&S.itemFlags.amulet)dmg=Math.max(1,Math.floor(dmg/2)); S.hp-=dmg; log(`💥 敵の攻撃！ ${dmg}ダメージを受けた（HP ${Math.max(0,S.hp)}）`); updateBattle();
+function enemyTurn(){ ensurePlayerStats(); const dodge=Math.min(0.25,Math.max(0,S.playerStats.AGI-10)*0.01+Math.max(0,S.playerStats.LUK-10)*0.005); if(Math.random()<dodge){ log(`💨 ${S.name}は素早く身をかわした！ ダメージを受けなかった`); updateBattle(); return; } let dmg=Math.max(1,rnd(battle.dmgMin||8,battle.dmgMax||16)-Math.floor(Math.max(0,S.playerStats.VIT-10)/3)); if(S.itemFlags&&S.itemFlags.amulet)dmg=Math.max(1,Math.floor(dmg/2)); S.hp-=dmg; log(`💥 敵の攻撃！ ${dmg}ダメージを受けた（HP ${Math.max(0,S.hp)}）`); updateBattle();
  if(S.hp<=0){
   S.hp=1; S.score=Math.max(0,S.score-30);
   if(battle.kind==='explore'){
