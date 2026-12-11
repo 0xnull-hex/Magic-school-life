@@ -1718,6 +1718,174 @@ function sellMenu(msg){
  opts.push({label:'購買部に戻る',next:()=>shopMenu()});
  show('','💰 アイテムを売る',(msg?msg+'\n\n':'')+'探索で手に入れたアイテムや、キャラからもらったアイテムを売れます。購買部で買ったものは購入価格より高く売れないので、売ると損をします。回復ポーションは毎日補充される3個分は売れず、探索などで増えた分だけ売れます。\n所持金：'+(S.money||0)+'円'+(opts.length===1?'\n売れるものを持っていません。':''),opts);
 }
+
+
+const EXAM_ELEMENTS=[
+ {id:'fire',name:'炎魔法',icon:'🔥'},{id:'ice',name:'氷魔法',icon:'❄️'},{id:'thunder',name:'雷魔法',icon:'⚡'},
+ {id:'wind',name:'風魔法',icon:'🌪️'},{id:'light',name:'光魔法',icon:'✨'},{id:'dark',name:'闇魔法',icon:'🌑'}];
+const MAGIC_RANKS=['E','D','C','B','A','S'];
+const ELEM_BEATS={fire:['ice','wind'],water:['fire','earth'],wind:['earth','thunder'],earth:['thunder','fire'],ice:['wind','water'],thunder:['water','wind'],light:['dark'],dark:['light']};
+const ELEM_LABEL={fire:'火',water:'水',wind:'風',earth:'土',ice:'氷',thunder:'雷',light:'光',dark:'闇'};
+const ELEM_ICON={fire:'🔥',water:'💧',wind:'🌪️',earth:'🪨',ice:'❄️',thunder:'⚡',light:'✨',dark:'🌑'};
+const CHAR_ELEM={ruby:'fire',cyan:'water',rose:'wind',ignis:'fire',crimson:'dark',volt:'thunder',void:'dark',mono:'light',melty:'dark',necro:'dark',fallen:'dark',elf:'ice',chrono:'light',glacier:'ice',blackrose:'dark',seraph:'light',ember:'fire',ghost:'dark',dream:'wind',snake:'earth',aegis:'light',verde:'wind',violetknight:'thunder',catlantern:'fire',voodoo:'dark',aqualily:'water',prim:'light',abyss:'water',alchemist:'earth',prism:'light',demonpink:'dark',lily:'light',shadowwolf:'dark',scholarblue:'water',spiral:'wind'};
+const STAT_KEYS=['STR','VIT','AGI','INT','DEX','LUK'];
+const STAT_LABEL={STR:'筋力',VIT:'生命力・耐久力',AGI:'敏捷性・素早さ',INT:'知力',DEX:'器用さ',LUK:'運'};
+function ensurePlayerStats(){
+ if(!S.playerStats)S.playerStats={STR:10,VIT:10,AGI:10,INT:10,DEX:10,LUK:10};
+ if(!S.elemLv)S.elemLv={fire:0,water:0,wind:0,earth:0,ice:0,thunder:0,light:0,dark:0};
+ if(!S.level)S.level=1; if(S.exp===undefined)S.exp=0; if(S.statPoints===undefined)S.statPoints=0;
+}
+function gainExp(n){
+ ensurePlayerStats();
+ S.exp+=n; let notes='';
+ while(S.exp>=100){ S.exp-=100; S.level++; S.statPoints+=5; notes+='\n🎉 レベルアップ！ Lv.'+S.level+'になった（ステータスポイント+5、現在'+S.statPoints+'点）。学園生活メニューの「ステータス」から割り振れます。'; }
+ return notes;
+}
+function playerPower(elemId){
+ ensurePlayerStats();
+ const st=S.playerStats;
+ let power=st.STR*1.8+st.VIT*1.5+st.AGI*1.5+st.INT*2.2+st.DEX*1.5+st.LUK*0.8;
+ if(elemId)power+=(S.elemLv[elemId]||0)*4;
+ return Math.round(power);
+}
+function playerBestElem(){
+ ensurePlayerStats();
+ return Object.keys(S.elemLv).sort((a,b)=>S.elemLv[b]-S.elemLv[a])[0];
+}
+function charPower(c){ return (MAGIC_POWER[c.id]||60)*1.6; }
+function elemAdvantage(a,b){ return (ELEM_BEATS[a]||[]).includes(b)?1.35:(ELEM_BEATS[b]||[]).includes(a)?0.75:1; }
+function examRankIdx(id){ return (S.examRank&&S.examRank[id])||0; }
+function overallMagicRank(){
+ const avg=EXAM_ELEMENTS.reduce((a,e)=>a+examRankIdx(e.id),0)/EXAM_ELEMENTS.length;
+ return MAGIC_RANKS[Math.round(avg)];
+}
+function titleOf(rank){ return rank===1?'👑 首席':rank<=5?'🎓 特待生':''; }
+function statMenu(msg){
+ ensurePlayerStats();
+ const opts=[];
+ if(S.statPoints>0){
+  STAT_KEYS.forEach(k=>opts.push({label:k+'（'+STAT_LABEL[k]+'）を上げる（現在'+S.playerStats[k]+'）',next:()=>{ S.playerStats[k]++; S.statPoints--; updateHud(); statMenu(k+'が'+S.playerStats[k]+'になった。'); }}));
+  Object.keys(ELEM_LABEL).forEach(k=>opts.push({label:ELEM_ICON[k]+' '+ELEM_LABEL[k]+'属性を上げる（現在Lv.'+S.elemLv[k]+'）',next:()=>{ S.elemLv[k]++; S.statPoints--; updateHud(); statMenu(ELEM_LABEL[k]+'属性がLv.'+S.elemLv[k]+'になった。'); }}));
+ }
+ opts.push({label:'学園生活に戻る',next:()=>hub()});
+ show('','📊 ステータス',(msg?msg+'\n\n':'')+S.name+'　Lv.'+S.level+'（経験値 '+S.exp+'／100）　ステータスポイント：'+S.statPoints+'点\n探索で敵を倒すと経験値が入り、レベルアップでポイントを割り振れます。\n\n'+STAT_KEYS.map(k=>k+'（'+STAT_LABEL[k]+'）：'+S.playerStats[k]).join('\n')+'\n\n属性：'+Object.keys(ELEM_LABEL).map(k=>ELEM_ICON[k]+ELEM_LABEL[k]+' Lv.'+S.elemLv[k]).join('　')+'\n戦闘力（得意属性）：'+playerPower(playerBestElem()),opts);
+}
+function examMenu(msg){
+ if(dayGuard())return;
+ ensurePlayerStats();
+ if(!S.examRank)S.examRank={}; if(!S.examDay)S.examDay={};
+ const opts=EXAM_ELEMENTS.map(e=>{
+  const r=examRankIdx(e.id), done=S.examDay[e.id]===S.day;
+  return {label:e.icon+' '+e.name+'実技試験（現在 '+MAGIC_RANKS[r]+'ランク'+(done?'・今日は受験済み':'・1行動')+'）',next:()=>{
+   if(done){ examMenu(e.name+'の実技試験は今日もう受けた。また明日受けよう。'); return; }
+   startExam(e);
+  }};
+ });
+ opts.push({label:'学園生活に戻る',next:()=>hub()});
+ show('','🎯 魔法実技試験',(msg?msg+'\n\n':'')+'教官が用意した実戦形式の試験です。形式は教官が決めます（戦闘用ゴーレムとの一人戦／クラスメイトとの対人戦／チーム戦）。対戦相手も教官が決めるので、自分より強い相手に当たることも、弱い相手に当たって楽勝することもあります。\n勝てば成績が上がり、負ければ下がります。対人戦・チーム戦では相手の成績も上下します。弱くても属性の相性次第で勝てることがあります。\nあなたの総合魔法ランク：'+overallMagicRank()+'　Lv.'+S.level+'　戦闘力：'+playerPower(playerBestElem())+'　成績順位：'+myRank()+'位'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'\n5位以内で特待生、1位で首席になれます（特待生は毎日奨学金200円、首席は500円）。',opts);
+}
+function simBattle(myTeam,foeTeam){
+ const log=[];
+ const mk=u=>({name:u.name,power:u.power,elem:u.elem,hp:100+u.power,me:!!u.me,char:u.char||null});
+ const A=myTeam.map(mk), B=foeTeam.map(mk);
+ let round=0;
+ while(A.some(u=>u.hp>0)&&B.some(u=>u.hp>0)&&round<12){
+  round++;
+  const turn=[...A.filter(u=>u.hp>0).map(u=>[u,B]),...B.filter(u=>u.hp>0).map(u=>[u,A])];
+  turn.sort(()=>Math.random()-0.5);
+  for(const [u,foes] of turn){
+   if(u.hp<=0)continue;
+   const alive=foes.filter(f=>f.hp>0);
+   if(!alive.length)break;
+   const f=alive[Math.floor(Math.random()*alive.length)];
+   const adv=elemAdvantage(u.elem,f.elem);
+   const crit=Math.random()<0.12;
+   let dmg=Math.max(4,Math.round((u.power*0.32+Math.random()*14)*adv*(crit?1.7:1)));
+   f.hp-=dmg;
+   log.push(u.name+'の'+ELEM_ICON[u.elem]+ELEM_LABEL[u.elem]+'魔法！ '+f.name+'に'+dmg+'ダメージ'+(adv>1?'（属性の相性がいい！）':adv<1?'（属性の相性が悪い…）':'')+(crit?' 会心の一撃！':'')+(f.hp<=0?' → '+f.name+'は倒れた！':''));
+  }
+ }
+ const myHp=A.reduce((a,u)=>a+Math.max(0,u.hp),0), foeHp=B.reduce((a,u)=>a+Math.max(0,u.hp),0);
+ return {win:myHp>foeHp,log,myHp,foeHp};
+}
+function finishExamBattle(e,format,myTeam,foeTeam,note){
+ const res=simBattle(myTeam,foeTeam);
+ const rank=examRankIdx(e.id);
+ let text=(note?note+'\n\n':'')+res.log.join('\n')+'\n\n';
+ const foeChars=foeTeam.filter(u=>u.char).map(u=>u.char);
+ const allyChars=myTeam.filter(u=>u.char).map(u=>u.char);
+ if(!S.gradePenalty)S.gradePenalty={};
+ if(res.win){
+  const rankUp=rank<5;
+  if(rankUp)S.examRank[e.id]=rank+1;
+  const gain=25+rank*5;
+  S.grade=(S.grade===undefined?650:S.grade)+gain; S.score+=40;
+  allyChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-gain; });
+  foeChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+20; });
+  text+='🎉 勝利！ '+(rankUp?'📈 '+e.name+'の魔法ランクが '+MAGIC_RANKS[rank]+' → '+MAGIC_RANKS[rank+1]+' に上がった！':'📈 '+e.name+'は最高のSランクを維持！')+'\n📊 あなたの成績ポイント+'+gain+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も+'+gain:'')+(foeChars.length?'、負けた'+foeChars.map(c=>c.name).join('・')+'は-20':'')+'（現在 '+S.grade+'点・'+myRank()+'位'+(titleOf(myRank())?'・'+titleOf(myRank()):'')+'）';
+ }else{
+  S.grade=Math.max(0,(S.grade===undefined?650:S.grade)-20);
+  allyChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+20; });
+  foeChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-25; });
+  text+='💥 敗北…。📊 あなたの成績ポイント-20'+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も-20':'')+(foeChars.length?'、勝った'+foeChars.map(c=>c.name).join('・')+'は+25':'')+'（現在 '+S.grade+'点・'+myRank()+'位）　'+e.name+'のランクは '+MAGIC_RANKS[rank]+' のまま。探索でレベルを上げて、また挑戦しよう。';
+ }
+ updateHud();
+ show('',e.icon+' '+e.name+'実技試験（'+format+'）― 結果',text,[{label:'他の実技試験を受ける',next:()=>examMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
+}
+function startExam(e){
+ if(dayGuard())return;
+ spendAction();
+ ensurePlayerStats();
+ if(!S.examRank)S.examRank={}; if(!S.examDay)S.examDay={};
+ S.examDay[e.id]=S.day;
+ const rank=examRankIdx(e.id);
+ const myElem=e.id==='thunder'?'thunder':e.id;
+ const me={name:S.name,power:playerPower(myElem),elem:myElem,me:true};
+ const roll=Math.random();
+ if(roll<0.34){
+  const golemPower=Math.round(70+rank*28+Math.random()*50);
+  const golemElem=Object.keys(ELEM_LABEL)[Math.floor(Math.random()*8)];
+  show('',e.icon+' '+e.name+'実技試験','教官「今日の課題は、戦闘用ゴーレムを一人で倒すことだ。属性は'+ELEM_ICON[golemElem]+ELEM_LABEL[golemElem]+'。健闘を祈る」\n\nゴーレムの戦闘力は約'+golemPower+'。あなたの戦闘力は'+me.power+'（'+ELEM_LABEL[myElem]+'属性）。'+(elemAdvantage(myElem,golemElem)>1?'属性の相性はあなたが有利だ！':elemAdvantage(myElem,golemElem)<1?'属性の相性は不利だ…。':''),
+   [{label:'ゴーレムと戦う',next:()=>finishExamBattle(e,'ゴーレム戦',[me],[{name:'戦闘用ゴーレム',power:golemPower,elem:golemElem}],'教官の用意した戦闘用ゴーレムとの一人戦が始まった！')}]);
+  return;
+ }
+ if(roll<0.67){
+  const opp=chars[Math.floor(Math.random()*chars.length)];
+  show(opp.img,e.icon+' '+e.name+'実技試験','教官「今日は対人戦だ。'+S.name+'の相手は'+opp.name+'。勝ったほうが成績が上がり、負けたほうは下がる」\n\n'+opp.name+'の戦闘力は約'+Math.round(charPower(opp))+'（'+ELEM_ICON[CHAR_ELEM[opp.id]]+ELEM_LABEL[CHAR_ELEM[opp.id]]+'属性）。あなたの戦闘力は'+me.power+'（'+ELEM_LABEL[myElem]+'属性）。'+(charPower(opp)>me.power*1.3?'かなり強い相手に当たってしまった…。属性の相性と運次第だ。':charPower(opp)<me.power*0.7?'弱い相手に当たった。楽勝できそうだ。':'実力は互角くらいだ。'),
+   [{label:opp.name+'と戦う',next:()=>finishExamBattle(e,'対人戦',[me],[{name:opp.name,power:charPower(opp),elem:CHAR_ELEM[opp.id],char:opp}],opp.name+'との対人戦が始まった！')}]);
+  return;
+ }
+ // team battle
+ const sorted=chars.slice().sort((a,b)=>charPower(b)-charPower(a));
+ const foeA=sorted[Math.floor(Math.random()*8)];
+ const foeB=sorted[Math.floor(Math.random()*12)];
+ const foes=[foeA,foeB].filter((c,i,a)=>a.indexOf(c)===i);
+ while(foes.length<2)foes.push(sorted[Math.floor(Math.random()*20)]);
+ const foeTeam=foes.map(c=>({name:c.name,power:charPower(c),elem:CHAR_ELEM[c.id],char:c}));
+ const foeNote='相手チームは'+foes.map(c=>c.name+'（戦闘力約'+Math.round(charPower(c))+'）').join('と')+'。強い者同士で組んでいて、手強そうだ。';
+ if(Math.random()<0.3){
+  const partner=chars[Math.floor(Math.random()*chars.length)];
+  show(partner.img,e.icon+' '+e.name+'実技試験','教官「今日はチーム戦だ。チームは私が決める。'+S.name+'は'+partner.name+'と組め」\n\n'+foeNote+'\nあなたの味方は'+partner.name+'（戦闘力約'+Math.round(charPower(partner))+'）。',
+   [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,{name:partner.name,power:charPower(partner),elem:CHAR_ELEM[partner.id],char:partner}],foeTeam,partner.name+'とチームを組んで戦いが始まった！')}]);
+  return;
+ }
+ const candidates=chars.slice().sort(()=>Math.random()-0.5).slice(0,6);
+ const opts=candidates.map(c=>({label:c.name+'と組む（戦闘力約'+Math.round(charPower(c))+'・'+ELEM_LABEL[CHAR_ELEM[c.id]]+'属性）',next:()=>{
+   const refuse=charPower(c)>me.power+45&&(S.affinity[c.id]||0)<8;
+   if(refuse){
+     const leftover=chars.slice().sort((a,b)=>charPower(a)-charPower(b))[Math.floor(Math.random()*5)];
+     show(c.img,e.icon+' '+e.name+'実技試験',c.name+'「悪いけど、弱いやつと組む気はない。強い者同士で組んだほうが勝てるからね」\n\n断られてしまった。さっさと組まなかったので、余っていた'+leftover.name+'（戦闘力約'+Math.round(charPower(leftover))+'）と組まされることになった…。\n'+foeNote,
+      [{label:'チーム戦を始める',next:()=>finishExamBattle(e,'チーム戦',[me,{name:leftover.name,power:charPower(leftover),elem:CHAR_ELEM[leftover.id],char:leftover}],foeTeam,'余りの'+leftover.name+'とチームを組んで戦いが始まった！')}]);
+     return;
+   }
+   finishExamBattle(e,'チーム戦',[me,{name:c.name,power:charPower(c),elem:CHAR_ELEM[c.id],char:c}],foeTeam,c.name+'とチームを組んで戦いが始まった！');
+ }}));
+ opts.push({label:'誰とも組まず様子を見る（余りのキャラと組まされる）',next:()=>{
+   const leftover=chars.slice().sort((a,b)=>charPower(a)-charPower(b))[Math.floor(Math.random()*5)];
+   finishExamBattle(e,'チーム戦',[me,{name:leftover.name,power:charPower(leftover),elem:CHAR_ELEM[leftover.id],char:leftover}],foeTeam,'様子を見ているうちにチームが決まってしまい、余っていた'+leftover.name+'と組まされた…。');
+ }});
+ show('',e.icon+' '+e.name+'実技試験','教官「今日はチーム戦だ。各自、さっさとチームを組め。遅れると余りの者同士で組まされるぞ」\n\n'+foeNote+'\n強いキャラは強いキャラ同士で組みたがり、弱い相手とは組みたがらない。誰と組む？',opts);
+}
 function shopMenu(msg){
  if(!S.gifts)S.gifts={};
  const opts=SHOP_GOODS.map(g=>({label:g.icon+' '+g.name+'（'+g.price+'円）'+((S.gifts[g.id]||0)>0?'　所持'+S.gifts[g.id]+'個':''),next:()=>{
@@ -1859,9 +2027,10 @@ function endBattle(){
  battle=null; $('game').classList.remove('hidden');
  if(kind==='explore'){
   addStat('defeat');
+  const expNote=gainExp(40);
   S.score+=40; S.mp=Math.min(S.maxMp,S.mp+20);
   const id=rollItem(place,true); gainItem(id); updateHud();
-  show(support?support.img:'', '🧭 探索 ― '+place.name, '🎉 '+place.enemy.name+'を倒した！（スコア+40、MP+20回復）\n'+(support?EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n':'')+'\n🎁 魔物が落とした '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
+  show(support?support.img:'', '🧭 探索 ― '+place.name, '🎉 '+place.enemy.name+'を倒した！（スコア+40、MP+20回復、経験値+40）'+expNote+'\n'+(support?EXPLORE_LINE[support.id].split('{P}').join(S.name)+'\n':'')+'\n🎁 魔物が落とした '+itemText(id)+' を手に入れた！\n'+ITEMS[id].desc+'\n\n残り行動：'+S.actions+'回',
    [{label:'続けて探索する',next:()=>exploreMenu()},{label:'アイテムを見る・使う',next:()=>itemMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -1936,12 +2105,13 @@ const LESSONS=[
  ]}
 ];
 const GRADE_BASE={cyan:[985,7],mono:[970,7],scholarblue:[958,6],chrono:[945,6],violetknight:[930,6],elf:[918,5],verde:[905,5],crimson:[892,5],blackrose:[880,5],rose:[868,4],abyss:[855,4],necro:[845,4],seraph:[835,4],glacier:[822,4],aegis:[810,4],alchemist:[795,4],lily:[780,3],aqualily:[765,3],shadowwolf:[750,3],prim:[735,3],ghost:[715,3],voodoo:[695,2],demonpink:[675,2],void:[655,2],snake:[635,2],fallen:[610,2],spiral:[585,2],melty:[560,1],catlantern:[535,1],dream:[510,1],volt:[480,1],ember:[450,1],prism:[420,1],ignis:[380,1],ruby:[340,1]};
-function gradePoints(c){ const g=GRADE_BASE[c.id]||[500,2]; return g[0]+((S.day||1)-1)*g[1]*3-((S.gradePenalty&&S.gradePenalty[c.id])||0); }
+const MAGIC_POWER={ruby:95,ignis:90,volt:88,glacier:85,violetknight:90,void:92,fallen:85,snake:88,ember:85,aegis:80,elf:85,abyss:88,shadowwolf:86,crimson:84,cyan:78,mono:60,scholarblue:45,chrono:70,verde:72,blackrose:86,rose:65,necro:80,seraph:75,alchemist:55,lily:50,aqualily:68,prim:66,ghost:62,voodoo:74,melty:58,catlantern:60,dream:52,spiral:48,prism:64,demonpink:70};
+function gradePoints(c){ const g=GRADE_BASE[c.id]||[500,2]; return g[0]+((S.day||1)-1)*g[1]*3+(((MAGIC_POWER[c.id]||60)-60)*2)-((S.gradePenalty&&S.gradePenalty[c.id])||0); }
 function charGradeDown(c){ if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+3; }
 function gradeRanking(){ const list=chars.map(c=>({name:c.name,pts:gradePoints(c),me:false})); list.push({name:S.name+'（あなた）',pts:(S.grade===undefined?650:S.grade),me:true}); list.sort((a,b)=>b.pts-a.pts); return list; }
 function myRank(){ return gradeRanking().findIndex(x=>x.me)+1; }
 function showGrades(){ const list=gradeRanking(); const lines=list.map((x,i)=>{ const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'　'; return medal+(i+1)+'位　'+x.name+'　'+x.pts+'点'+(x.me?'　◀ あなた':''); }).join('\n');
- show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n頭のいいクラスメイトは毎日勉強してポイントを伸ばしていくので、上位を追い抜くのは大変です。\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
+ show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n成績は勉強だけでなく魔法の強さも影響します。頭が良くて強い者だけが上位に立てます。5位以内は特待生、1位は首席です。\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
 function lessonMenu(){
  if(dayGuard())return;
  show('', '授業を選んでください','受けたい授業を選んでください。授業は先生が教えます（クラスメイトは全員生徒で、一緒に授業を受けます）。各授業は1日1回まで。正解するとスコア+15・成績ポイント+10（間違えると成績ポイント-8で順位が下がります）、一緒に受けたクラスメイトとの好感度が上がることがあり、受講回数に応じてその科目がLvアップします。',[]);
@@ -1980,7 +2150,7 @@ function lessonResult(L,correct,Q){
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
 let expelled=false;
-function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','examRank','examDay','playerStats','elemLv','level','exp','statPoints'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadSaveData(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function resumeGame(){ const d=loadSaveData(); if(!d||!d.name) return; S={name:'あなた',school:'魔法学園',score:0,grade:650,actions:10,money:1000,pasiri:null,pasiriCount:0,gradePenalty:{},hp:100,maxHp:100,mp:60,maxMp:60,potions:3,affinity:{},talked:{},talkCount:{},support:null,day:1,mode:'hub',freeReturn:'hub',lessons:{},attended:{},lessonTotal:0,pairTalk:0,lastPair:'',relationship:{},storySeen:{},relDay:{},relMenuDay:{},relSeen:{},items:{},itemFlags:{},dayActionsUsed:0}; Object.keys(d).forEach(k=>S[k]=d[k]); S.mode='hub'; S.freeReturn='hub'; S.support=null; chars.forEach(c=>{ if(S.affinity[c.id]===undefined) S.affinity[c.id]=0; if(S.affinity[c.id]>30)S.affinity[c.id]=30; }); if(!S.relationship)S.relationship={}; if(!S.storySeen)S.storySeen={}; if(!S.relSeen)S.relSeen={}; if(!S.items)S.items={}; if(!S.itemFlags)S.itemFlags={}; if(!S.gender)S.gender=playerGenderSel||'male'; if(!S.sameSexSeen)S.sameSexSeen={}; if(!S.sameSexSkip)S.sameSexSkip={}; if(!S.weatherCount)S.weatherCount={}; if(!S.disgustNever)S.disgustNever={}; if(!S.distancedUntil)S.distancedUntil={}; if(!S.loverSince)S.loverSince={}; if(!S.exLover)S.exLover={}; if(!S.cheatCount)S.cheatCount={}; if(!S.breakCooldown)S.breakCooldown={}; if(!S.loverRollDay)S.loverRollDay={}; if(!S.gifts)S.gifts={}; if(!S.stats)S.stats={}; if(!S.quests)S.quests=[]; chars.forEach(c=>{ if(relOf(c.id)==='lover'&&CHAR_GENDER[c.id]===S.gender)S.relationship[c.id]='friend'; }); normalizeExPasiri(); $('title').classList.add('hidden'); $('gallery').classList.add('hidden'); $('game').classList.remove('hidden'); updateHud(); hub(); }
 function deleteSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} $('resumeArea').classList.add('hidden'); }
@@ -2019,8 +2189,12 @@ function nextDay(auto){
   pasiriNote+=skipped?'\n📚 あなたが学校に来なかったので、'+pasiriChar().name+'の成績は上がらなかった。':'\n📚 面倒なことをあなたにやらせている分、'+pasiriChar().name+'は勉強する時間が増えて成績が上がっている…（成績ポイント+10）'; }
  let rivalNote='';
  if(!skipped){ const rivals=chars.filter(c=>relOf(c.id)==='rival'); if(rivals.length){ if(!S.gradePenalty)S.gradePenalty={}; rivals.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-3; }); S.grade=(S.grade===undefined?650:S.grade)+3*rivals.length; rivalNote='\n\n🔥 ライバルの'+rivals.map(c=>c.name).join('・')+'と競い合って、あなたは成績ポイント+'+(3*rivals.length)+'、'+rivals.map(c=>c.name).join('・')+'はそれぞれ+3！（あなた現在 '+S.grade+'点）'; } }
+ let scholarshipNote='';
+ const rankNow2=myRank();
+ if(rankNow2===1){ S.money=(S.money||0)+500; scholarshipNote='\n\n👑 首席として奨学金500円を受け取った（所持金 '+S.money+'円）。'; }
+ else if(rankNow2<=5){ S.money=(S.money||0)+200; scholarshipNote='\n\n🎓 特待生として奨学金200円を受け取った（所持金 '+S.money+'円）。'; }
  updateHud();
- show('', '次の日 ― '+S.day+'日目', oversleepNote+sleepNote+skipNote+(auto?'今日は10回行動したので、1日が終わりました。\n':'')+S.day+'日目になりました。HP・MP・ポーションが回復し、授業もまた受けられます。\n今日の行動は10回までです（話す・授業・バトルで1回ずつ消費します）。'+(sulked.length?'\n\n😢 しばらく話しかけていないので、拗ねてしまった子がいます…\n'+sulked.join('\n')+'\n好感度が高い子は、3日以上話しかけないと拗ねて好感度が下がります。今日は話しかけてあげましょう。':'')+pasiriNote+rivalNote, [{label:'学園生活へ',next:()=>hub()}]); }
+ show('', '次の日 ― '+S.day+'日目', oversleepNote+sleepNote+skipNote+(auto?'今日は10回行動したので、1日が終わりました。\n':'')+S.day+'日目になりました。HP・MP・ポーションが回復し、授業もまた受けられます。\n今日の行動は10回までです（話す・授業・バトルで1回ずつ消費します）。'+(sulked.length?'\n\n😢 しばらく話しかけていないので、拗ねてしまった子がいます…\n'+sulked.join('\n')+'\n好感度が高い子は、3日以上話しかけないと拗ねて好感度が下がります。今日は話しかけてあげましょう。':'') +pasiriNote+rivalNote+scholarshipNote, [{label:'学園生活へ',next:()=>hub()}]); }
 function dayGuard(){ if(S.actions!==undefined && S.actions<=0){ nextDay(true); return true; } return false; }
 const STUDY_TEXT={
  fire:'炎魔法の教科書を開き、火種の制御式を何度もなぞった。指先に小さな炎を灯しては消す練習で、感覚が少しずつ掴めてきた。',
@@ -2054,9 +2228,11 @@ function doStudy(L){
 }
 
 function hub(){ if(dayGuard())return; S.mode='hub'; S.freeReturn='hub';
- show('', '学園生活 ― '+S.day+'日目 '+timeLabel(), S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'+myRank()+'位／36人中　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(chars.some(c=>relOf(c.id))?'\n関係：'+chars.filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(chars.some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
+ show('', '学園生活 ― '+S.day+'日目 '+timeLabel(), S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'+myRank()+'位／36人中'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'　総合魔法ランク：'+overallMagicRank()+'　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(chars.some(c=>relOf(c.id))?'\n関係：'+chars.filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(chars.some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
   {label:'談話室に行く（クラスメイトと話せる・1回話すごとに1行動）',next:()=>freeTime()},
   {label:'授業を受ける',next:()=>lessonMenu()},
+  {label:'魔法実技試験を受ける（ゴーレム戦・対人戦・チーム戦で魔法ランクUP）',next:()=>examMenu()},
+  {label:'ステータスを見る・割り振る（レベルアップでポイント）',next:()=>statMenu()},
   {label:'予習・復習をする（1回で1行動、成績アップ）',next:()=>studyMenu()},
   {label:'成績順位を見る',next:()=>showGrades()},
   {label:'購買部に行く（プレゼントを買って渡せる）',next:()=>shopMenu()},
