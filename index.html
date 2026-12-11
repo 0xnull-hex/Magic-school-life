@@ -3441,7 +3441,7 @@ function visitRoom(c){
  if(relOf(c.id)==='lover'&&loverEventCheck(c)){ markTalk(c); return; }
  const slot=timeSlot(), aff=S.affinity[c.id]||0;
  const hatePref=prefMatch(c.id)<0;
- const open=Math.random()<visitOpenChance(c);
+ const open=!(hatePref&&aff<10)&&Math.random()<visitOpenChance(c);
  if(!open){
    spendAction();
    const badTime=(slot===0||slot===5);
