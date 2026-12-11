@@ -2679,7 +2679,7 @@ function lessonResult(L,correct,Q){
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
 let expelled=false;
-function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadSaveData(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function resumeGame(){ const d=loadSaveData(); if(!d||!d.name) return; S={name:'あなた',school:'魔法学園',score:0,grade:650,actions:10,money:1000,pasiri:null,pasiriCount:0,gradePenalty:{},hp:100,maxHp:100,mp:60,maxMp:60,potions:3,affinity:{},talked:{},talkCount:{},support:null,day:1,mode:'hub',freeReturn:'hub',lessons:{},attended:{},lessonTotal:0,pairTalk:0,lastPair:'',relationship:{},storySeen:{},relDay:{},relMenuDay:{},relSeen:{},items:{},itemFlags:{},dayActionsUsed:0}; Object.keys(d).forEach(k=>S[k]=d[k]); S.mode='hub'; S.freeReturn='hub'; S.support=null; chars.forEach(c=>{ if(S.affinity[c.id]===undefined) S.affinity[c.id]=0; if(S.affinity[c.id]>30)S.affinity[c.id]=30; }); if(!S.relationship)S.relationship={}; if(!S.storySeen)S.storySeen={}; if(!S.relSeen)S.relSeen={}; if(!S.items)S.items={}; if(!S.itemFlags)S.itemFlags={}; if(!S.gender)S.gender=playerGenderSel||'male'; if(!S.sameSexSeen)S.sameSexSeen={}; if(!S.sameSexSkip)S.sameSexSkip={}; if(!S.weatherCount)S.weatherCount={}; if(!S.disgustNever)S.disgustNever={}; if(!S.distancedUntil)S.distancedUntil={}; if(!S.loverSince)S.loverSince={}; if(!S.exLover)S.exLover={}; if(!S.cheatCount)S.cheatCount={}; if(!S.breakCooldown)S.breakCooldown={}; if(!S.loverRollDay)S.loverRollDay={}; if(!S.gifts)S.gifts={}; if(!S.stats)S.stats={}; if(!S.quests)S.quests=[]; chars.forEach(c=>{ if(relOf(c.id)==='lover'&&CHAR_GENDER[c.id]===S.gender)S.relationship[c.id]='friend'; }); normalizeExPasiri(); $('title').classList.add('hidden'); $('gallery').classList.add('hidden'); $('game').classList.remove('hidden'); updateHud(); hub(); }
 function deleteSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} $('resumeArea').classList.add('hidden'); }
@@ -2955,6 +2955,191 @@ function maybeRoomVisit(){
  roomHangout(pick,true);
  return true;
 }
+
+const LIB_WEIGHT={"mono": 5, "scholarblue": 5, "cyan": 4, "elf": 4, "abyss": 4, "blackrose": 3.5, "violetknight": 3.5, "prim": 3, "aqualily": 3, "necro": 3, "void": 3, "glacier": 3, "shadowwolf": 3, "chrono": 3, "alchemist": 3, "seraph": 2.5, "aegis": 2.5, "lily": 2.5, "verde": 2.5, "ghost": 2.5, "rose": 2, "voodoo": 2, "spiral": 2, "crimson": 1.5, "dream": 1.5, "melty": 1, "demonpink": 1, "snake": 0.5, "prism": 0.5, "ruby": 0, "ignis": 0, "volt": 0, "fallen": 0, "ember": 0, "catlantern": 0};
+const LIB_DATA={"ruby": {"study": "ルビア「えー、勉強？ あたしはパス。爪の手入れしてた方が、よっぽど身になるって」", "chat": "ルビア「お、{P}じゃん！ 図書室にいるの珍しいな。なあなあ、昨日の訓練の話、聞いてくれよ」", "invite": null}, "cyan": {"study": "シアン「いいよ、{P}。君の弱点を把握しておくのは、僕にとっても損じゃないからね」", "chat": "シアン「{P}、ここは図書室だよ。雑談なら談話室でどうぞ。僕は集中してるんだ」", "invite": null}, "rose": {"study": "ロゼリア「ええ、いいわよ{P}。ピクの光で、教科書の文字も読みやすくなるでしょう」", "chat": "ロゼリア「あら、{P}。小声なら構わないわ。ピクも、あなたの声は嫌いじゃないみたい」", "invite": "ロゼリア「ねえ{P}、よろしければ一緒に勉強しない？ 一人より、ずっと捗ると思うの」"}, "ignis": {"study": "イグニス「勉強なんかやってられるか！ 俺は炎の訓練で汗かいてる方が性に合ってるんだよ」", "chat": "イグニス「おう、{P}！ こんな静かな所で何してんだ？ 暇なら訓練場で勝負しようぜ」", "invite": null}, "crimson": {"study": "セイン「お、いいぜ{P}。お前の糸と俺の糸、絡めながら覚えたら忘れねえだろ。へへ」", "chat": "セイン「よお、{P}。図書室で会うなんて、運命の糸が絡んでる証拠かもな」", "invite": "セイン「なあ{P}、一緒に勉強しねえか。分からねえとこは、俺が糸みたいに繋げて説明してやるよ」"}, "volt": {"study": "ライガ「勉強はパスだ。座って本読むより、雷みたいに走り回ってる方が俺らしいだろ」", "chat": "ライガ「よっ、{P}！ 図書室って静かすぎて落ち着かねえよな。少し話そうぜ」", "invite": null}, "void": {"study": "ノクト「……一人でやる。……邪魔、しないでくれ」", "chat": "ノクト「……静かにしろ。……ここは、話す場所じゃない」", "invite": null}, "mono": {"study": "ハル「一緒に勉強？ ……いいよ、{P}。分からないところがあったら、静かに聞いてくれ。僕も検算が進むし、悪くない」", "chat": "ハル「{P}、今は集中してるんだ。雑談なら談話室で頼むよ。……この封印式、もう少しで解けそうなんだ」", "invite": null}, "melty": {"study": "ミラ「え、{P}と一緒に勉強？ 嬉しい♡ 隣、座っていい？ ずっとくっついてていいなら、わたし頑張っちゃう♡」", "chat": "ミラ「{P}だ♡ 図書室まで来てくれたの？ ねえ、勉強なんて後でいいから、わたしとお話ししよう？」", "invite": "ミラ「{P}、一緒に勉強しよう♡ 二人だけの席、取っておいたの。他の子が来る前に、早く隣に座って？」"}, "necro": {"study": "モルガ「……ごめん。……一人で、静かに読みたい。……死者たちの声が、聞こえなくなるから」", "chat": "モルガ「……{P}。……ここでは、静かにして。……おしゃべりは、談話室で」", "invite": null}, "fallen": {"study": "ルカ「勉強？ 無理無理、俺に図書室で真面目にやれってのが間違いだぜ。{P}、悪戯の計画なら付き合うけどな」", "chat": "ルカ「お、{P}！ 図書室で暇してたところだ。なあなあ、面白い話ない？ 先生に見つからないように小声でな」", "invite": null}, "elf": {"study": "シルヴェ「一人でやるから、邪魔しないでくれるかな。君と組んでも、僕の足を引っ張るだけだと思うよ」", "chat": "シルヴェ「図書室で話しかけるなんて、礼儀がなっていないね。静かにできないなら、出ていってくれるかな」", "invite": null}, "chrono": {"study": "ティオ「一緒に勉強しよう、{P}。分からないところは、僕が時間を区切って一つずつ説明するよ」", "chat": "ティオ「やあ、{P}。少し休憩がてら話そうか。図書室だから、小さな声でね」", "invite": "ティオ「{P}、よかったら一緒に勉強しない？ ちょうど隣の席が空いてるんだ。時間を有効に使おう」"}, "glacier": {"study": "レイ「一人でやる。邪魔すんな、{P}。教える気も、教わる気もねえ」", "chat": "レイ「うるせえ。図書室で話しかけんな。……用があるなら、外で言え」", "invite": null}, "blackrose": {"study": "ヴェル「申し訳ありません、{P}さん。勉強は一人で集中して行う主義ですので、ご遠慮ください」黒薔薇の栞を挟み、ヴェルは静かに席を移った。", "chat": "ヴェル「{P}さん、ここは図書室です。お話でしたら、場所を変えていただけますか」敬語のまま、ヴェルの視線は冷たかった。", "invite": null}, "seraph": {"study": "セラフィ「いいよ、{P}。分からないところがあったら、遠慮なく聞いてね」セラフィは隣の席を空けて、微笑んだ。", "chat": "セラフィ「うん、少しだけなら。……{P}の顔を見ると、ほっとするよ」セラフィは本を閉じて、静かに耳を傾けた。", "invite": "セラフィ「{P}、よければ一緒に勉強しない？ 二人でやれば、きっと捗るよ」"}, "ember": {"study": "フレア「えー、勉強？ あたしはコエンと空を飛ぶほうがいいな。{P}、頑張ってね！」フレアは本を閉じて、窓の外を眺めた。", "chat": "フレア「{P}だ！ ねえねえ、コエンが新しい芸を覚えたんだよ。見て見て！」フレアは嬉しそうに身を乗り出した。", "invite": null}, "ghost": {"study": "ミコ「……うん。……静かに、なら。……{P}の隣、落ち着く」ミコは青い炎を小さくして、そっと頷いた。", "chat": "ミコ「……えっと。……少しだけ、なら。……声、小さくしてね」ミコは困ったように翼を揺らしたが、逃げはしなかった。", "invite": null}, "dream": {"study": "ネム「ん……いいよ、{P}。……でも、途中で寝ちゃったら、起こしてね……」ネムは星型枕を抱えたまま、教科書を開いた。", "chat": "ネム「ふぁ……{P}だ。……夢の話、聞いてくれる？ ……昨日の夢、すごく甘かったの」ネムは眠そうに微笑んだ。", "invite": null}, "snake": {"study": "セト「は？ 俺と勉強？ あんた、頭大丈夫か。俺はパス、勝手にやってろ」セトは大蛇の頭を撫でながら、そっぽを向いた。", "chat": "セト「お、{P}じゃん。暇してたんだ、面白い噂話でも聞かせてくれよ」セトはにやりと笑って、椅子を引いた。", "invite": null}, "aegis": {"study": "ユーリ「もちろん！ 一緒に頑張ろう、{P}。分からないところは僕が支えるよ」ユーリは盾を傍らに置き、教科書を広げた。", "chat": "ユーリ「やあ、{P}。少し話そうか。息抜きも大切だからね」ユーリは爽やかに笑って、本を閉じた。", "invite": "ユーリ「{P}、一緒に勉強しないか？ 予習をしておけば、明日の授業も安心だよ」"}, "verde": {"study": "エメラ「ふふ、いいわよ{P}。私の隣に座りなさい。……勉強が終わるまで、私の目から逃げられないけどね」", "chat": "エメラ「あら、図書室でお喋り？ ふふ、いいわ。私の目を見ながら話してくれるなら、聞いてあげる」", "invite": "エメラ「ねえ{P}、一緒に勉強しない？ 私が教える代わりに、催眠の実験に少し付き合ってもらうけど。ふふ」"}, "violetknight": {"study": "ヴィオラ「ああ、構わない。分からないところがあれば聞いてくれ。勉強は地道な積み重ねだ」", "chat": "ヴィオラ「{P}、ここは図書室だ。雑談なら外で頼む。今は集中したい」", "invite": null}, "catlantern": {"study": "フェリ「えー、勉強はつまんないにゃ。僕はランタンと遊びたいよ。{P}も遊ぼうよ」", "chat": "フェリ「にゃは、{P}だ！ ねえねえ、図書室の隅に猫の絵本があるんだ。僕の耳、似てるかにゃ？」", "invite": null}, "voodoo": {"study": "ラヴィ「ふふ、いいわよ。この子も一緒に勉強するって。……ねえ、{P}の髪の毛、一本だけもらってもいい？」", "chat": "ラヴィ「ふふ、{P}。この子が今日は機嫌がいいの。お話ししても、呪ったりしないわよ」", "invite": null}, "aqualily": {"study": "リーリア「……うん。……静かに、並んでやろう。……分からないところは、そっと聞いて」", "chat": "リーリア「……ごめん。……ここでは、静かにしたい。……話は、外で」", "invite": null}, "prim": {"study": "プリム「……いいよ。……影が、席を空けてくれた。……一緒にやろう」", "chat": "プリム「……今は、静かにしてほしい。……星の声が、聞こえなくなるから」", "invite": null}, "abyss": {"study": "カイ「一人でやるから、邪魔しないでくれるかな。君と勉強する理由も、特にないしね」", "chat": "カイ「図書室で話しかけるなんて、常識がないね。僕は本を読んでいるんだ、静かにしてくれ」", "invite": null}, "alchemist": {"study": "ユーリス「いいよ、{P}。ちょうど薬草の分類をまとめていたところなんだ。分からないところは、配合のコツみたいに噛み砕いて説明するね」", "chat": "ユーリス「うん、少しだけなら。……実は新しいポーションの色が、思ったより綺麗に出てね。{P}にも見せたいくらいだよ」", "invite": "ユーリス「ねえ{P}、よかったら一緒に勉強しない？ 二人で考えれば、難しい問題も反応みたいにすっと解けるかも」"}, "prism": {"study": "ルミナ「えー、勉強？ 私は窓から差す光を集めるのに忙しいの。{P}も見て、この結晶、虹色に光ってるよ！」", "chat": "ルミナ「わあ、{P}だ！ ねえねえ、この本の挿絵、キラキラしてて綺麗だと思わない？ 一緒に見ようよ！」", "invite": null}, "demonpink": {"study": "アゼル「ほんとに？ 僕と一緒に勉強してくれるの？ ……嬉しい、{P}の隣に座ってもいい？ ずっとそばにいるね」", "chat": "アゼル「{P}が話しかけてくれた……。僕、図書室に来てよかった。もっとお話ししよう？ 僕の話、聞いてくれるよね」", "invite": "アゼル「{P}、お願い、一緒に勉強して？ 一人だと寂しくて集中できないの。{P}が隣にいてくれたら、僕頑張れるから」"}, "lily": {"study": "ユリカ「……はい、よかったら一緒に。……私のノートでよければ、見てください。……ゆっくり進めましょう」", "chat": "ユリカ「……{P}さん。……少しだけなら、大丈夫です。……百合の本を読んでいたところなんです」", "invite": "ユリカ「……{P}さん、よかったら一緒に勉強しませんか。……静かな席が空いているので、ゆっくりできます」"}, "shadowwolf": {"study": "ガロ「……断る。勉強は一人でやる。……影狼も、人が多いと落ち着かない」", "chat": "ガロ「……今は話す気分じゃない。……用がないなら、静かにしてくれ」", "invite": null}, "scholarblue": {"study": "レオ「いいよ、{P}。ちょうどこの章を読み終えたところだ。分からないところがあれば、根拠と一緒に説明しよう」", "chat": "レオ「すまない、{P}。今は文献に集中しているんだ。雑談なら、図書室の外で頼むよ」", "invite": null}, "spiral": {"study": "ノイ「いいよ、{P}！ 勉強の合間に渦のスケッチも描いちゃうけど、邪魔しないから大丈夫だよ」", "chat": "ノイ「お、{P}じゃん。ねえ、この本の渦巻き模様、すごくない？ 僕も真似して描いてみたいんだ」", "invite": "ノイ「ねえ{P}、一緒に勉強しない？ 一人だとつい絵を描いちゃうから、隣で見張っててほしいんだ」"}};
+const LIB_ACCEPT=["cyan", "rose", "crimson", "mono", "melty", "chrono", "seraph", "ghost", "dream", "aegis", "verde", "violetknight", "voodoo", "aqualily", "prim", "alchemist", "demonpink", "lily", "scholarblue", "spiral"];
+const LIB_ANNOYED=["cyan", "void", "mono", "necro", "elf", "glacier", "blackrose", "violetknight", "aqualily", "prim", "abyss", "shadowwolf", "scholarblue"];
+const LIB_INTERRUPT={"melty": "ミラ「{P}、勉強してるの？ ねえ、わたしとお話ししようよ♡ こっち見て？」ミラは向かいの席に座って、じっと見つめてくる。", "demonpink": "アゼル「{P}、何勉強してるの？ 僕も隣いい？ ねえ、少しだけお話ししようよ」アゼルが袖を引っ張ってくる。", "rose": "ロゼリア「あら、{P}も勉強中？ ピクがあなたのノートに興味津々よ。少しお話ししない？」", "crimson": "セイン「お、{P}も図書室か。糸が絡んでるぜ。少し休憩して話そうや、へへ」", "verde": "エメラ「ふふ、{P}。勉強に集中してる顔、素敵ね。私の目を見て、少し休憩しない？」", "cyan": "シアン「やあ、{P}。その解き方、少し効率が悪いね。……まあ、話はそれだけじゃないけど」", "seraph": "セラフィ「{P}、勉強お疲れさま。無理してない？ 少し休憩したらどうかな」", "chrono": "ティオ「{P}、集中してるね。時計を見たら、もうこんな時間だよ。少し休もうか」", "aegis": "ユーリ「{P}、頑張ってるね。困ってるところはない？ 声をかけたくて」", "lily": "ユリカ「……{P}、お疲れさまです。……少し、お茶でもどうですか」", "alchemist": "ユーリス「{P}、その問題、面白い解き方があるんだ。聞いてみない？」", "spiral": "ノイ「{P}の勉強してる姿、絵になるなあ。少しモデルになってくれない？」"};
+function libBanned(){ return S.libBanUntil&&S.day<S.libBanUntil; }
+function libRoster(){
+ const key=S.day+'-'+timeSlot();
+ if(S.libRosterKey===key&&S.libRosterIds)return S.libRosterIds.map(id=>chars.find(c=>c.id===id)).filter(Boolean);
+ const slot=timeSlot();
+ const size=slot===0?2+Math.floor(Math.random()*2):slot===5?Math.floor(Math.random()*3):(slot===1||slot===2)?4+Math.floor(Math.random()*3):slot===3?8:7;
+ const pool=chars.filter(c=>(LIB_WEIGHT[c.id]||0)>0&&!(S.libBlockBan&&S.libBlockBan[c.id]&&S.day<S.libBlockBan[c.id]));
+ const picked=[];
+ while(picked.length<size&&pool.length){
+   const total=pool.reduce((a,c)=>a+LIB_WEIGHT[c.id],0);
+   let r=Math.random()*total,idx=0;
+   for(let i=0;i<pool.length;i++){ r-=LIB_WEIGHT[pool[i].id]; if(r<=0){idx=i;break;} }
+   picked.push(pool.splice(idx,1)[0]);
+ }
+ S.libRosterKey=key; S.libRosterIds=picked.map(c=>c.id);
+ return picked;
+}
+function library(){
+ if(dayGuard())return;
+ updateHud();
+ if(libBanned()){
+   show('','📚 図書室 ― 出禁中','図書委員に「しばらく図書室には入らないでください」と言われている…。\n出禁が解けるまであと'+(S.libBanUntil-S.day)+'日。',
+    [{label:'学園生活に戻る',next:()=>hub()}]);
+   return;
+ }
+ const roster=libRoster();
+ if(maybeLibInvite(roster))return;
+ const followC=(S.followBlock&&S.followBlock.day===S.day)?chars.find(x=>x.id===S.followBlock.id):null;
+ show('','📚 図書室（'+timeLabel()+'）','静かな図書室。談話室に滅多に来ない子や、頭のいい子が勉強している。\n勉強嫌いな子や談話室が好きな子は、まず来ない。'+(followC?'\n（'+followC.name+'がついてきている…。図書室では図書委員に黙らされるかも）':'')+'\n（警告 '+(S.libWarn||0)+'／3回で図書室出禁。今日の残り行動：'+S.actions+'回）',[]);
+ const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
+ roster.forEach(c=>{
+   const d=document.createElement('div'); d.className='char';
+   const hint=LIB_ACCEPT.includes(c.id)?' 📚一緒に勉強してくれそう':' 🤐一人で勉強したいタイプ';
+   const chatHint=LIB_ANNOYED.includes(c.id)?' ⚠️雑談は嫌がりそう':'';
+   d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="small">好感度 ${affText(c.id)}${relTag(c.id)}${hint}${chatHint}</p></div>`;
+   d.onclick=()=>libCharMenu(c);
+   g.appendChild(d);
+ });
+ area.appendChild(g);
+ const box=$('choices');
+ const sb=document.createElement('button'); sb.className='choice'; sb.textContent='一人で予習・復習する（1行動・成績+1、たまに話しかけられて集中できない）'; sb.onclick=()=>libStudyMenu(); box.appendChild(sb);
+ const b=document.createElement('button'); b.className='choice'; b.textContent='学園生活に戻る'; b.onclick=()=>hub(); box.appendChild(b);
+}
+function libBlockerSilence(blocker,contLabel,contNext){
+ if(!S.libBlockWarn)S.libBlockWarn={};
+ S.libBlockWarn[blocker.id]=(S.libBlockWarn[blocker.id]||0)+1;
+ const warn=S.libBlockWarn[blocker.id];
+ S.followBlock=null;
+ let banNote='';
+ if(warn>=2){
+   if(!S.libBlockBan)S.libBlockBan={};
+   S.libBlockBan[blocker.id]=S.day+3;
+   S.libBlockWarn[blocker.id]=0;
+   banNote='\n（繰り返し騒いだので、'+blocker.name+'は図書室を3日間出禁になった）';
+ }
+ updateHud();
+ show(blocker.img,blocker.name,'（'+blocker.name+'が割り込んで騒ごうとしたら、図書委員がやってきた）\n\n図書委員「図書室では静かにしてください。勉強している人の迷惑です」\n'+blocker.name+'は黙らされて、しょんぼりと離れていった。'+banNote,
+  [{label:contLabel,next:contNext},{label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
+}
+function libCharMenu(c){
+ if(dayGuard())return;
+ if(S.followBlock&&S.followBlock.day===S.day&&S.followBlock.id!==c.id){
+   const blocker=chars.find(x=>x.id===S.followBlock.id);
+   if(blocker){ libBlockerSilence(blocker,c.name+'のところへ行く',()=>libCharMenu(c)); return; }
+   S.followBlock=null;
+ }
+ show(c.img,c.name,c.name+'が図書室で勉強している。どうする？（好感度 '+affText(c.id)+'）',
+  [{label:'「一緒に勉強しよう」と誘う（1行動）',next:()=>libStudyTogether(c)},
+   {label:'雑談に話しかける（1行動）',next:()=>libChat(c)},
+   {label:'図書室に戻る',next:()=>library()}]);
+}
+function libStudyTogether(c){
+ if(dayGuard())return;
+ spendAction(); markTalk(c); addStat('talk');
+ const aff=S.affinity[c.id]||0;
+ let accept;
+ if(LIB_ACCEPT.includes(c.id))accept=Math.random()<0.85||aff>=10;
+ else accept=aff>=20?Math.random()<0.6:aff>=15?Math.random()<0.25:false;
+ let text=LIB_DATA[c.id].study.split('{P}').join(S.name)+'\n\n';
+ if(accept){
+   S.grade+=6; if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-3;
+   const gained=bond(c.id,1);
+   text+='📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+6、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）';
+ }else{
+   text+='（断られてしまった…。'+c.name+'は一人で勉強を続けている。残り行動：'+S.actions+'回）';
+ }
+ updateHud();
+ const late=S.actions<=0;
+ show(c.img,c.name,text,late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+  {label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
+}
+function libChat(c){
+ if(dayGuard())return;
+ spendAction(); markTalk(c); addStat('talk'); talkGradeDown(); charGradeDown(c);
+ let text=LIB_DATA[c.id].chat.split('{P}').join(S.name)+'\n\n';
+ if(LIB_ANNOYED.includes(c.id)){
+   const lost=bond(c.id,-1);
+   S.libWarn=(S.libWarn||0)+1;
+   text+='（図書室で雑談に誘って嫌がられた…。'+c.name+'の好感度'+(lost<0?lost:'±0')+'、現在 '+affText(c.id)+'）\n図書委員「図書室では静かにしてください」（警告 '+S.libWarn+'／3回）';
+   if(S.libWarn>=3){
+     S.libBanUntil=S.day+3; S.libWarn=0;
+     text+='\n\n🚫 警告が3回に達し、図書室を3日間出禁になった…';
+   }
+ }else{
+   const gained=bond(c.id,1);
+   text+='（小声で少しお話しした。'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'、現在 '+affText(c.id)+'）';
+ }
+ updateHud();
+ const late=S.actions<=0;
+ show(c.img,c.name,text,late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+  {label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
+}
+function maybeLibInvite(roster){
+ if(S.pasiri)return false;
+ const key=S.day+'-'+timeSlot();
+ if(S.libInviteKey===key)return false;
+ S.libInviteKey=key;
+ const cands=roster.filter(c=>LIB_DATA[c.id]&&LIB_DATA[c.id].invite&&(S.affinity[c.id]||0)>-5&&!isExPasiriId(c.id)&&!(S.disgustNever&&S.disgustNever[c.id])).sort(()=>Math.random()-0.5);
+ for(const c of cands){
+   let p=APPROACH_STYLE[c.id]==='blocker'||APPROACH_STYLE[c.id]==='pushy'?0.15:0.12;
+   if(relOf(c.id))p+=0.1;
+   if((S.affinity[c.id]||0)>=10)p+=0.05;
+   if(Math.random()<p){ libInvite(c); return true; }
+ }
+ return false;
+}
+function libInvite(c){
+ show(c.img,c.name,'（'+c.name+'のほうから声をかけてきた）\n\n'+LIB_DATA[c.id].invite.split('{P}').join(S.name)+'\n\nどうする？',
+  [{label:'一緒に勉強する（1行動）',next:()=>{
+     if(dayGuard())return;
+     spendAction(); markTalk(c); addStat('talk');
+     S.grade+=6; if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-3;
+     const gained=bond(c.id,2); S.score+=5; updateHud();
+     const late=S.actions<=0;
+     show(c.img,c.name,'📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+6、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',
+      late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+       {label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
+   }},
+   {label:'「ごめん、一人でやるよ」と断る',next:()=>{
+     const kind=GRADE_MIND[c.id]==='kind';
+     if(!kind)bond(c.id,-1);
+     updateHud();
+     show(c.img,c.name,kind?c.name+'は笑って頷き、自分の席に戻っていった。':c.name+'は少し残念そうに、自分の席に戻っていった。（好感度-1、現在 '+affText(c.id)+'）',
+      [{label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
+   }}]);
+}
+function libStudyMenu(){
+ if(dayGuard())return;
+ updateHud();
+ show('','📚 図書室 ― 予習・復習','図書室の机に向かった。どの科目を予習・復習しますか？\n1回で1行動を消費し、成績ポイントが+1上がります。\n（寮の自室と違い、たまに他の生徒に話しかけられて集中できないことがあります。滅多にありません）',
+  LESSONS.map(L=>({label:L.subject+'の予習・復習をする',next:()=>doLibStudy(L)}))
+  .concat([{label:'図書室に戻る',next:()=>library()}]));
+}
+function doLibStudy(L){
+ if(dayGuard())return;
+ spendAction();
+ const roster=libRoster();
+ const interrupters=roster.filter(c=>LIB_INTERRUPT[c.id]);
+ let chance=interrupters.length?0.08:0;
+ if(roster.some(c=>APPROACH_STYLE[c.id]==='blocker'||APPROACH_STYLE[c.id]==='pushy'))chance+=0.07;
+ if(S.followBlock&&S.followBlock.day===S.day)chance+=0.1;
+ const late=S.actions<=0;
+ const choices=late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+  {label:'続けて予習・復習をする',next:()=>libStudyMenu()},
+  {label:'図書室に戻る',next:()=>library()},
+  {label:'学園生活に戻る',next:()=>hub()}];
+ if(interrupters.length&&Math.random()<chance){
+   const c=interrupters[Math.floor(Math.random()*interrupters.length)];
+   markTalk(c); updateHud();
+   show(c.img,c.name,LIB_INTERRUPT[c.id].split('{P}').join(S.name)+'\n\n（話しかけられて集中できなかった…。'+L.subject+'の予習・復習は進まず、成績ポイントは上がらなかった。残り行動：'+S.actions+'回）',choices);
+   return;
+ }
+ const rankBefore=myRank();
+ S.grade+=1;
+ const rankAfter=myRank();
+ updateHud();
+ show('','📚 '+L.subject+'の予習・復習','図書室の静かな席で、'+L.subject+'の予習・復習をした。\n\n'+(STUDY_TEXT[L.id]||'教科書とノートを見返し、今日の内容をしっかり頭に入れた。')+'\n\n📊 成績ポイント+1（現在 '+S.grade+'点・'+rankAfter+'位'+(rankAfter!==rankBefore?'、順位が'+(rankAfter<rankBefore?'上がった':'下がった'):'')+'）　残り行動：'+S.actions+'回',choices);
+}
+
 function dormRoom(){
  if(dayGuard())return;
  if(maybeRoomVisit())return;
@@ -3000,6 +3185,7 @@ function hub(){ if(dayGuard())return; S.mode='hub'; S.freeReturn='hub';
   ...(todayEvent()?[{label:todayEvent().icon+' 季節イベント「'+todayEvent().name+'」に参加する（今日だけ・1行動）',next:()=>eventMenu()}]:[]),
   ...(loverChar()?[{label:'💔 恋人の'+loverChar().name+'に別れたいと言う（いつでも言える・付き合ってすぐでもOK）',next:()=>playerBreakup(loverChar())}]:[]),
   {label:'談話室に行く（クラスメイトと話せる・1回話すごとに1行動）',next:()=>freeTime()},
+  {label:'📚 図書室に行く（勉強・一緒に勉強できる子がいる'+(libBanned()?'・出禁中あと'+(S.libBanUntil-S.day)+'日':'')+'）',next:()=>library()},
   {label:'授業を受ける',next:()=>lessonMenu()},
   {label:'魔法実技試験を受ける（ゴーレム戦・対人戦・チーム戦で魔法ランクUP）',next:()=>examMenu()},
   {label:'ステータスを見る・割り振る（レベルアップでポイント）',next:()=>statMenu()},
