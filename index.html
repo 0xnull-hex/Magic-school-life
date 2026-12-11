@@ -892,7 +892,7 @@ function gradeAttitude(c){
   if(SCHEMERS[c.id]&&(S.affinity[c.id]||0)<8) return {kind:'envy',line:envyLine(c,'envy')};
   if(mind==='dumb') return {kind:'tease',line:envyLine(c,'envy')};
  }
- if((mind==='cold'||mind==='kind')&&S.grade>gradePoints(c)&&rank<=15) return {kind:'rival',line:gradeLine(c,'rival')};
+ if((mind==='cold'||mind==='kind')&&playerGradePts()>gradePoints(c)&&rank<=15) return {kind:'rival',line:gradeLine(c,'rival')};
  if(rank<=10) return {kind:'respect',line:gradeLine(c,'respect')};
  return null;
 }
@@ -2121,8 +2121,8 @@ function useItem(id){
  if(!S.itemFlags)S.itemFlags={};
  let text='';
  if(id==='candy'){ S.mp=Math.min(S.maxMp,S.mp+30); text='🍬 星屑キャンディを食べた。甘さと一緒に魔力が戻ってきた。MP+30（現在 '+S.mp+'/'+S.maxMp+'）'; }
- else if(id==='quill'){ const rb=myRank(); S.grade=(S.grade===undefined?650:S.grade)+8; text='🪶 集中の羽ペンで勉強がはかどった。成績ポイント+8（現在 '+S.grade+'点、順位 '+rb+'位 → '+myRank()+'位）'; }
- else if(id==='bookmark'){ const rb=myRank(); S.grade=(S.grade===undefined?650:S.grade)+15; text='🔖 賢者の栞を挟んだ本は、読む手が止まらなかった。成績ポイント+15（現在 '+S.grade+'点、順位 '+rb+'位 → '+myRank()+'位）'; }
+ else if(id==='quill'){ const rb=myRank(); S.grade=(S.grade===undefined?650:S.grade)+8; text='🪶 集中の羽ペンで勉強がはかどった。成績ポイント+8（現在 '+S.grade+'点、順位 '+rb+'位 → '+myRank()+'位）'+gradeCapShort(); }
+ else if(id==='bookmark'){ const rb=myRank(); S.grade=(S.grade===undefined?650:S.grade)+15; text='🔖 賢者の栞を挟んだ本は、読む手が止まらなかった。成績ポイント+15（現在 '+S.grade+'点、順位 '+rb+'位 → '+myRank()+'位）'+gradeCapShort(); }
  else if(id==='clover'){ S.itemFlags.luck=true; text='🍀 幸運の四つ葉をポケットに入れた。次の探索でレアアイテムが出やすくなる。'; }
  else if(id==='moon'){ S.hp=S.maxHp; S.mp=S.maxMp; text='🌙 月光の薬を飲んだ。HPとMPが全回復した。'; }
  else if(id==='bomb'){ S.itemFlags.bomb=true; text='💣 爆発ポーションを構えた。次のバトル開始時に敵へ50ダメージを与える。'; }
@@ -2379,19 +2379,60 @@ function nextEvent(){
  return {ev:first,inDays:(15-sd)+first.day};
 }
 function eventKey(ev){ return seasonYear()+'-'+ev.season+'-'+ev.day; }
+const EVENT_INVITE={"blackrose": {"accept": "私をお誘いくださるとは光栄です。喜んでご一緒させていただきます、あなたと回る行事は楽しみです", "refuse": "申し訳ありませんが、あなたとご一緒するお約束はいたしかねます。どうかご容赦ください"}, "chrono": {"accept": "僕でいいの？ ありがとう。懐中時計で時間を測りながら、ゆっくり回ろうね", "refuse": "ごめん、君と過ごす時間は……今の僕にはもったいなくて。別の機会にね"}, "crimson": {"accept": "へえ、俺を誘うんだ。いいよ、糸みたいにくっついて回ってやる。はぐれんなよ？", "refuse": "えー、君と？ 悪いけど糸を引く気になれないな。別の誰か誘いなよ"}, "cyan": {"accept": "僕でいいなら付き合うよ。君と行く方が、行事の楽しみ方も効率よく回れそうだしね", "refuse": "なんで君なんかと？ 僕の時間を割く価値があるとは思えないんだけど"}, "elf": {"accept": "僕を誘うとは、身の程をわきまえた選択だね。いいだろう、付き合ってあげる", "refuse": "なんで君なんかと行かなければならないんだ。僕の品位が下がる"}, "ember": {"accept": "あたしとコエンでよければ行くよ！ コエンも尻尾振ってるし、楽しみだね！", "refuse": "えー、あんたと？ コエンもなんか乗り気じゃないみたい。あたしは遠慮しとく"}, "fallen": {"accept": "僕を誘うなんて大胆だね。いいよ、ちょっとした悪戯も含めて楽しませてあげる", "refuse": "うーん、君と行っても面白い悪戯が思いつかないや。パスで"}, "ghost": {"accept": "……私を、誘ってくれるの……？ ……うれしい。……透けてても、隣にいるね", "refuse": "……ごめんね。……あなたとは、あまり一緒にいたくないの……"}, "glacier": {"accept": "……いいぜ。お前となら行ってやる。はしゃぎすぎんなよ", "refuse": "なんでお前なんかと行くんだよ。うぜえ、他を当たれ"}, "ignis": {"accept": "おう、行こうぜ！ 俺と一緒なら退屈なんてさせねえ。思いっきり楽しもうぜ！", "refuse": "悪いけど、お前と行く気にはなれねえ。俺は俺で楽しむから、他を当たってくれ"}, "melty": {"accept": "わたしを誘ってくれるの？ うれしい♡ ずっとわたしの隣にいてね、他の子に取られちゃだめだよ♡", "refuse": "えー、あなたと行くの？ わたし、あなたにはあんまり興味ないんだよね。ごめんね♡"}, "mono": {"accept": "僕でよければ同行するよ。行事の由来や仕組みを調べながら回るのも、悪くないはずだ", "refuse": "君と行く合理的な理由が見当たらない。僕は一人で回る方が有意義だと思う"}, "necro": {"accept": "……私を、誘ってくれるの……？ ……うれしい。……一緒に行く", "refuse": "……ごめんなさい。……あなたとは、行きたくないの"}, "rose": {"accept": "あら、私を誘ってくださるの？ ピクも喜んでいますわ。喜んでご一緒いたします", "refuse": "まあ、あなたとですか。……遠慮しておきますわ。ピクも首を振っていますもの"}, "ruby": {"accept": "あたしを誘うなんて、見る目あるじゃん！ いいよ、ついてってやる。ただし退屈したらあたしが仕切るからね", "refuse": "はぁ？ なんであんたなんかと行かなきゃいけないの。あたしはもっとマシな相手と行くから"}, "seraph": {"accept": "私でよろしければ、喜んでご一緒いたします。あなたと行事を楽しめるなんて、嬉しいです", "refuse": "申し訳ありません……。私のような者がご一緒しても、ご迷惑になってしまうかもしれません。どうか他の方をお誘いください"}, "void": {"accept": "……いい。……お前となら、行く", "refuse": "……行かない。……お前とは、特に"}, "volt": {"accept": "いいぜ！ 俺と一緒なら全部の催しを最速で回れる。置いていかれないようについてこいよ！", "refuse": "なんでお前なんかと回らなきゃいけねえんだ。俺の速さについてこれる奴と行くわ"}, "abyss": {"accept": "……いいだろう。魔導書は置いていく。その代わり、つまらなかったらすぐ帰る", "refuse": "なぜ僕が君なんかと行かなければならない。時間の無駄だ、他を当たれ"}, "aegis": {"accept": "もちろん！ 一緒に行こう。混雑で何かあっても、僕の盾で守るから安心して", "refuse": "ごめん、今日は巡回の当番があって……。誘ってくれたのは嬉しいんだけど、また今度誘ってくれる？"}, "alchemist": {"accept": "いいですね。屋台の材料を見て回るのも研究になります。私でよければ、ぜひ", "refuse": "申し訳ありません、今は実験の途中なんです。……正直、あなたと行く理由も見当たらなくて"}, "aqualily": {"accept": "……うん、行く。……あなたとなら、静かに楽しめそう", "refuse": "……ごめんなさい。……今日は、一人で水の音を聞いていたい"}, "catlantern": {"accept": "にゃは！ 行く行く！ 提灯持ってくから、夜でも明るいよ。屋台も全部回ろうね", "refuse": "えー、僕は他の子と約束しちゃった。……ごめんね、また今度にゃ"}, "demonpink": {"accept": "え、僕を誘ってくれるの？ やった！ 君と一緒なら、どこでも楽しいよ。ずっと隣にいていい？", "refuse": "えー……君と？ ごめんね、今日は他の子と約束しちゃって。……また今度ね"}, "dream": {"accept": "……いいよ。星の枕、持っていく。……途中で寝ちゃったら、起こしてね", "refuse": "……ごめん、眠い。……私、今日は枕と一緒にいたい気分なの"}, "lily": {"accept": "……ありがとう。……私でよければ、一緒に行く。百合の花、持っていくね", "refuse": "……ごめんなさい。……今日は、少し一人でいたくて。……誘ってくれて、ありがとう"}, "prim": {"accept": "承知しました。影からお供します。星明かりの下なら、私も少しは目立てるでしょうか", "refuse": "申し訳ございません。私のような者がお供しても、場が白けるだけですので"}, "prism": {"accept": "やった！ 行こう行こう！ 結晶みたいにキラキラした一日になるよ、きっと", "refuse": "えー、ごめん。今日は他の子と回る約束なんだ。……また誘ってね"}, "scholarblue": {"accept": "いいよ。イベントの由来を調べたところだから、案内しながら回ろう。面白い話もできるはず", "refuse": "ごめん、読みかけの本があってね。……君と行くより、続きが気になるんだ"}, "shadowwolf": {"accept": "……ああ、行く。……影の狼も、ついてくる。……それでいいなら", "refuse": "……断る。……俺は、お前とは行かない"}, "snake": {"accept": "へえ、あんたが俺を誘うんだ。いいぜ、面白そうじゃん。蛇も連れてっていいよな", "refuse": "は？ なんであんたなんかと行かなきゃいけないわけ。俺は一人で楽しむから"}, "spiral": {"accept": "いいね！ 螺旋みたいにぐるぐる回って、全部見て回ろう。スケッチ帳も持っていくよ", "refuse": "うーん、ごめん。僕は一人で絵を描いていたい気分なんだ。また今度ね"}, "verde": {"accept": "あら、私を誘うなんて勇気あるわね。いいわよ、その瞳で見つめ返してあげる", "refuse": "ふふ、どうして私があなたと？ もっと面白い相手がいるから、そっちに行くわ"}, "violetknight": {"accept": "承知しました。私でよければ同行します。礼儀正しく、楽しみましょう", "refuse": "申し訳ありませんが、お断りします。……今のあなたとは、少し距離を置きたいので"}, "voodoo": {"accept": "ふふ、いいわよ。私の人形も連れて行くけど、怖くない？ ふふふ", "refuse": "ふふ……なんで私があなたと行くの？ 人形の方が、ずっと話が合うもの"}};
+function eventInviteBlocked(c){
+ const aff=S.affinity[c.id]||0;
+ if(aff<=-5)return '💔 好感度最低・誘えない';
+ if(S.disgustNever&&S.disgustNever[c.id])return '誘えない';
+ if(isExPasiriId(c.id))return '元パシリ扱い・誘えない';
+ if(isDistanced(c.id))return '距離を置かれている・誘えない';
+ if(isColdExLover(c.id))return '誘えない';
+ if(S.pasiri&&S.pasiri!==c.id)return 'パシリ中は誘えない';
+ if(S.eventRefused&&S.eventRefused.key===eventKey(todayEvent())&&S.eventRefused.ids.includes(c.id))return '断られた';
+ return null;
+}
+function eventRefuseChance(c){
+ const aff=S.affinity[c.id]||0;
+ if(relOf(c.id)||aff>=8)return 0;
+ let p=aff>=3?3:aff>=0?8:aff>=-2?25:50;
+ if(prefMatch(c.id)<0)p+=15;
+ if(typeof likeMismatch==='function'&&likeMismatch(c))p+=10;
+ if(GRADE_MIND[c.id]==='cold')p+=10;
+ if(SCHEMERS[c.id])p+=5;
+ if(GRADE_MIND[c.id]==='kind')p-=10;
+ return Math.max(aff>=3?0:2,Math.min(85,p));
+}
+function eventInvite(ev,c){
+ if(eventInviteBlocked(c)){ eventMenu(); return; }
+ if(Math.random()*100<eventRefuseChance(c)){
+  if(!S.eventRefused||S.eventRefused.key!==eventKey(ev))S.eventRefused={key:eventKey(ev),ids:[]};
+  S.eventRefused.ids.push(c.id); updateHud();
+  show(c.img,ev.icon+' '+ev.name,c.name+'を誘ってみたが……\n\n'+c.name+'「'+EVENT_INVITE[c.id].refuse+'」\n\n断られてしまった。イベント自体はまだ参加できる。別の子を誘うか、一人で参加しよう。',
+   [{label:'別の子を誘う',next:()=>eventMenu()},{label:'一人で参加する',next:()=>eventChoice(ev,null)},{label:'やめておく',next:()=>hub()}]);
+  return;
+ }
+ eventChoice(ev,c);
+}
 function eventMenu(){
  const ev=todayEvent();
  if(!ev){ hub(); return; }
  if(!S.eventDone)S.eventDone={};
  if(S.eventDone[eventKey(ev)]){ show('',ev.icon+' '+ev.name,'今日のイベントにはもう参加した。また来年楽しもう。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  if(dayGuard())return;
- const roster=freeRoster();
- const companions=roster.length?roster:chars.slice(0,6);
- show('',ev.icon+' 季節イベント：'+ev.name,ev.desc+'\n\n誰と一緒に参加する？（1行動を消費します）',
-  companions.map(c=>({label:c.name+'と参加する',next:()=>eventChoice(ev,c)})).concat([{label:'一人で参加する',next:()=>eventChoice(ev,null)},{label:'やめておく',next:()=>hub()}]));
+ show('',ev.icon+' 季節イベント：'+ev.name,ev.desc+'\n\n誰を誘って一緒に参加する？ クラスメイト全員を誘えるが、あなたをよく思っていない子は断ることがある。好感度最低の子は誘えない。（参加すると1行動を消費します。断られても消費しません）',
+  [{label:'一人で参加する',next:()=>eventChoice(ev,null)},{label:'やめておく',next:()=>hub()}]);
+ const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
+ chars.forEach(c=>{
+  const blocked=eventInviteBlocked(c);
+  const d=document.createElement('div'); d.className='char'; if(blocked)d.style.opacity='.55';
+  d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="small">好感度 ${affText(c.id)}${relTag(c.id)}</p><p>${blocked?blocked:c.name+'を誘う'}</p></div>`;
+  if(!blocked)d.onclick=()=>eventInvite(ev,c);
+  g.appendChild(d);
+ });
+ area.appendChild(g);
 }
 function eventChoice(ev,c){
- show(c?c.img:'',ev.icon+' '+ev.name,ev.desc+(c?'\n\n'+c.name+'「'+c.line+'」\n'+c.name+'と一緒に参加することにした。':'\n\n一人で参加することにした。'),
+ show(c?c.img:'',ev.icon+' '+ev.name,ev.desc+(c?'\n\n'+c.name+'を誘うと、嬉しそうに頷いてくれた。\n\n'+c.name+'「'+EVENT_INVITE[c.id].accept+'」\n'+c.name+'と一緒に参加することにした。':'\n\n一人で参加することにした。'),
   ev.choices.map(ch=>({label:ch.label,next:()=>eventResult(ev,c,ch)})));
 }
 function eventResult(ev,c,ch){
@@ -2461,12 +2502,12 @@ function finishExamBattle(e,format,myTeam,foeTeam,note){
   S.grade=(S.grade===undefined?650:S.grade)+gain; S.score+=40;
   allyChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-gain; });
   foeChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+20; });
-  text+='🎉 勝利！ '+(rankUp?'📈 '+e.name+'の魔法ランクが '+MAGIC_RANKS[rank]+' → '+MAGIC_RANKS[rank+1]+' に上がった！':'📈 '+e.name+'は最高のSランクを維持！')+'\n📊 あなたの成績ポイント+'+gain+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も+'+gain:'')+(foeChars.length?'、負けた'+foeChars.map(c=>c.name).join('・')+'は-20':'')+'（現在 '+S.grade+'点・'+myRank()+'位'+(titleOf(myRank())?'・'+titleOf(myRank()):'')+'）';
+  text+='🎉 勝利！ '+(rankUp?'📈 '+e.name+'の魔法ランクが '+MAGIC_RANKS[rank]+' → '+MAGIC_RANKS[rank+1]+' に上がった！':'📈 '+e.name+'は最高のSランクを維持！')+'\n📊 あなたの成績ポイント+'+gain+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も+'+gain:'')+(foeChars.length?'、負けた'+foeChars.map(c=>c.name).join('・')+'は-20':'')+'（現在 '+S.grade+'点・'+myRank()+'位'+(titleOf(myRank())?'・'+titleOf(myRank()):'')+'）'+gradeCapShort();
  }else{
   S.grade=Math.max(0,(S.grade===undefined?650:S.grade)-20);
   allyChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+20; });
   foeChars.forEach(c=>{ S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)-25; });
-  text+='💥 敗北…。📊 あなたの成績ポイント-20'+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も-20':'')+(foeChars.length?'、勝った'+foeChars.map(c=>c.name).join('・')+'は+25':'')+'（現在 '+S.grade+'点・'+myRank()+'位）　'+e.name+'のランクは '+MAGIC_RANKS[rank]+' のまま。探索でレベルを上げて、また挑戦しよう。';
+  text+='💥 敗北…。📊 あなたの成績ポイント-20'+(allyChars.length?'、味方の'+allyChars.map(c=>c.name).join('・')+'も-20':'')+(foeChars.length?'、勝った'+foeChars.map(c=>c.name).join('・')+'は+25':'')+'（現在 '+S.grade+'点・'+myRank()+'位）　'+e.name+'のランクは '+MAGIC_RANKS[rank]+' のまま。探索でレベルを上げて、また挑戦しよう。'+gradeCapShort();
  }
  updateHud();
  show('',e.icon+' '+e.name+'実技試験（'+format+'）― 結果',text,[{label:'他の実技試験を受ける',next:()=>examMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
@@ -2858,15 +2899,17 @@ function gradePoints(c){ const g=GRADE_BASE[c.id]||[500,2]; return g[0]+((S.day|
 function charGradeDown(c){ if(!S.gradePenalty)S.gradePenalty={}; S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+3; }
 function examRankSum(){ return EXAM_ELEMENTS.reduce((a,e)=>a+examRankIdx(e.id),0); }
 function exploreAlloc(){ ensurePlayerStats(); const st=STAT_KEYS.reduce((a,k)=>a+Math.max(0,(S.playerStats[k]||10)-10),0); const el=Object.values(S.elemLv||{}).reduce((a,v)=>a+Math.max(0,v||0),0); return st+el; }
-function practicalBonus(){ const ex=examRankSum(), al=exploreAlloc(); return 4*Math.min(ex,al,40)+Math.min(ex,10)+Math.min(al,10); }
-function gradeCap(){ const pts=chars.map(c=>gradePoints(c)).sort((a,b)=>b-a); return pts[10]+10+practicalBonus(); }
+function practicalMin(){ return Math.min(examRankSum(),exploreAlloc()); }
+function practicalBonus(){ const m=practicalMin(); return 4*Math.min(m,40)+2*Math.min(m,10); }
+function gradeCap(){ const pts=chars.map(c=>gradePoints(c)).sort((a,b)=>b-a); const cap=pts[10]+10+practicalBonus(); return practicalMin()<10?Math.min(cap,pts[9]-1):cap; }
 function playerGradePts(){ return Math.min(S.grade===undefined?650:S.grade, gradeCap()); }
 function gradeCapped(){ return (S.grade===undefined?650:S.grade)>gradeCap(); }
-function gradeCapNote(){ if(!gradeCapped())return ''; return '\n\n📕 座学ポイントは'+S.grade+'点ありますが、実技評価が伴っていないため、成績は'+gradeCap()+'点までしか認められません。「座学だけ優秀で、実技は苦手」という扱いです。10位以内に入るには、探索で敵を倒してステータスを上げることと、魔法実技試験でランクを上げることの両方が必要です（実技試験ランク合計 '+examRankSum()+'／探索ステータス振り分け '+exploreAlloc()+'）。'; }
+function gradeCapNote(){ if(!gradeCapped())return ''; return '\n\n📕 座学ポイントは'+S.grade+'点ありますが、実技評価が伴っていないため、成績は'+gradeCap()+'点までしか認められません。「座学だけ優秀で、実技は苦手」という扱いです。10位以内に入るには、探索で敵を倒してステータスを上げること（振り分け10以上）と、魔法実技試験でランクを上げること（ランク合計10以上）の両方が必要です（実技試験ランク合計 '+examRankSum()+'／探索ステータス振り分け '+exploreAlloc()+'）。'; }
+function gradeCapShort(){ return gradeCapped()?'\n📕 実技評価が伴っていないため、成績は'+gradeCap()+'点までしか認められません（「座学だけ優秀で、実技は苦手」扱い。実技試験ランク合計 '+examRankSum()+'／探索ステータス振り分け '+exploreAlloc()+'、10位以内には両方10以上が必要です）':''; }
 function gradeRanking(){ const list=chars.map(c=>({name:c.name,pts:gradePoints(c),me:false})); list.push({name:S.name+'（あなた）',pts:playerGradePts(),me:true}); list.sort((a,b)=>b.pts-a.pts); return list; }
 function myRank(){ return gradeRanking().findIndex(x=>x.me)+1; }
 function showGrades(){ const list=gradeRanking(); const lines=list.map((x,i)=>{ const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'　'; return medal+(i+1)+'位　'+x.name+'　'+x.pts+'点'+(x.me?'　◀ あなた':''); }).join('\n');
- show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n成績は勉強だけでなく魔法の強さも影響します。授業で全問正解を続けても、探索で敵を倒してステータスを上げ、魔法実技試験も受けなければ10位以内には入れません。座学だけでは「座学だけ優秀で、実技は苦手」という扱いになります。頭が良くて強い者だけが上位に立てます。5位以内は特待生、1位は首席です。\nあなたの座学ポイント：'+(S.grade===undefined?650:S.grade)+'点／実技評価による上限：'+gradeCap()+'点（実技試験ランク合計 '+examRankSum()+'、探索ステータス振り分け '+exploreAlloc()+'）'+gradeCapNote()+'\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
+ show('', '成績順位（全'+list.length+'人中 '+myRank()+'位）', S.school+'の成績順位です。授業の小テストで正解すると成績ポイント+10、間違えると-8されます。\n成績は勉強だけでなく魔法の強さも影響します。授業で全問正解を続けても、探索で敵を倒してステータスを上げ（振り分け10以上）、魔法実技試験でランクも上げなければ（ランク合計10以上）10位以内には入れません。上位の子に話しかけて相手の成績を下げても、実技が伴わなければ10位以内には入れません。座学だけでは「座学だけ優秀で、実技は苦手」という扱いになります。頭が良くて強い者だけが上位に立てます。5位以内は特待生、1位は首席です。\nあなたの座学ポイント：'+(S.grade===undefined?650:S.grade)+'点／実技評価による上限：'+gradeCap()+'点（実技試験ランク合計 '+examRankSum()+'、探索ステータス振り分け '+exploreAlloc()+'）'+gradeCapNote()+'\n\n'+lines, [{label:'学園生活に戻る',next:()=>hub()}]); }
 function normalizeLessonSeen(){ if(!S.lessonSeen||typeof S.lessonSeen!=='object')S.lessonSeen={}; if(!S.lessonLast||typeof S.lessonLast!=='object')S.lessonLast={}; if(!S.lessonPending||typeof S.lessonPending!=='object')S.lessonPending={}; LESSONS.forEach(L=>{ const n=(S.lessons&&S.lessons[L.id])||0; if(!Array.isArray(S.lessonSeen[L.id])){ S.lessonSeen[L.id]=n>=5?[0,1,2,3,4]:Array.from({length:n},(_,i)=>i); if(n>0&&S.lessonLast[L.id]===undefined)S.lessonLast[L.id]=(n-1)%5; } S.lessonSeen[L.id]=[...new Set(S.lessonSeen[L.id].filter(i=>Number.isInteger(i)&&i>=0&&i<L.qs.length))]; }); }
 function lessonMenu(){
  if(dayGuard())return;
@@ -2919,7 +2962,7 @@ function lessonResult(L,correct,Q,qIdx){
 }
 const SAVE_KEY='magicSchoolLifeSaveV1';
 let expelled=false;
-function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','lessonSeen','lessonLast','lessonPending','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','charGiftKey','moralsCount','dormBan','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone','roommateId','roommateSince','roommateSeen','roommateTimeSeen','roommateSeasonSeen','roommateFbCount','roommateCooldown','roommateChangeRollDay','roommateLocKey','roommateLoc','roommateGuestKey','roommateGuestId','roommateNoiseKey','noisySleep'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
+function saveGame(){ try{ if(expelled||!S||!S.name) return; const d={}; ['name','school','score','hp','maxHp','mp','maxMp','potions','affinity','talked','talkCount','day','lessons','lessonSeen','lessonLast','lessonPending','attended','lessonTotal','pairTalk','lastPair','grade','actions','gradePenalty','highSeen','seenTalks','fbCount','lastTalkDay','apologyCount','hardBond','secretHate','fakeCount','midSeen','pairMet','studyDay','skipStreak','studyCount','falseScopeDay','attDay','refuseDay','money','pasiri','pasiriCount','quitCount','exPasiri','exPasiriList','exCounts','neverTalk','exDay','exCount','rescueDay','grudge','pasiriHidden','relationship','storySeen','relDay','relMenuDay','relSeen','items','itemFlags','dayActionsUsed','gender','sameSexSeen','sameSexSkip','weatherCount','disgustNever','distancedUntil','nickname','loverSince','exLover','breakTryUntil','cheatCount','breakCooldown','loverRollDay','badReputationUntil','gifts','stats','quests','rosterKey','rosterIds','sleepDebt','inviteRefusedDay','visitRollDay','roomSeen','roomFbCount','timeComeSeen','relRoomSeen','spoil','sickUntil','approachKey','approachSeen','approachFbCount','followBlock','blockLieCount','libRosterKey','libRosterIds','libWarn','libBanUntil','libBlockWarn','libBlockBan','libInviteKey','jealousDay','visitSeen','charGiftKey','moralsCount','dormBan','libStudyDay','libChatDay','libStudyBonusDay','relTimeComeSeen','examRank','examDay','playerStats','elemLv','level','exp','statPoints','eventDone','eventRefused','roommateId','roommateSince','roommateSeen','roommateTimeSeen','roommateSeasonSeen','roommateFbCount','roommateCooldown','roommateChangeRollDay','roommateLocKey','roommateLoc','roommateGuestKey','roommateGuestId','roommateNoiseKey','noisySleep'].forEach(k=>d[k]=S[k]); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){} }
 function loadSaveData(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function resumeGame(){ const d=loadSaveData(); if(!d||!d.name) return; S={name:'あなた',school:'魔法学園',score:0,grade:650,actions:10,money:1000,pasiri:null,pasiriCount:0,gradePenalty:{},hp:100,maxHp:100,mp:60,maxMp:60,potions:3,affinity:{},talked:{},talkCount:{},support:null,day:1,mode:'hub',freeReturn:'hub',lessons:{},lessonSeen:{},lessonLast:{},lessonPending:{},attended:{},lessonTotal:0,pairTalk:0,lastPair:'',relationship:{},storySeen:{},relDay:{},relMenuDay:{},relSeen:{},items:{},itemFlags:{},dayActionsUsed:0}; Object.keys(d).forEach(k=>S[k]=d[k]); S.mode='hub'; S.freeReturn='hub'; S.support=null; chars.forEach(c=>{ if(S.affinity[c.id]===undefined) S.affinity[c.id]=0; if(S.affinity[c.id]>30)S.affinity[c.id]=30; }); if(!S.relationship)S.relationship={}; if(!S.storySeen)S.storySeen={}; if(!S.relSeen)S.relSeen={}; if(!S.items)S.items={}; if(!S.itemFlags)S.itemFlags={}; if(!S.gender)S.gender=playerGenderSel||'male'; if(!S.sameSexSeen)S.sameSexSeen={}; if(!S.sameSexSkip)S.sameSexSkip={}; if(!S.weatherCount)S.weatherCount={}; if(!S.disgustNever)S.disgustNever={}; if(!S.distancedUntil)S.distancedUntil={}; if(!S.loverSince)S.loverSince={}; if(!S.exLover)S.exLover={}; if(!S.cheatCount)S.cheatCount={}; if(!S.breakCooldown)S.breakCooldown={}; if(!S.loverRollDay)S.loverRollDay={}; if(!S.gifts)S.gifts={}; if(!S.stats)S.stats={}; if(!S.quests)S.quests=[]; chars.forEach(c=>{ if(relOf(c.id)==='lover'&&CHAR_GENDER[c.id]===S.gender)S.relationship[c.id]='friend'; }); normalizeExPasiri(); normalizeRoommate(); normalizeLessonSeen(); $('title').classList.add('hidden'); $('gallery').classList.add('hidden'); $('game').classList.remove('hidden'); updateHud(); hub(); }
 function deleteSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} $('resumeArea').classList.add('hidden'); }
@@ -3369,7 +3412,7 @@ function libStudyTogether(c){
    if(!S.libStudyDay)S.libStudyDay={};
    const firstToday=S.libStudyDay[c.id]!==S.day; S.libStudyDay[c.id]=S.day;
    const gained=firstToday?bond(c.id,1):0;
-   text+='📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+'+gain+(gain<6?'（今日すでに誰かと一緒に勉強したので、伸びは一人でやるのと同じくらい）':'')+'、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+(firstToday?'':'（今日はもう一緒に勉強した）')+'（現在 '+affText(c.id)+'）';
+   text+='📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+'+gain+(gain<6?'（今日すでに誰かと一緒に勉強したので、伸びは一人でやるのと同じくらい）':'')+'、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+(firstToday?'':'（今日はもう一緒に勉強した）')+'（現在 '+affText(c.id)+'）'+gradeCapShort();
  }else{
    text+='（断られてしまった…。'+c.name+'は一人で勉強を続けている。残り行動：'+S.actions+'回）';
  }
@@ -3427,7 +3470,7 @@ function libInvite(c){
      if(!S.libStudyDay)S.libStudyDay={}; S.libStudyDay[c.id]=S.day;
      const gained=bond(c.id,2); S.score+=5; updateHud();
      const late=S.actions<=0;
-     show(c.img,c.name,'📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+'+gain+(gain<6?'（今日すでに誰かと一緒に勉強したので、伸びは一人でやるのと同じくらい）':'')+'、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）',
+     show(c.img,c.name,'📚 '+c.name+'と一緒に勉強した！ あなたの成績ポイント+'+gain+(gain<6?'（今日すでに誰かと一緒に勉強したので、伸びは一人でやるのと同じくらい）':'')+'、'+c.name+'の成績ポイント+3、好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）'+gradeCapShort(),
       late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
        {label:'図書室に戻る',next:()=>library()},{label:'学園生活に戻る',next:()=>hub()}]);
    }},
@@ -3474,7 +3517,7 @@ function doLibStudy(L){
  S.grade+=1;
  const rankAfter=myRank();
  updateHud();
- show('','📚 '+L.subject+'の予習・復習','図書室の静かな席で、'+L.subject+'の予習・復習をした。\n\n'+(STUDY_TEXT[L.id]||'教科書とノートを見返し、今日の内容をしっかり頭に入れた。')+'\n\n📊 成績ポイント+1（現在 '+S.grade+'点・'+rankAfter+'位'+(rankAfter!==rankBefore?'、順位が'+(rankAfter<rankBefore?'上がった':'下がった'):'')+'）　残り行動：'+S.actions+'回',choices);
+ show('','📚 '+L.subject+'の予習・復習','図書室の静かな席で、'+L.subject+'の予習・復習をした。\n\n'+(STUDY_TEXT[L.id]||'教科書とノートを見返し、今日の内容をしっかり頭に入れた。')+'\n\n📊 成績ポイント+1（現在 '+S.grade+'点・'+rankAfter+'位'+(rankAfter!==rankBefore?'、順位が'+(rankAfter<rankBefore?'上がった':'下がった'):'')+'）　残り行動：'+S.actions+'回'+gradeCapShort(),choices);
 }
 
 
@@ -4137,7 +4180,7 @@ function doStudy(L){
  const spots=['寮の自室の机で','ベッドに腰かけて','窓際の明かりの下で','部屋の隅の小さな机で'];
  const spot=spots[S.studyCount%spots.length];
  updateHud();
- show('', L.subject+'の予習・復習', spot+'、'+L.subject+'の予習・復習をした。\n\n'+(STUDY_TEXT[L.id]||'教科書とノートを見返し、今日の内容をしっかり頭に入れた。')+'\n\n📊 成績ポイント+1（現在 '+S.grade+'点）\n成績順位：'+rankBefore+'位 → '+rankAfter+'位　残り行動：'+S.actions+'回'+(S.actions<=0?'\n🌙 気づけば深夜を過ぎていた…。勉強に夢中で、徹夜してしまった。':''), S.actions<=0?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+ show('', L.subject+'の予習・復習', spot+'、'+L.subject+'の予習・復習をした。\n\n'+(STUDY_TEXT[L.id]||'教科書とノートを見返し、今日の内容をしっかり頭に入れた。')+'\n\n📊 成績ポイント+1（現在 '+S.grade+'点）\n成績順位：'+rankBefore+'位 → '+rankAfter+'位　残り行動：'+S.actions+'回'+(S.actions<=0?'\n🌙 気づけば深夜を過ぎていた…。勉強に夢中で、徹夜してしまった。':'')+gradeCapShort(), S.actions<=0?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
   {label:'続けて予習・復習をする',next:()=>studyMenu()},
   {label:'寮の自室に戻る',next:()=>dormRoom()},
   {label:'学園生活に戻る',next:()=>hub()}]);
