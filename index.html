@@ -2839,6 +2839,7 @@ function roomRefuse(c,text,note,mark){
 }
 function inviteToRoom(c){
  if(dayGuard())return;
+ if(S.dormBan&&CHAR_GENDER[c.id]!==S.gender){ show(c.img,c.name,'（風紀違反を繰り返したため、'+(S.gender==='male'?'女子寮':'男子寮')+'付近は出入り禁止。風紀委員が見張っているので、異性の'+c.name+'を自室に呼ぶこともできない…）',[{label:'他のクラスメイトを呼ぶ',next:()=>roomInviteMenu()},{label:'寮の自室に戻る',next:()=>dormRoom()}]); return; }
  if(S.inviteRefusedDay&&S.inviteRefusedDay[c.id]===S.day){
    show(c.img,c.name,c.name+'には今日すでに断られている。今日はもう呼んでも来てくれなさそうだ。',[
     {label:'他のクラスメイトを呼ぶ',next:()=>roomInviteMenu()},
@@ -2892,12 +2893,12 @@ function inviteToRoom(c){
 function roomInviteMenu(){
  if(dayGuard())return;
  updateHud();
- show('', '寮の自室 ― クラスメイトを呼ぶ', '誰を部屋に呼びますか？\n仲がいいほど来てくれやすく、同性同士のほうが来てくれる確率が高いです。異性は部屋に一人で行くのを躊躇して、好感度が高くないとほぼ来てくれません（喜んで来るタイプもいます）。\n時間帯でも変わります：早朝・朝は寝ていて／眠くて来ず、昼は授業中で来ず、夕方と夜は来てくれやすく、深夜は怪しいと警戒されてあまり来ません。ただし時間帯関係なく無理して来てくれるタイプもいれば、変な時間に呼ぶと怒って好感度が下がるタイプもいます（今は'+timeLabel()+'）。親友・ライバル・恋人・相棒は来てくれる確率が高く、変な時間にキレていたタイプも関係があれば来てくれる場合があります。ただし関係があっても変な時間に呼ぶと怒って好感度が下がるタイプもいます。断られた相手は、その日はもう呼んでも来てくれません。来てくれたら部屋での会話（各キャラ16種類、親友・ライバル・恋人・相棒には関係専用の部屋会話も各3種類あります。同じ会話は二度と出ません）で1行動を消費し、選択肢で好感度が上がったり下がったりします。（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）',[
+ show('', '寮の自室 ― クラスメイトを呼ぶ', '誰を部屋に呼びますか？\n仲がいいほど来てくれやすく、同性同士のほうが来てくれる確率が高いです。異性は部屋に一人で行くのを躊躇して、好感度が高くないとほぼ来てくれません（喜んで来るタイプもいます）。\n時間帯でも変わります：早朝・朝は寝ていて／眠くて来ず、昼は授業中で来ず、夕方と夜は来てくれやすく、深夜は怪しいと警戒されてあまり来ません。ただし時間帯関係なく無理して来てくれるタイプもいれば、変な時間に呼ぶと怒って好感度が下がるタイプもいます（今は'+timeLabel()+'）。親友・ライバル・恋人・相棒は来てくれる確率が高く、変な時間にキレていたタイプも関係があれば来てくれる場合があります。ただし関係があっても変な時間に呼ぶと怒って好感度が下がるタイプもいます。断られた相手は、その日はもう呼んでも来てくれません。来てくれたら部屋での会話（各キャラ16種類、親友・ライバル・恋人・相棒には関係専用の部屋会話も各3種類あります。同じ会話は二度と出ません）で1行動を消費し、選択肢で好感度が上がったり下がったりします。'+(S.dormBan?'🚫 風紀違反を繰り返したため、異性の子は自室に呼ぶこともできない。':'')+'（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）',[
   {label:'寮の自室に戻る',next:()=>dormRoom()}]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  chars.forEach(c=>{ const d=document.createElement('div'); d.className='char';
   const refused=S.inviteRefusedDay&&S.inviteRefusedDay[c.id]===S.day;
-  const blocked=(S.pasiri&&S.pasiri!==c.id)||isExPasiriId(c.id)||(S.disgustNever&&S.disgustNever[c.id])||isDistanced(c.id)||isColdExLover(c.id)||(S.affinity[c.id]||0)<=-5;
+  const blocked=(S.dormBan&&CHAR_GENDER[c.id]!==S.gender)||(S.pasiri&&S.pasiri!==c.id)||isExPasiriId(c.id)||(S.disgustNever&&S.disgustNever[c.id])||isDistanced(c.id)||isColdExLover(c.id)||(S.affinity[c.id]||0)<=-5;
   if(blocked||refused)d.style.opacity='.45';
   d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="heart">好感度 ${affText(c.id)}${relTag(c.id)}${INVITE_STYLE[c.id]==='eager'?' 🏠呼んだら来てくれそう':''}${TIME_STYLE[c.id]==='anytime'?' ⏰いつでも来てくれそう':(relOf(c.id)&&REL_TIME_ANGRY[c.id])?' ⚠️関係があっても変な時間に呼ぶと怒る':relOf(c.id)?' ⏰関係があるので変な時間でも来てくれる':TIME_STYLE[c.id]==='strict'?' ⚠️変な時間に呼ぶと怒る':''}${(S.affinity[c.id]||0)>=20?' 🚪勝手に遊びに来るかも':''}${refused?' 🙅今日は断られた':''}${(S.affinity[c.id]||0)<=-5?' 💔最低（絶対に来ない）':''}<br>部屋での会話 ${((S.roomSeen&&S.roomSeen[c.id])||[]).length}／${ROOM_TALKS[c.id].length}種類見た${relOf(c.id)?'　'+REL_TYPES[relOf(c.id)].label+'専用の部屋会話 '+(((S.relRoomSeen||{})[c.id]||{})[relOf(c.id)]||[]).length+'／3見た':''}</p></div>`;
   d.onclick=()=>inviteToRoom(c); g.appendChild(d); });
@@ -2976,14 +2977,16 @@ function roomHangout(c,visited,timeCome){
  const choices=talk.choices.map(ch=>({label:ch.label,next:()=>roomHangoutResult(c,ch,visited,idx,relKey)}));
  if(visited) choices.push({label:'ごめん、今日は忙しいから帰って',next:()=>{ const lost=bond(c.id,-1); updateHud();
    show(c.img,c.name,'（'+c.name+'は少し残念そうに帰っていった…）\n\n好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）',[
-    {label:'寮の自室に戻る',next:()=>dormRoom()},
-    {label:'学園生活に戻る',next:()=>hub()}]); }});
+    {label:'寮の自室に戻る',next:()=>{ if(moralsCheck(c,()=>dormRoom()))return; dormRoom(); }},
+    {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub()))return; hub(); }}]); }});
  show(c.img,c.name,head.split('{P}').join(S.name)+'\n\n'+talk.scene.split('{P}').join(S.name)+'\n\n'+note+'\nどうする？（1行動を消費）',choices);
 }
 
 const MORALS_LINE={"ruby": "ルビア「あんた、{T}の部屋から出てきたの見たよ。……風紀委員に言っとくからね、面白そうだし」", "cyan": "シアン「{P}が{T}の部屋に出入りしてるの、見ちゃったな。風紀委員に報告したら、どんな顔するか楽しみだ」", "rose": "ロゼリア「あら、{P}。{T}の部屋から出てきたところ、見てしまったわ。ピクも騒いでいるし、風紀委員に伝えておくわね」", "ignis": "イグニス「おい{P}、{T}の部屋にいたのかよ。……まあ、風紀委員には言っとくけどな」", "crimson": "セイン「あれ、{P}って{T}の部屋から出てきた？ へえ、風紀委員に言ったらどうなるかな」", "volt": "ライガ「{P}、{T}の部屋の前で見たぞ。風紀委員に言っとくから覚悟しとけよ」", "void": "ノクト「……{P}。{T}の部屋、見た。……風紀委員に、言う」", "mono": "ハル「{P}が{T}の部屋に出入りしているのを見てしまったよ。規則は規則だから、風紀委員に報告するね」", "melty": "ミラ「{P}、{T}の部屋にいたの？ わたし以外の部屋に行くなんて……風紀委員に言って、もう行けないようにしてもらう」", "necro": "モルガ「……{P}、{T}の部屋から出てきたね。……風紀委員に、伝えておく」", "fallen": "ルカ「お、{P}が{T}の部屋から出てきた。いいネタ見ちゃったな、風紀委員に教えてあげようっと」", "elf": "シルヴェ「{P}、{T}の部屋に出入りするとは風紀の乱れだ。風紀委員に報告しておく」", "chrono": "ティオ「{P}、{T}の部屋に行っていたんですね。……心配なので、風紀委員には伝えておきます」", "glacier": "レイ「{P}、{T}の部屋から出てきたな。風紀委員に言う。文句は言わせねえ」", "blackrose": "ヴェル「{P}さん、{T}さんのお部屋に出入りなさるのは風紀に反します。風紀委員にお伝えいたします」", "seraph": "セラフィ「{P}、{T}の部屋に出入りしてはいけません。風紀を乱すなと、風紀委員として注意します」", "ember": "フレア「あんた、{T}の部屋から出てきたでしょ。コエンも見てたよ。風紀委員に言っとくから」", "ghost": "ミコ「……{P}、{T}の部屋、見ちゃった。……風紀委員に、言っておくね」", "dream": "ネム「……{P}が{T}の部屋から出てきたの、見ちゃった。……風紀委員に言わないと、夢の中で怒られそう」", "snake": "セト「おい{P}、{T}の部屋に何しに行ってたんだ？ 面白いから、風紀委員にチクっとくね」", "aegis": "ユーリ「{P}、{T}の部屋への出入りは見過ごせないよ。風紀を乱すな。風紀委員として、先生に報告させてもらう」", "verde": "エメラ「ふふ、{P}が{T}の部屋から出てくるの見ちゃった。私の目を誤魔化せると思った？ 風紀委員に教えてあげる」", "violetknight": "ヴィオラ「{P}、{T}の部屋に出入りするとは。風紀を乱すな。騎士として、この件は風紀委員会に報告する」", "catlantern": "フェリ「にゃは、{P}が{T}の部屋に入ってくの見ちゃったにゃ。風紀委員さんに言ったら、どうなるかにゃ？」", "voodoo": "ラヴィ「ふふ、{P}と{T}の秘密、見ちゃった。風紀委員にチクったら、どんな顔するか楽しみだわ」", "aqualily": "リーリア「……{P}が{T}の部屋から出てくるの、見てしまった。……黙っているのも、よくないと思うから」", "prim": "プリム「{P}様が{T}様のお部屋へ行かれるのを見ました。星も見ております。風紀委員へお伝えしなければ」", "abyss": "カイ「{P}、{T}の部屋の前で何してたの。規則違反だよ。風紀委員に報告しておく」", "alchemist": "ユーリス「{P}が{T}の部屋から出てきたところを見てしまいました。実験の記録と同じで、事実は報告しないと」", "prism": "ルミナ「あ、{P}が{T}の部屋から出てきた！ すごい虹色の秘密だね。でも風紀委員に言わないとダメだよね」", "demonpink": "アゼル「{P}が{T}の部屋に行くの、僕見ちゃいました。風紀委員にチクったら、僕のこと褒めてくれるかな」", "lily": "ユリカ「……{P}、{T}の部屋に行くのは危ないよ。心配だから、風紀委員の人に相談させてね」", "shadowwolf": "ガロ「……{P}、{T}の部屋。見た。風紀委員に言う」", "scholarblue": "レオ「{P}、{T}の部屋への出入りは校則違反だ。風紀を乱すな。記録して、風紀委員会に提出する」", "spiral": "ノイ「{P}が{T}の部屋から出てくる絵、描けそうだな。でも風紀委員に言わないと、僕まで怒られそう」"};
 const MORALS_COMMITTEE=['violetknight','aegis','seraph','scholarblue'];
 const FALSE_ACCUSE={"cyan": "シアン「先生、{P}に襲われそうになりました。証拠？ 僕の言葉が証拠ですよ」", "rose": "ロゼリア「先生、{P}に襲われたの。ピクも見ていたわ。ね、ピク？」", "crimson": "セイン「先生、{P}に襲われた。俺、怖くて何もできなかった」", "melty": "ミラ「先生、{P}に襲われたの。わたし、ずっと我慢してたけど、もう無理」", "necro": "モルガ「先生、{P}に襲われた。……死者も、見ていた」", "fallen": "ルカ「先生、{P}に襲われたんだ。堕天使の僕でも、さすがに怖かったよ」", "elf": "シルヴェ「先生、{P}に襲われた。エルフの誇りにかけて、嘘はつかない」", "glacier": "レイ「先生、{P}に襲われた。……それ以上は、言いたくない」", "snake": "セト「先生、{P}に襲われた。俺、抵抗したけど無理だった」", "verde": "エメラ「先生、{P}に襲われたの。私の目を見て、嘘だと思う？」", "violetknight": "ヴィオラ「先生、{P}に襲われた。騎士の名誉にかけて報告する」", "voodoo": "ラヴィ「先生、{P}に襲われたの。ふふ、人形も証言してくれるわ」", "abyss": "カイ「先生、{P}に襲われた。魔導書にも、記録が残っている」", "demonpink": "アゼル「先生、{P}に襲われたんです。僕、怖くて震えが止まらなくて……」"};
+const MORALS_LINE_HOME={"ruby": "ルビア「あんたの部屋から{T}が出てきたの見たよ。……風紀委員に言っとくから、覚悟しな」", "cyan": "シアン「{T}が{P}の部屋から出てくるところ、見ちゃったな。風紀委員に報告したら、どんな言い訳をするのか楽しみだよ」", "rose": "ロゼリア「あら、{T}が{P}のお部屋から出てきたわ。ピクも見ていたのよ。風紀委員に伝えておくわね」", "ignis": "イグニス「おい{P}、{T}を部屋に呼んでたのかよ。……風紀委員には言っとくからな」", "crimson": "セイン「あれ、{T}って{P}の部屋から出てきた？ へえ、風紀委員に言ったら面白いことになりそう」", "volt": "ライガ「{P}の部屋から{T}が出てきたの見たぞ。風紀委員に言っとくから、言い訳考えとけよ」", "void": "ノクト「……{T}。{P}の部屋から、出てきた。……風紀委員に、言う」", "mono": "ハル「{T}が{P}の部屋に出入りしているのを見てしまったよ。規則は規則だから、風紀委員に報告するね」", "melty": "ミラ「{P}の部屋から{T}が出てきた……。わたし以外の子を部屋に呼ぶなんて。風紀委員に言って、もう呼べないようにしてもらう」", "necro": "モルガ「……{T}が、{P}の部屋から出てきたね。……風紀委員に、伝えておく」", "fallen": "ルカ「お、{T}が{P}の部屋から出てきた。いいネタ見ちゃったな、風紀委員に教えてあげようっと」", "elf": "シルヴェ「{T}を自室に招くとは、風紀の乱れだ。{P}、風紀委員に報告しておく」", "chrono": "ティオ「{T}さんが{P}さんのお部屋から出てくるのを見てしまいました。……心配なので、風紀委員には伝えておきます」", "glacier": "レイ「{P}、{T}を部屋に入れてたな。風紀委員に言う。文句は言わせねえ」", "blackrose": "ヴェル「{T}さんが{P}さんのお部屋から出ていらっしゃるのを見ました。風紀に反しますので、風紀委員にお伝えいたします」", "seraph": "セラフィ「{P}、{T}を部屋に呼んではいけません。風紀を乱すなと、風紀委員として注意します」", "ember": "フレア「あんたの部屋から{T}が出てきたでしょ。コエンも見てたよ。風紀委員に言っとくから」", "ghost": "ミコ「……{T}が、{P}の部屋から出てきたの、見ちゃった。……風紀委員に、言っておくね」", "dream": "ネム「……{T}が{P}の部屋から出てきたの、見ちゃった。……風紀委員に言わないと、夢の中で怒られそう」", "snake": "セト「おい{P}、{T}を部屋に呼んで何してたんだ？ 面白いから、風紀委員にチクっとくね」", "aegis": "ユーリ「{T}を部屋に呼ぶのは見過ごせないよ、{P}。風紀を乱すな。風紀委員として、先生に報告させてもらう」", "verde": "エメラ「ふふ、{T}が{P}の部屋から出てくるの見ちゃった。私の目を誤魔化せると思った？ 風紀委員に教えてあげる」", "violetknight": "ヴィオラ「{P}、{T}を自室に招くとは。風紀を乱すな。騎士として、この件は風紀委員会に報告する」", "catlantern": "フェリ「にゃは、{T}が{P}の部屋から出てきたの見ちゃったにゃ。風紀委員さんに言ったら、どうなるかにゃ？」", "voodoo": "ラヴィ「ふふ、{P}と{T}の秘密、見ちゃった。風紀委員にチクったら、どんな顔するか楽しみだわ」", "aqualily": "リーリア「……{T}が{P}の部屋から出てくるの、見てしまった。……黙っているのも、よくないと思うから」", "prim": "プリム「{T}様が{P}様のお部屋から出てこられるのを見ました。星も見ております。風紀委員へお伝えしなければ」", "abyss": "カイ「{P}、{T}を部屋に呼んでたの。規則違反だよ。風紀委員に報告しておく」", "alchemist": "ユーリス「{T}さんが{P}さんのお部屋から出てきたところを見てしまいました。実験の記録と同じで、事実は報告しないと」", "prism": "ルミナ「あ、{T}が{P}の部屋から出てきた！ すごい虹色の秘密だね。でも風紀委員に言わないとダメだよね」", "demonpink": "アゼル「{T}が{P}の部屋から出てくるの、僕見ちゃいました。風紀委員にチクったら、僕のこと褒めてくれるかな」", "lily": "ユリカ「……{P}、{T}を部屋に呼ぶのは危ないよ。心配だから、風紀委員の人に相談させてね」", "shadowwolf": "ガロ「……{P}の部屋から、{T}。見た。風紀委員に言う」", "scholarblue": "レオ「{P}、{T}を自室に招くのは校則違反だ。風紀を乱すな。記録して、風紀委員会に提出する」", "spiral": "ノイ「{T}が{P}の部屋から出てくる絵、描けそうだな。でも風紀委員に言わないと、僕まで怒られそう」"};
+const HOST_TATTLE_LINE={"ruby": "ルビア「風紀委員、あんたに言っとく。{P}があたしの部屋に来てたんだ。……あたしが開けたんだけどさ、やっぱ規則は規則だろ」", "cyan": "シアン「風紀委員、報告だよ。{P}が僕の部屋に来ていたんだ。ドアを開けたのは僕だけど、招いた覚えはないからね」", "rose": "ロゼリア「風紀委員、聞いてちょうだい。{P}がわたしの部屋に来ていたの。ピクも証人よ」", "ignis": "イグニス「風紀委員、{P}が俺の部屋に来てたんだよ。……俺が入れたけど、やっぱまずいだろ」", "crimson": "セイン「風紀委員、ちょっと。{P}が俺の部屋に来てたんだ。俺は止めたんだけどね、ほんとだよ」", "volt": "ライガ「風紀委員、{P}が俺の部屋に来てたぞ。俺が開けたのは認めるけど、規則違反は規則違反だ」", "void": "ノクト「……風紀委員。{P}が、俺の部屋に来た。……それだけ、言っておく」", "mono": "ハル「風紀委員、報告するね。{P}が僕の部屋に来ていたんだ。開けたのは僕だけど、規則だから」", "melty": "ミラ「風紀委員、{P}がわたしの部屋に来てたの。……わたしが入れたけど、他の子にも同じことしてると思うと、許せない」", "necro": "モルガ「……風紀委員。{P}が、私の部屋に来た。……死者も、見ていた」", "fallen": "ルカ「風紀委員、ネタ提供だよ。{P}が僕の部屋に来てたんだ。僕が入れたけど、面白いから報告しとくね」", "elf": "シルヴェ「風紀委員、{P}が僕の部屋に来ていた。エルフの部屋に招いた覚えはない。処分は任せる」", "chrono": "ティオ「風紀委員、すみません。{P}さんが僕の部屋に来ていました。ドアを開けてしまった僕も悪いのですが、報告します」", "glacier": "レイ「風紀委員、{P}が俺の部屋に来てた。俺が開けた。だが、規則だ。罰は受けろ」", "blackrose": "ヴェル「風紀委員にお伝えいたします。{P}さんが私のお部屋にいらっしゃいました。招いた覚えはございません」", "seraph": "セラフィ「風紀委員として報告します。{P}が私の部屋に来ていました。私もドアを開けてしまったので、同罪です」", "ember": "フレア「風紀委員、あんたに言うね。{P}があたしの部屋に来てたんだ。コエンも見てたよ」", "ghost": "ミコ「……風紀委員。{P}が、私の部屋に来たの。……言っておかないと、だめだと思う」", "dream": "ネム「……風紀委員、{P}が私の部屋に来てたの。寝ぼけて開けちゃったけど、報告しないと夢で怒られそう」", "snake": "セト「風紀委員、{P}が俺の部屋に来てたんだよ。俺が入れたけどさ、面白いからチクっとくね」", "aegis": "ユーリ「風紀委員として報告する。{P}が僕の部屋に来ていた。ドアを開けた僕も含めて、罰を受けるべきだ」", "verde": "エメラ「風紀委員、ふふ。{P}が私の部屋に来ていたの。私が招いたかどうかは、私の目を見て判断して？」", "violetknight": "ヴィオラ「風紀委員会に報告する。{P}が私の部屋に来ていた。騎士として、自分の非も含めて申告する」", "catlantern": "フェリ「風紀委員さん、{P}が僕の部屋に来てたにゃ。僕が開けちゃったけど、言っとくにゃ」", "voodoo": "ラヴィ「風紀委員、ふふ。{P}が私の部屋に来ていたの。人形も見ていたわ。どんな罰になるか楽しみ」", "aqualily": "リーリア「……風紀委員。{P}が、私の部屋に来たの。……黙っているのも、よくないと思うから」", "prim": "プリム「風紀委員へお伝えします。{P}様が私のお部屋にいらっしゃいました。星も見ております」", "abyss": "カイ「風紀委員、{P}が僕の部屋に来ていた。記録は魔導書に残っている。規則違反だよ」", "alchemist": "ユーリス「風紀委員、報告します。{P}さんが私の部屋に来ていました。事実は事実として記録してください」", "prism": "ルミナ「風紀委員、{P}が私の部屋に来てたんだ。虹色の秘密だけど、言わないとダメだよね」", "demonpink": "アゼル「風紀委員、{P}が僕の部屋に来てたんです。僕が開けたけど、報告したら褒めてくれますか」", "lily": "ユリカ「……風紀委員の人、ごめんなさい。{P}が私の部屋に来ていました。心配だから、相談させてね」", "shadowwolf": "ガロ「……風紀委員。{P}が、俺の部屋に来た。……言っておく」", "scholarblue": "レオ「風紀委員会に提出する。{P}が僕の部屋に来ていた。記録済みだ。僕の非も含めて処分してくれ」", "spiral": "ノイ「風紀委員、{P}が僕の部屋に来てたんだ。絵に描けそうだったけど、言わないと僕まで怒られそうで」"};
 function moralsCheck(c,after,visitedTheirRoom){
  if(CHAR_GENDER[c.id]===S.gender)return false;
  const aff=S.affinity[c.id]||0;
@@ -3000,14 +3003,14 @@ function moralsCheck(c,after,visitedTheirRoom){
  if(caught){
    const pool=MORALS_COMMITTEE.filter(id=>id!==c.id);
    who=chars.find(x=>x.id===pool[Math.floor(Math.random()*pool.length)]);
-   text='（部屋を出たところで、巡回中の風紀委員・'+who.name+'に見つかってしまった！）\n\n'+MORALS_LINE[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
+   text=(visitedTheirRoom?'（部屋を出たところで、巡回中の風紀委員・'+who.name+'に見つかってしまった！）':'（'+c.name+'が自室から出たところで、巡回中の風紀委員・'+who.name+'に見つかってしまった！）')+'\n\n'+(visitedTheirRoom?MORALS_LINE:MORALS_LINE_HOME)[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
  }else if(hostTattle){
    who=c;
-   text='（'+c.name+'本人が、風紀委員にチクっていた！）\n\n'+MORALS_LINE[c.id].split('{P}').join(S.name).split('{T}').join(c.name);
+   text='（'+c.name+'本人が、風紀委員にチクっていた！）\n\n'+HOST_TATTLE_LINE[c.id].split('{P}').join(S.name);
  }else{
    const pool=chars.filter(x=>x.id!==c.id);
    who=pool[Math.floor(Math.random()*pool.length)];
-   text='（'+who.name+'に、異性の部屋の出入りを目撃されていた…。風紀委員にチクられてしまった！）\n\n'+MORALS_LINE[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
+   text='（'+who.name+'に、異性の部屋の出入りを目撃されていた…。風紀委員にチクられてしまった！）\n\n'+(visitedTheirRoom?MORALS_LINE:MORALS_LINE_HOME)[who.id].split('{P}').join(S.name).split('{T}').join(c.name);
  }
  const loverNote=relOf(c.id)==='lover'?'\n（恋人同士でも、風紀委員には関係なかった…）':'';
  S.moralsCount=(S.moralsCount||0)+1;
@@ -3055,7 +3058,7 @@ function roomHangoutResult(c,ch,visited,idx,relKey){
  const late=S.actions<=0;
  const seenNote=(idx!==null&&idx!==undefined)?(relKey?'\n（'+REL_TYPES[relKey].label+'専用の部屋会話 '+relRoomSeenList(c,relKey).length+'／'+REL_ROOM_TALKS[c.id][relKey].length+'種類見た）':'\n（部屋での会話 '+roomSeenList(c).length+'／'+ROOM_TALKS[c.id].length+'種類見た）'):'';
  show(c.img,c.name,ch.reply.split('{P}').join(S.name)+sleepNote+'\n\n'+eff+seenNote+'\n残り行動：'+S.actions+'回'+(late?'\n🌙 気づけば深夜を過ぎていた…。'+c.name+'は慌てて帰っていき、あなたは徹夜してしまった。':''),
-  late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+  late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>{ if(moralsCheck(c,()=>nextDay(true)))return; nextDay(true); }}]:[
    {label:'寮の自室に戻る',next:()=>{ if(moralsCheck(c,()=>dormRoom()))return; dormRoom(); }},
    {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub()))return; hub(); }}]);
 }
@@ -3064,7 +3067,7 @@ function maybeRoomVisit(){
  if(timeSlot()<3) return false; // 早朝・朝・昼は遊びに来ない（夕・夜・深夜のみ）
  if(S.visitRollDay===S.day) return false;
  S.visitRollDay=S.day;
- const pool=chars.filter(c=>((S.affinity[c.id]||0)>=20||relOf(c.id))&&(S.affinity[c.id]||0)>-5&&!isExPasiriId(c.id)&&!(S.disgustNever&&S.disgustNever[c.id])&&!isDistanced(c.id)&&!isColdExLover(c.id));
+ const pool=chars.filter(c=>(!S.dormBan||CHAR_GENDER[c.id]===S.gender)&&((S.affinity[c.id]||0)>=20||relOf(c.id))&&(S.affinity[c.id]||0)>-5&&!isExPasiriId(c.id)&&!(S.disgustNever&&S.disgustNever[c.id])&&!isDistanced(c.id)&&!isColdExLover(c.id));
  if(!pool.length||Math.random()>=0.35) return false;
  let total=0; pool.forEach(c=>total+=(S.affinity[c.id]||0)+10);
  let r=Math.random()*total, pick=pool[0];
@@ -3374,20 +3377,20 @@ function detainCheck(c,count,allow){
      updateHud();
      if(S.actions<=0){
        show(c.img,c.name+'の部屋','（'+c.name+'に引き止められているうちに、夜が明けてしまった…！）\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）',[
-        {label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]);
+        {label:'朝を迎える（徹夜してしまった…）',next:()=>{ if(moralsCheck(c,()=>nextDay(true),true))return; nextDay(true); }}]);
        return;
      }
      if(detainCheck(c,count+1))return;
      show(c.img,c.name+'の部屋',([DETAIN_GIVEUP[c.id]].concat(DETAIN_GIVEUP_EXTRA[c.id]||[]))[count%3].split('{P}').join(S.name)+'\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-      {label:'他の子の部屋に行く',next:()=>visitMenu()},
-      {label:'学園生活に戻る',next:()=>hub()}]);
+      {label:'他の子の部屋に行く',next:()=>{ if(moralsCheck(c,()=>visitMenu(),true))return; visitMenu(); }},
+      {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub(),true))return; hub(); }}]);
   }},
   {label:'「ごめん、帰るよ」と言い張る',next:()=>{
      const escapeP=st==='blocker'?0.35:0.50;
      if(Math.random()<escapeP){
        show(c.img,c.name+'の部屋',([DETAIN_GIVEUP[c.id]].concat(DETAIN_GIVEUP_EXTRA[c.id]||[]))[count%3].split('{P}').join(S.name)+'\n\n（なんとか部屋を出られた。残り行動：'+S.actions+'回）',[
-        {label:'他の子の部屋に行く',next:()=>visitMenu()},
-        {label:'学園生活に戻る',next:()=>hub()}]);
+        {label:'他の子の部屋に行く',next:()=>{ if(moralsCheck(c,()=>visitMenu(),true))return; visitMenu(); }},
+        {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub(),true))return; hub(); }}]);
        return;
      }
      if(dayGuard())return;
@@ -3396,13 +3399,13 @@ function detainCheck(c,count,allow){
      updateHud();
      if(S.actions<=0){
        show(c.img,c.name+'の部屋','（帰ろうとしても引き止められて、夜が明けてしまった…！）\n\n'+c.name+'の好感度'+(gained>0?'+'+gained:'±0')+'（現在 '+affText(c.id)+'）\n📊 成績ポイント-3（現在 '+S.grade+'点）',[
-        {label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]);
+        {label:'朝を迎える（徹夜してしまった…）',next:()=>{ if(moralsCheck(c,()=>nextDay(true),true))return; nextDay(true); }}]);
        return;
      }
      if(detainCheck(c,count+1))return;
      show(c.img,c.name+'の部屋',([DETAIN_GIVEUP[c.id]].concat(DETAIN_GIVEUP_EXTRA[c.id]||[]))[count%3].split('{P}').join(S.name)+'\n\n（結局しばらく引き止められた。📊 成績ポイント-3、現在 '+S.grade+'点。残り行動：'+S.actions+'回）',[
-      {label:'他の子の部屋に行く',next:()=>visitMenu()},
-      {label:'学園生活に戻る',next:()=>hub()}]);
+      {label:'他の子の部屋に行く',next:()=>{ if(moralsCheck(c,()=>visitMenu(),true))return; visitMenu(); }},
+      {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub(),true))return; hub(); }}]);
   }}]);
  return true;
 }
@@ -3425,7 +3428,16 @@ function visitRoom(c){
  }
  if(S.pasiri&&S.pasiri!==c.id){ pasiriBlocked(c); return; }
  if(S.pasiri===c.id){ pasiriTalk(c); return; }
- if(libBlockedTalk(c)){ talkTo(c); return; }
+ if(isExPasiriId(c.id)||(S.disgustNever&&S.disgustNever[c.id])||isDistanced(c.id)||isColdExLover(c.id)){ talkTo(c); return; }
+ if((S.affinity[c.id]||0)<=-5){
+   spendAction();
+   updateHud();
+   const late=S.actions<=0;
+   show(c.img,c.name+'の部屋の前',VISIT_DATA[c.id].refuse.split('{P}').join(S.name)+'\n\n（ドアは開かなかった…。好感度が最低なので、会話すらできない。残り行動：'+S.actions+'回）',late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
+    {label:'他の子の部屋に行く',next:()=>visitMenu()},
+    {label:'学園生活に戻る',next:()=>hub()}]);
+   return;
+ }
  if(relOf(c.id)==='lover'&&loverEventCheck(c)){ markTalk(c); return; }
  const slot=timeSlot(), aff=S.affinity[c.id]||0;
  const hatePref=prefMatch(c.id)<0;
@@ -3480,9 +3492,9 @@ function visitRoom(c){
     updateHud();
     const late=S.actions<=0;
     show(c.img,c.name+'の部屋',ch.reply.split('{P}').join(S.name)+'\n\n'+eff+dozeNote+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',
-     late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[
-      {label:'部屋を出る',next:()=>{ if(moralsCheck(c,()=>visitMenu(),true))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; visitMenu(); }},
-      {label:'学園生活に戻る',next:()=>{ if(moralsCheck(c,()=>hub(),true))return; if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; hub(); }}]);
+     late?[{label:'朝を迎える（徹夜してしまった…）',next:()=>{ if(moralsCheck(c,()=>nextDay(true),true))return; nextDay(true); }}]:[
+      {label:'部屋を出る',next:()=>{ if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; if(moralsCheck(c,()=>visitMenu(),true))return; visitMenu(); }},
+      {label:'学園生活に戻る',next:()=>{ if(likeOpposite(c)&&detainCheck(c,0,ch.k!=='bad'))return; if(moralsCheck(c,()=>hub(),true))return; hub(); }}]);
   }})));
 }
 
