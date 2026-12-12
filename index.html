@@ -507,8 +507,9 @@ const RUBY_SMILE='images/ruby_smile.png';
 const CYAN_SCHEME='images/cyan_scheme.png';
 const ROSE_BLUSH='images/rose_blush.png';
 const VOLT_SMILE='images/volt_smile.png';
+const MONO_SMILE='images/mono_smile.png';
 function smileImg(img,text){
- const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ'};
+ const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル'};
  const name=names[img]; if(!name)return img;
  let t=String(text||'');
  // In two-person scenes the whole text is shared, so judge each face only by
@@ -532,7 +533,7 @@ function smileImg(img,text){
   return img;
  }
  if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|むっと|しょんぼり|肩を落と)/.test(t))return img;
- if(/(笑|へへ|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎)/.test(t))return img==='images/volt.png'?VOLT_SMILE:RUBY_SMILE;
+ if(/(笑|へへ|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎)/.test(t))return img==='images/volt.png'?VOLT_SMILE:img==='images/mono.png'?MONO_SMILE:RUBY_SMILE;
  return img;
 }
 function show(img,speaker,text,choices){
