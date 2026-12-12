@@ -549,10 +549,10 @@ function smileImg(img,text){
   // "ピクニック気分", and naming an exploration place in conversation
   // ("封印の森の川辺で拾った") must not switch her clothes indoors.
   const strong=/(探索 ― (封印の森|星屑の洞窟|浮遊島の遺跡)|(封印の森|星屑の洞窟|浮遊島の遺跡)(を探索|の奥で|に来た|へ来た|に着いた))/.test(t);
-  const w=t.replace(/(今度[^。\n]{0,24}出かけ[^。\n]*|出かける計画[^。\n]*|出かけよう|出かけたい|出かけない|出かけるとこ|授業へ出かけ[^。\n]*|出かける前[^。\n]*|明日のお出かけ|お出かけに付けていきたい|外出しない|外出できない|外出禁止|私服じゃない|私服ではない|街へ行かない|街で見つけ[^。\n]*|街で買っ[^。\n]*|街で拾っ[^。\n]*|街で見かけ[^。\n]*|ピクニックしない[？?]|ピクニック気分|夢の中で[^。\n]*ピクニック[^。\n]*)/g,'');
-  const weak=/(私服|外出|校外|出かけ|街へ|街に|街で|ピクニック|遠足)/.test(w);
-  const indoor=/(談話室|教室|図書室|美術室|音楽室|実験室|保健室|礼拝堂|食堂|廊下|屋上|屋根の上|中庭|校庭|訓練場|購買部|自室|玄関|階段|寮|部屋|学園の中|学園祭|授業中)/.test(w);
-  if(strong||(weak&&!indoor))return RUBY_CASUAL_SA;
+  // Casual only while actually out on an outing (scene starts with
+  // 街へ出かけた。), not when inviting her or hearing the destination.
+  const outingNow=/街へ出かけた。/.test(t);
+  if(strong||outingNow)return RUBY_CASUAL_SA;
  }
  if(img==='images/spiral.png'){
   if(/(眼鏡をかけ直しもせず|眼鏡をかけ直さず|眼鏡を外したまま)/.test(t))return SPIRAL_NOGLASSES;
