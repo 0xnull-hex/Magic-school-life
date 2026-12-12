@@ -503,7 +503,21 @@ function updateHud(){
 }
 function fillP(t){ return (typeof t==='string'&&S&&S.name)?t.split('{P}').join(S.name):t; }
 function choiceLabel(label){ const t0=fillP(label); if(!S||!S.gender)return t0; const p=S.gender==='female'?'あたし':'僕'; let t=t0.split('俺（私）').join(p).split('僕／私').join(p).split('私／僕').join(p).split('俺／私').join(p); ['あたし','わたし','僕','俺','私'].forEach(w=>{ if(w!==p)t=t.split(w).join(p); }); return t; }
+const RUBY_SMILE='images/ruby_smile.png';
+const CYAN_SCHEME='images/cyan_scheme.png';
+function smileImg(img,text){
+ const t=String(text||'');
+ if(img==='images/cyan.png'){
+  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった)/.test(t))return CYAN_SCHEME;
+  return img;
+ }
+ if(img!=='images/ruby.png')return img;
+ if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失)/.test(t))return img;
+ if(/(笑|へへ|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度 \+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎)/.test(t))return RUBY_SMILE;
+ return img;
+}
 function show(img,speaker,text,choices){
+ img=smileImg(img,text);
  $('pickArea').innerHTML=''; $('sceneImg').src=img; if(img){$('sceneImg').style.display='block'}else{$('sceneImg').style.display='none'} $('sceneImg2').style.display='none';
  $('speaker').textContent=fillP(speaker); $('storyText').textContent=fillP(text);
  const box=$('choices'); box.innerHTML='';
@@ -513,7 +527,7 @@ function show(img,speaker,text,choices){
   box.appendChild(btn); });
  updateHud();
 }
-function show2(img1,img2,speaker,text,choices){ show(img1,speaker,text,choices); if(img2){ const i2=$('sceneImg2'); i2.src=img2; i2.style.display='block'; } }
+function show2(img1,img2,speaker,text,choices){ show(img1,speaker,text,choices); if(img2){ const i2=$('sceneImg2'); i2.src=smileImg(img2,text); i2.style.display='block'; } }
 
 const APPEAR_WEIGHT={ruby:5,ignis:5,volt:4,fallen:5,ember:5,catlantern:5,prism:5,spiral:4,melty:4,rose:3,demonpink:4,crimson:3,snake:3,verde:3,alchemist:3,chrono:2,seraph:2,aegis:2,violetknight:2,voodoo:1,dream:1,lily:1,cyan:1,mono:0.5,necro:0.5,elf:0.5,glacier:0.5,blackrose:0.5,ghost:0.5,aqualily:0.5,prim:0.5,abyss:0.5,scholarblue:0.5,shadowwolf:0.5,void:0.5};
 const TIME_SLOTS=['早朝','朝','昼','夕','夜','深夜'];
