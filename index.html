@@ -68,7 +68,7 @@ input{font-size:18px;padding:12px;border-radius:10px;border:1px solid rgba(255,2
 🔥 炎魔法：バルカン・グレン先生　❄️ 氷魔法：セレナ・アイスバーグ先生　⚔️ 剣術：ガウェイン・シュタール先生　⚗️ 錬金術：メルキオール・ラボ先生<br>
 💀 死霊学：オズワルド・グレイヴ先生　⏰ 時間魔法：クロノア・ペンデュラム先生　🎨 絵画魔法：フィオーレ・ピグマ先生　✨ 回復・聖魔法：アンジェラ・サンクタ先生<br>
 <span class="small">※下の35人は全員生徒（クラスメイト）です。授業は上の先生たちが教えます。</span></div>
-<div id="profile" class="card" style="margin-bottom:14px">キャラを押すとプロフィールが出ます。</div>
+<div id="profile" class="card" style="margin-bottom:14px">キャラを押すとプロフィールが出ます。キャラの画像をクリックすると、私服や表情差分が見られます（図鑑の中だけで、今着ている服が変わるわけではありません）。</div>
 <div class="grid" id="galleryGrid"></div>
 <div class="center"><button class="subbtn" onclick="backFromGallery()">戻る</button></div>
 </section>
@@ -148,12 +148,25 @@ const chars=[
 const byId={}; chars.forEach(c=>byId[c.id]=c);
 let S=null,battle=null,galleryFrom='title';
 const $=id=>document.getElementById(id);
+// Gallery-only outfit/expression variants: clicking a gallery image
+// cycles these. It never changes what the character wears in game.
+const GALLERY_VARIANTS={aegis:[['images/aegis.webp','制服'],['images/aegis_casual.webp','私服'],['images/aegis_smile.webp','笑顔']],fallen:[['images/fallen.webp','制服'],['images/fallen_casual.webp','私服'],['images/fallen_smile.webp','笑顔']],void:[['images/void.webp','制服'],['images/void_casual.webp','私服'],['images/void_pajama.webp','パジャマ']],crimson:[['images/crimson.webp','制服'],['images/crimson_casual.webp','私服'],['images/crimson_mad.webp','狂気']],ignis:[['images/ignis.webp','制服'],['images/ignis_casual.webp','私服'],['images/ignis_cold.webp','冷たい目つき']],ruby:[['images/ruby.webp','制服'],['images/ruby_casual_spring_autumn.webp','私服（春・秋）'],['images/ruby_smile.webp','笑顔']],cyan:[['images/cyan.webp','制服'],['images/cyan_casual.webp','私服'],['images/cyan_scheme.webp','悪い顔']],rose:[['images/rose.webp','制服'],['images/rose_casual.webp','私服'],['images/rose_blush.webp','照れ顔']],volt:[['images/volt.webp','制服'],['images/volt_casual.webp','私服'],['images/volt_smile.webp','笑顔']],mono:[['images/mono.webp','制服'],['images/mono_casual.webp','私服'],['images/mono_smile.webp','笑顔']],melty:[['images/melty.webp','制服'],['images/melty_casual.webp','私服'],['images/melty_smile.webp','笑顔']],necro:[['images/necro.webp','制服'],['images/necro_casual.webp','私服'],['images/necro_roomwear.webp','部屋着']],elf:[['images/elf.webp','制服'],['images/elf_casual.webp','私服'],['images/elf_roomwear.webp','部屋着']],chrono:[['images/chrono.webp','制服'],['images/chrono_casual.webp','私服'],['images/chrono_smile.webp','笑顔']],glacier:[['images/glacier.webp','制服'],['images/glacier_smile.webp','笑顔']],blackrose:[['images/blackrose.webp','制服'],['images/blackrose_casual.webp','私服'],['images/blackrose_smile.webp','笑顔']],ember:[['images/ember.webp','制服'],['images/ember_surprise.webp','驚き顔']],dream:[['images/dream.webp','制服'],['images/dream_casual.webp','私服（パジャマ）'],['images/dream_smile.webp','笑顔']],snake:[['images/snake.webp','制服'],['images/snake_casual.webp','私服'],['images/snake_scheme.webp','悪い顔']],verde:[['images/verde.webp','制服'],['images/verde_smile.webp','笑顔']],aqualily:[['images/aqualily.webp','制服'],['images/aqualily_casual.webp','私服'],['images/aqualily_smile.webp','笑顔']],prim:[['images/prim.webp','制服'],['images/prim_casual.webp','私服'],['images/prim_smile.webp','笑顔']],abyss:[['images/abyss.webp','制服'],['images/abyss_casual.webp','私服'],['images/abyss_smile.webp','笑顔']],alchemist:[['images/alchemist.webp','制服'],['images/alchemist_casual.webp','私服'],['images/alchemist_smile.webp','笑顔']],prism:[['images/prism.webp','制服'],['images/prism_smile.webp','笑顔']],demonpink:[['images/demonpink.webp','制服'],['images/demonpink_casual.webp','私服'],['images/demonpink_smile.webp','笑顔']],lily:[['images/lily.webp','制服'],['images/lily_casual.webp','私服'],['images/lily_smile.webp','笑顔']],scholarblue:[['images/scholarblue.webp','制服'],['images/scholarblue_smile.webp','笑顔']],spiral:[['images/spiral.webp','制服'],['images/spiral_casual.webp','私服'],['images/spiral_noglasses.webp','眼鏡なし']]};
 function renderGallery(){
  if(typeof S!=='undefined'&&S&&typeof normalizeGone==='function')normalizeGone();
  const g=$('galleryGrid'); g.innerHTML='';
  chars.forEach(c=>{
   const d=document.createElement('div'); d.className='char';
-  d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p>${c.desc}</p></div>`;
+  const variants=GALLERY_VARIANTS[c.id]||[[c.img,'制服']];
+  let vi=0;
+  const img=document.createElement('img'); img.src=c.img; img.alt=c.name;
+  if(variants.length>1)img.title='クリックで衣装・表情を切り替え（図鑑だけ）';
+  const info=document.createElement('div'); info.className='info';
+  info.innerHTML=`<h3>${c.name}</h3><span class="tag">${c.type}</span><p>${c.desc}</p>`;
+  const lab=document.createElement('p'); lab.className='small';
+  const labelText=()=>'👕 '+variants[vi][1]+(variants.length>1?'（画像クリックで切り替え・図鑑だけ）':'');
+  lab.textContent=labelText();
+  info.appendChild(lab); d.appendChild(img); d.appendChild(info);
+  img.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); if(variants.length<2)return; vi=(vi+1)%variants.length; img.src=variants[vi][0]; lab.textContent=labelText(); };
   d.onclick=()=>{ $('profile').innerHTML=`<b style="color:#ffd76a;font-size:18px">${c.name}</b>　<span class="tag">${c.type}</span>${isGone(c.id)?'<p style="color:#ff8fa3">'+goneLabel(c.id)+' ― もう学園にはいない</p>':''}<p>${c.desc}</p><p>性別：${CHAR_GENDER[c.id]==='male'?'男':'女'}／タイプ：${PREF_LABEL[CHAR_PREF[c.id]]}</p><p>外出：${TRUANTS.includes(c.id)?'サボリ魔（授業中でも外出に誘える）':'真面目（外出は放課後か休みの日のみ）'}</p><p>得意魔法：${c.special}</p><p><i>${c.line}</i></p><p>好み：${CHAR_TASTE[c.id].like.map(t=>TAG_WORD[t]).join('と')}が好き／${CHAR_TASTE[c.id].dislike.map(t=>TAG_WORD[t]).join('と')}は苦手</p><p>${isGone(c.id)?(goneLabel(c.id)+'のため、もう会話や関係の選択はできません。'):((typeof S!=='undefined'&&S&&relOf(c.id))?('関係：'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'（好感度 '+affText(c.id)+'）／'+REL_TYPES[relOf(c.id)].label+'専用会話 '+relSeenCount(c)+'／3見た／'+REL_TYPES[relOf(c.id)].label+'専用の部屋会話 '+(((typeof S!=='undefined'&&S&&S.relRoomSeen||{})[c.id]||{})[relOf(c.id)]||[]).length+'／3見た'):((typeof S!=='undefined'&&S&&(S.affinity[c.id]||0)>=AFF_MAX)?((S.storySeen&&S.storySeen[c.id])?'🌟 好感度MAX！話しかけると親友・ライバル・恋人・相棒の関係を選べます':(S.pasiri?'🌟 好感度MAX！特別な物語が解放されています（パシリの間は見られません）':'🌟 好感度MAX！特別な物語が解放されています（話しかけると見られます）')):'好感度MAX（♥30）になると特別な物語が解放され、親友・ライバル・恋人・相棒の関係になれます。その関係になると、その関係専用の会話（各3種類）も見られるようになります'))}</p><p class="small">${(typeof S!=='undefined'&&S&&S.roommateId===c.id&&!isGone(c.id))?('🏠 現在のルームメイトです。ルームメイト専用会話 '+(typeof roommateSeenTotal==='function'?roommateSeenTotal(c):(((S.roommateSeen||{})[c.id]||[]).length))+'／14見た（'+(typeof roommateTendency==='function'?roommateTendency(c):'')+'）<br>'):'' }※談話室で話したり、バトルで一緒に行動すると好感度が変わります。</p>`; window.scrollTo({top:0,behavior:'smooth'}); };
   g.appendChild(d);
  });
@@ -206,7 +219,9 @@ function addExPasiri(c){ normalizeExPasiri(); S.exPasiriList[c.id]=S.day; S.exPa
 function exPasiriLine(c){ if(!S.exCounts)S.exCounts={}; const lines=EX_PASIRI_LINE[c.id]||[]; const k=S.exCounts[c.id]||0; S.exCounts[c.id]=k+1; return (lines.length?lines[k%lines.length]:'元パシリに用はないよ').split('{P}').join(S.name); }
 function isDistanced(id){ return !!(S&&S.distancedUntil&&S.distancedUntil[id]&&S.day<S.distancedUntil[id]); }
 function isColdExLover(id){ return !!(S&&S.exLover&&S.exLover[id]&&typeof AFTER_STYLE!=='undefined'&&AFTER_STYLE[id]!=='normal'&&relOf(id)!=='lover'); }
+let ignisNegAmt=0,ignisPosAmt=0,ignisColdSecond=false,ignisAffBeforeClick=null;
 function bond(id,n){
+ if(id==='ignis'){ if(n<0)ignisNegAmt+=-n; else if(n>0)ignisPosAmt+=n; }
  if(!id||isGone(id)) return 0;
  const cur=S.affinity[id]||0;
  if(n>0){
@@ -274,6 +289,7 @@ function loverProposal(c,cost){
  }
  if(cost){ spendAction(); talkGradeDown(); }
  const D=DISGUST_DATA[c.id], style=DISGUST_STYLE[c.id]||'never';
+ if(c.id==='ignis')ignisNegAmt+=1;
  if(S.relationship)delete S.relationship[c.id];
  let result='';
  if(style==='never'){
@@ -302,6 +318,7 @@ const LOVER_TYPE={ruby:'bored',cyan:'cheater',rose:'cheater',ignis:'faithful',cr
 const AFTER_STYLE={ruby:'normal',cyan:'sarcasm',rose:'victim',ignis:'normal',crimson:'victim',volt:'normal',void:'ignore',mono:'sarcasm',melty:'victim',necro:'run',fallen:'normal',elf:'sarcasm',chrono:'normal',glacier:'sarcasm',blackrose:'ignore',seraph:'normal',ember:'normal',ghost:'ignore',dream:'run',snake:'victim',aegis:'normal',verde:'victim',violetknight:'normal',catlantern:'run',voodoo:'victim',aqualily:'ignore',prim:'run',abyss:'ignore',alchemist:'normal',prism:'normal',demonpink:'victim',lily:'run',shadowwolf:'ignore',scholarblue:'sarcasm',spiral:'normal'};
 const BREAK_FAIL={"ruby": "は？　別れる？　あたしが「うん」って言うと思ってんの？　爪がうずいてるうちは離さないから。……あんたの機嫌が直るまで、ここで見張ってる", "cyan": "別れたい、か。悪いけど、その提案は却下するよ。君と別れるメリットが僕には何もないからね。……理由を並べるなら、こっちも反論を全部用意するけど", "rose": "あら、別れたいですって？　ピクが聞いたら泣いちゃうわ。私、振られる趣味はないの。……ほら、お茶でも飲んで落ち着きなさい", "ignis": "待ってくれ、{P}！　俺に何か悪いところがあったなら直す。炎みたいに熱いだけじゃダメだって分かってる。だから、もう少しだけ側にいさせてくれ", "crimson": "別れたいって言われてもさ、この赤い糸、俺が結んだから俺しか解けないんだよね。……無理に引っ張ると指、切れちゃうかもよ？", "volt": "ははっ、冗談だろ{P}？　雷みたいに一瞬で消えるなんて、俺らしくないって。ほら、ジュース奢るからさ、機嫌直してよ", "void": "……ダメだ。……お前だけは、離さない", "mono": "「別れたい、か。その結論に至る理由を聞かせてくれる？ 理由が曖昧なままでは、僕は納得できない。……少なくとも今日は、この話はなしにしよう」", "melty": "「え、別れる？ わたしは別れる気なんてないよ♡ {P}はわたしのものだもん。そんなこと言っても、絶対に離してあげないからね♡」", "necro": "「……いや。……別れない。……{P}がいなくなったら、私、また一人になっちゃう。……お願い、置いていかないで」", "fallen": "「はは、別れたいって？ 急だねえ。でも俺、まだ{P}と遊び足りないんだよね。その話はまた今度にしよっか」", "elf": "「別れたいだと？ 僕を選んでおいて、今さらそんな身勝手が通ると思うのか。……その言葉、聞かなかったことにする。もう一度よく考えなさい」", "chrono": "「……待って、{P}。いきなり言われても、気持ちが追いつかないよ。せめて、もう少しだけ時間をください。僕に何かできることがあるはずだから」", "glacier": "「……却下。別れる理由がねえだろ。……その話はなしだ。次に言ったら、本気で怒るからな」", "blackrose": "「……申し訳ありませんが、その申し出はお受けできません。理由も聞かずに終わらせるのは、礼を欠く行いです。せめて、あなたが何に傷ついたのか、私に教えてください」", "seraph": "「待ってください、{P}さん。どうか、もう少しだけ時間をください。私に直せるところがあるなら直しますし、今夜はあなたのために祈りますから。お願いですから、今日のところは帰らないでください」", "ember": "「えっ、待って待って！ コエンもあたしも、{P}のこと大好きなのに！ ほら、コエンなんかしっぽ振ってるじゃん。……あたしの何がダメだったか、言ってよ」", "ghost": "「……いや。……聞かなかったことにする。……{P}のそばの霊たちも、まだ離れたくないって言ってる。……だから、もう少しだけ、ここにいて」", "dream": "「んー……それ、夢の話？ 私、さっき{P}とずっと一緒にいる夢を見たばかりなのに。……現実のほうが夢より先に終わっちゃうなんて、変だよ。もう少し寝かせて」", "snake": "「は？ 別れる？ あんたが言い出したくせに、勝手に終わらせる気かよ。蛇は一度巻き付いたら、そう簡単には離れないんだ。……まあ、理由くらいは聞いてやるけどな」", "aegis": "「待ってくれ、{P}。僕は君を守ると決めたんだ、自分の都合でその約束を破るわけにはいかない。何が不安なのか話してくれ。盾になるって、そういうことだろ」", "verde": "あら、急に何を言い出すの？　{P}、私の目を見て。……ほら、そんなこと言いたかったわけじゃないでしょう。冗談はそこまでにして、今日はどこへ行くか決めましょう？", "violetknight": "待ってくれ。私は{P}と交わした約束を、そんな簡単に破るつもりはない。騎士としてではなく、一人の人間として言っている。理由を聞かせてくれるまで、この話は受け入れられない。", "catlantern": "にゃは、えっ、それ本気？　やだ、やだよ{P}。僕のランタン、{P}の隣だと一番明るく光るんだもん。ねえ、もう少しだけ一緒にいて？　お菓子あげるからさ。", "voodoo": "ふふ、別れる？　そんな言葉、私には聞こえなかったことにするね。{P}の髪を結んだこの人形も、ずっと一緒だって言ってるよ。……どこにも行かせないから、諦めて？", "aqualily": "……そんな、急に。私、{P}と一緒にいると水面みたいに心が静かになるの。……お願い、もう少しだけ考え直して。私に直せるところがあるなら、直すから。", "prim": "……いや。{P}がいなくなったら、私の影も星の光も、どこへ行けばいいの。お願い、置いていかないで。……そばにいるだけでいいから、もう少しだけ。", "abyss": "……聞かなかったことにしよう、{P}。魔導書の契約も、深海の底に沈めた約束も、そう簡単に解けるものじゃない。……この話は、もう終わりだ。", "alchemist": "「え、ちょっと待って。俺たちの関係、まだ配合の途中なんだよ。薬瓶の中で反応が安定する前に蓋を開けたら、全部台無しになるでしょ。……結論を出すのは、もう少し様子を見てからにしよう」", "prism": "「えー、別れるってどういうこと？　私の角、今日も{P}の前でこんなにキラキラ光ってるのに。冗談だよね？　ねえ、冗談って言って。……ほら、笑って」", "demonpink": "「やだ、やだよ{P}。僕、もっと頑張るから。翼も尻尾も、{P}の言う通りにするから、捨てないで。ねえ、僕のこと嫌いになったの？　どこがダメだったか教えて、直すから」", "lily": "「……そんな、急に。私、何かしてしまった……？　百合の花みたいに、静かに咲いていたつもりだったのに。……ねえ、もう少しだけ、話を聞かせて。理由も分からないまま終わるのは、つらいよ」", "shadowwolf": "「……認めねえ。俺が決めた相手だ。勝手に終わらせるな」", "scholarblue": "「却下する。理由も根拠も示さずに結論だけ出すのは、論文でも恋愛でも認められないよ。別れたいなら、僕が納得できる説明を三つ用意してから来なさい」", "spiral": "「んー、別れる？　それは描きかけの絵を途中で破るみたいなものだよ。ほら、{P}の似顔絵、まだ渦巻き眼鏡のレンズに映る笑顔が描けてないんだ。完成するまで、もうちょっと付き合ってよ」"};
 function doBreakup(c){
+ if(c.id==='ignis')ignisNegAmt+=1;
  if(S.relationship)delete S.relationship[c.id];
  if(S.loverSince)delete S.loverSince[c.id];
  if(!S.exLover)S.exLover={}; S.exLover[c.id]={day:S.day,count:0};
@@ -465,7 +482,7 @@ function chooseRel(c,type,cost,confirmed){
  let note='';
  const first=!prev;
  let friendNote='';
- if(type==='friend'){ chars.forEach(x=>{ if(x.id!==c.id&&S.relationship[x.id]==='friend'){ delete S.relationship[x.id]; if(isGone(x.id))return; bond(x.id,-5); friendNote='\n（親友は一人だけなので、'+x.name+'とは親友でなくなった。'+x.name+'の好感度-5、現在 '+affText(x.id)+'）'; } }); }
+ if(type==='friend'){ chars.forEach(x=>{ if(x.id!==c.id&&S.relationship[x.id]==='friend'){ delete S.relationship[x.id]; if(isGone(x.id))return; bond(x.id,-5); if(x.id==='ignis')ignisColdSecond=true; friendNote='\n（親友は一人だけなので、'+x.name+'とは親友でなくなった。'+x.name+'の好感度-5、現在 '+affText(x.id)+'）'; } }); }
  S.relationship[c.id]=type;
  if(type==='lover'){ if(!S.loverSince)S.loverSince={}; S.loverSince[c.id]=S.day; if(S.exLover)delete S.exLover[c.id]; if(S.cheatCount)delete S.cheatCount[c.id]; }
  if(first) S.score+=30;
@@ -527,11 +544,18 @@ const LILY_SMILE='images/lily_smile.webp';
 const SCHOLARBLUE_SMILE='images/scholarblue_smile.webp';
 const SPIRAL_NOGLASSES='images/spiral_noglasses.webp';
 const RUBY_CASUAL_SA='images/ruby_casual_spring_autumn.webp';
+const IGNIS_COLD='images/ignis_cold.webp';
+const CRIMSON_MAD='images/crimson_mad.webp';
+const VOID_PAJAMA='images/void_pajama.webp';
+const NECRO_ROOMWEAR='images/necro_roomwear.webp';
+const FALLEN_SMILE='images/fallen_smile.webp';
+const ELF_ROOMWEAR='images/elf_roomwear.webp';
+const AEGIS_SMILE='images/aegis_smile.webp';
 const CYAN_CASUAL='images/cyan_casual.webp';
 const ROSE_CASUAL='images/rose_casual.webp';
-const CASUAL_OUTFITS={'images/cyan.webp':'images/cyan_casual.webp','images/rose.webp':'images/rose_casual.webp','images/volt.webp':'images/volt_casual.webp','images/melty.webp':'images/melty_casual.webp','images/necro.webp':'images/necro_casual.webp','images/elf.webp':'images/elf_casual.webp','images/blackrose.webp':'images/blackrose_casual.webp','images/dream.webp':'images/dream_casual.webp','images/snake.webp':'images/snake_casual.webp','images/aqualily.webp':'images/aqualily_casual.webp','images/prim.webp':'images/prim_casual.webp','images/abyss.webp':'images/abyss_casual.webp','images/alchemist.webp':'images/alchemist_casual.webp','images/demonpink.webp':'images/demonpink_casual.webp','images/lily.webp':'images/lily_casual.webp','images/spiral.webp':'images/spiral_casual.webp'};
+const CASUAL_OUTFITS={'images/cyan.webp':'images/cyan_casual.webp','images/rose.webp':'images/rose_casual.webp','images/volt.webp':'images/volt_casual.webp','images/melty.webp':'images/melty_casual.webp','images/necro.webp':'images/necro_casual.webp','images/elf.webp':'images/elf_casual.webp','images/blackrose.webp':'images/blackrose_casual.webp','images/dream.webp':'images/dream_casual.webp','images/snake.webp':'images/snake_casual.webp','images/aqualily.webp':'images/aqualily_casual.webp','images/prim.webp':'images/prim_casual.webp','images/abyss.webp':'images/abyss_casual.webp','images/alchemist.webp':'images/alchemist_casual.webp','images/demonpink.webp':'images/demonpink_casual.webp','images/lily.webp':'images/lily_casual.webp','images/spiral.webp':'images/spiral_casual.webp','images/ignis.webp':'images/ignis_casual.webp','images/crimson.webp':'images/crimson_casual.webp','images/void.webp':'images/void_casual.webp','images/mono.webp':'images/mono_casual.webp','images/fallen.webp':'images/fallen_casual.webp','images/chrono.webp':'images/chrono_casual.webp','images/aegis.webp':'images/aegis_casual.webp'};
 function smileImg(img,text){
- const names={'images/ruby.webp':'ルビア','images/cyan.webp':'シアン','images/rose.webp':'ロゼリア','images/volt.webp':'ライガ','images/mono.webp':'ハル','images/melty.webp':'ミラ','images/necro.webp':'モルガ','images/elf.webp':'シルヴェ','images/chrono.webp':'ティオ','images/glacier.webp':'レイ','images/blackrose.webp':'ヴェル','images/ember.webp':'フレア','images/dream.webp':'ネム','images/snake.webp':'セト','images/verde.webp':'エメラ','images/aqualily.webp':'リーリア','images/prim.webp':'プリム','images/abyss.webp':'カイ','images/alchemist.webp':'ユーリス','images/prism.webp':'ルミナ','images/demonpink.webp':'アゼル','images/lily.webp':'ユリカ','images/scholarblue.webp':'レオ','images/spiral.webp':'ノイ'};
+ const names={'images/aegis.webp':'ユーリ','images/fallen.webp':'ルカ','images/void.webp':'ノクト','images/crimson.webp':'セイン','images/ignis.webp':'イグニス','images/ruby.webp':'ルビア','images/cyan.webp':'シアン','images/rose.webp':'ロゼリア','images/volt.webp':'ライガ','images/mono.webp':'ハル','images/melty.webp':'ミラ','images/necro.webp':'モルガ','images/elf.webp':'シルヴェ','images/chrono.webp':'ティオ','images/glacier.webp':'レイ','images/blackrose.webp':'ヴェル','images/ember.webp':'フレア','images/dream.webp':'ネム','images/snake.webp':'セト','images/verde.webp':'エメラ','images/aqualily.webp':'リーリア','images/prim.webp':'プリム','images/abyss.webp':'カイ','images/alchemist.webp':'ユーリス','images/prism.webp':'ルミナ','images/demonpink.webp':'アゼル','images/lily.webp':'ユリカ','images/scholarblue.webp':'レオ','images/spiral.webp':'ノイ'};
  const name=names[img]; if(!name)return img;
  let t=String(text||''); const fullText=t;
  // In two-person scenes the whole text is shared, so judge each face only by
@@ -579,14 +603,45 @@ function smileImg(img,text){
   // common room still wearing it at those times.
   const slot=(typeof timeSlot==='function')?timeSlot():-1;
   if(slot===0||slot===4||slot===5){
-   if(S.place==='dorm'||S.place==='visit')return CASUAL_OUTFITS[img];
+   if(/(自室にいない|部屋にはいない|部屋を出たところ|自室から出たところ|目撃されていた|チクっていた|先生に嘘の告発|ドアは開かなかった|ドアの向こう|ドアを叩く音で起こして|元パシリ|パシリをしている間|普通に友達扱いしてくれない)/.test(t))return img;
+   if((S.place==='visit'&&S.visitId==='dream')||(S.place==='dorm'&&S.roommateId==='dream'))return CASUAL_OUTFITS[img];
    if(S.place==='free'&&(((S.day||1)*31+slot*7)%3===0))return CASUAL_OUTFITS[img];
   }
+ }
+ if(img==='images/void.webp'){
+  // Pajamas while he is in his own dorm room (visiting him) and while he
+  // is the roommate in the dorm room. Invited/guest appearances in the
+  // player's room and everywhere else stay uniform (casual handled above).
+  if(/(自室にいない|部屋にはいない|部屋を出たところ|自室から出たところ|目撃されていた|チクっていた|先生に嘘の告発|ドアは開かなかった|ドアの向こう|ドアを叩く音で起こして|元パシリ|パシリをしている間|普通に友達扱いしてくれない)/.test(t))return img;
+  if((S.place==='visit'&&S.visitId==='void')||(S.place==='dorm'&&S.roommateId==='void'))return VOID_PAJAMA;
+  return img;
+ }
+ if(img==='images/necro.webp'){
+  // Roomwear while she is in her own dorm room (visiting her) and while
+  // she is the roommate in the dorm room. Invited/guest appearances in
+  // the player's room and everywhere else stay uniform (casual above).
+  if(/(自室にいない|部屋にはいない|部屋を出たところ|自室から出たところ|目撃されていた|チクっていた|先生に嘘の告発|ドアは開かなかった|ドアの向こう|ドアを叩く音で起こして|元パシリ|パシリをしている間|普通に友達扱いしてくれない)/.test(t))return img;
+  if((S.place==='visit'&&S.visitId==='necro')||(S.place==='dorm'&&S.roommateId==='necro'))return NECRO_ROOMWEAR;
+  return img;
+ }
+ if(img==='images/elf.webp'){
+  // Roomwear while he is in his own dorm room (visiting him) and while
+  // he is the roommate in the dorm room, at any time. Invited/guest
+  // appearances and everywhere else stay uniform (casual handled above).
+  if(/(自室にいない|部屋にはいない|部屋を出たところ|自室から出たところ|目撃されていた|チクっていた|先生に嘘の告発|ドアは開かなかった|ドアの向こう|ドアを叩く音で起こして|元パシリ|パシリをしている間|普通に友達扱いしてくれない)/.test(t))return img;
+  if((S.place==='visit'&&S.visitId==='elf')||(S.place==='dorm'&&S.roommateId==='elf'))return ELF_ROOMWEAR;
+  return img;
  }
  if(img==='images/spiral.webp'){
   if(/(眼鏡をかけ直しもせず|眼鏡をかけ直さず|眼鏡を外したまま)/.test(t))return SPIRAL_NOGLASSES;
   if(/(眼鏡をかけ直|眼鏡をかけた|眼鏡をかけて)/.test(t))return img;
   if(/(眼鏡を外し|眼鏡なし|素顔|眼鏡がない|眼鏡を握りしめ|眼鏡を置い|眼鏡を外した顔|眼鏡を持ったまま|眼鏡を持って|眼鏡を手の中で|眼鏡なしの顔|眼鏡のない顔|メガネを外し|メガネなし)/.test(t))return SPIRAL_NOGLASSES;
+  return img;
+ }
+ if(img==='images/crimson.webp'){
+  // Mad face: possessive, jealous, exploiting or threatening scenes.
+  // His ordinary へへ laugh and casual fate-thread talk stay normal.
+  if(/(パシリ|独占|イラッ|嘘つき|騙され|他のやつと話す前に|二股|浮気|裏切|逃がさ|縛って|結んでるだけ|狂気|高笑い|あははは|ハハハ|血走|絡め取|俺のもの|誰にも渡さ|嫉妬|妬い|元パシリ|お使い|奢ってくれよ|金欠)/.test(t))return CRIMSON_MAD;
   return img;
  }
  if(img==='images/cyan.webp'||img==='images/snake.webp'){
@@ -606,7 +661,7 @@ function smileImg(img,text){
   if(/(照れ|頬を染|頬が赤|頬を赤らめ|顔が赤|赤くな|耳まで赤|恥ずかし|甘え|デレ|どきどき|ドキドキ|ドキッ|ときめ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|もじもじ|上目遣い|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(u3))return ROSE_BLUSH;
   return img;
  }
- if(/(パシリ|お使いを頼|死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|笑顔が曇|笑顔が固ま|笑顔が引きつ|ご機嫌斜め|むっと|しょんぼり|肩を落と)/.test(t))return img;
+ if(/(パシリ|お使いを頼|死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|笑顔が曇|笑顔が固ま|笑顔が引きつ|ご機嫌斜め|むっと|しょんぼり|肩を落と|嫉妬して割り込|悪意むき出し|楽しそうにしないで|こんなやつのどこがいい|こんな子のどこがいい)/.test(t))return img;
  // Negated / forced / bitter laughter is not a happy smile: 「笑うな」
  // (serious face), 「無理に笑わなくていい」, 苦笑 etc. Strip those phrases
  // before looking for a smile, so a genuinely laughing scene that also
@@ -614,7 +669,7 @@ function smileImg(img,text){
  const u=t.replace(/(嬉しくない|嬉しくなかった|楽しくない|楽しくなかった|楽しくなく|楽しみじゃない|楽しみではない|大好きじゃない|ワクワクしない|わくわくしない|喜べない|喜んでない|最高じゃない|ありがたくない)/g,'')
           .replace(/(笑うな|笑えない|笑ってない|笑顔じゃない|笑顔はなく|無理に笑[わいっ]|苦笑[いし]|冷笑|嘲笑|作り笑い|乾いた笑い|愛想笑い|笑おうとして笑えなかった)/g,'')
           .replace(/(あなた|\{P\})が笑(った|っている|てる)/g,'');
- if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.webp':RUBY_SMILE,'images/volt.webp':VOLT_SMILE,'images/mono.webp':MONO_SMILE,'images/melty.webp':MELTY_SMILE,'images/chrono.webp':CHRONO_SMILE,'images/glacier.webp':GLACIER_SMILE,'images/blackrose.webp':BLACKROSE_SMILE,'images/dream.webp':DREAM_SMILE,'images/verde.webp':VERDE_SMILE,'images/aqualily.webp':AQUALILY_SMILE,'images/prim.webp':PRIM_SMILE,'images/abyss.webp':ABYSS_SMILE,'images/alchemist.webp':ALCHEMIST_SMILE,'images/prism.webp':PRISM_SMILE,'images/demonpink.webp':DEMONPINK_SMILE,'images/lily.webp':LILY_SMILE,'images/scholarblue.webp':SCHOLARBLUE_SMILE}[img]||img;
+ if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.webp':RUBY_SMILE,'images/volt.webp':VOLT_SMILE,'images/mono.webp':MONO_SMILE,'images/melty.webp':MELTY_SMILE,'images/chrono.webp':CHRONO_SMILE,'images/glacier.webp':GLACIER_SMILE,'images/blackrose.webp':BLACKROSE_SMILE,'images/dream.webp':DREAM_SMILE,'images/verde.webp':VERDE_SMILE,'images/aqualily.webp':AQUALILY_SMILE,'images/prim.webp':PRIM_SMILE,'images/abyss.webp':ABYSS_SMILE,'images/alchemist.webp':ALCHEMIST_SMILE,'images/prism.webp':PRISM_SMILE,'images/demonpink.webp':DEMONPINK_SMILE,'images/lily.webp':LILY_SMILE,'images/scholarblue.webp':SCHOLARBLUE_SMILE,'images/fallen.webp':FALLEN_SMILE,'images/aegis.webp':AEGIS_SMILE}[img]||img;
  return img;
 }
 function show(img,speaker,text,choices){
@@ -624,11 +679,33 @@ function show(img,speaker,text,choices){
  const box=$('choices'); box.innerHTML='';
  setTimeout(()=>{ if(typeof kbReset==='function') kbReset(); },0);
  (choices||[]).forEach(ch=>{ const btn=document.createElement('button'); btn.className='choice'; btn.textContent=choiceLabel(ch.label);
-  btn.onclick=()=>{ if(ch.score)S.score+=ch.score; if(ch.hp)S.hp=Math.min(S.maxHp,Math.max(1,S.hp+ch.hp)); if(ch.mp)S.mp=Math.min(S.maxMp,Math.max(0,S.mp+ch.mp)); if(ch.bond)bond(ch.bond,ch.bondN||1); updateHud(); ch.next(); };
+  btn.onclick=()=>{ ignisNegAmt=0; ignisPosAmt=0; ignisColdSecond=false; ignisAffBeforeClick=(typeof S!=='undefined'&&S&&S.affinity)?(S.affinity.ignis||0):null;
+   if(ch.score)S.score+=ch.score; if(ch.hp)S.hp=Math.min(S.maxHp,Math.max(1,S.hp+ch.hp)); if(ch.mp)S.mp=Math.min(S.maxMp,Math.max(0,S.mp+ch.mp)); if(ch.bond)bond(ch.bond,ch.bondN||1); updateHud(); ch.next();
+   applyIgnisCold(); };
   box.appendChild(btn); });
  updateHud();
 }
 function show2(img1,img2,speaker,text,choices){ show(img1,speaker,text,choices); if(img2){ const i2=$('sceneImg2'); i2.src=smileImg(img2,text); i2.style.display='block'; } }
+// Ignis cold glare: EVERY player choice/action that lowers his affinity.
+// Tracked centrally (bond() attempts + direct affinity drops during the
+// click), not only net change in show() choices, so it also fires at the
+// -5 floor, when a gain in the same scene offsets the loss, and for
+// picker actions (rotten gift, room door, library chat, ...). A good
+// choice that merely dozes (-1 against +2) does not trigger it.
+function applyIgnisCold(){
+ if(typeof S==='undefined'||!S||!S.affinity)return;
+ const affAfter=S.affinity.ignis||0;
+ const should=ignisColdSecond||(ignisNegAmt>0&&ignisNegAmt>=ignisPosAmt)||(ignisAffBeforeClick!==null&&affAfter<ignisAffBeforeClick&&ignisPosAmt===0);
+ if(!should)return;
+ let swapped=false;
+ ['sceneImg','sceneImg2'].forEach(id=>{ const el=$(id); if(el&&el.style.display!=='none'&&String(el.src||'').includes('images/ignis')){ el.src=IGNIS_COLD; swapped=true; } });
+ if(!swapped&&ignisColdSecond){
+  const main=$('sceneImg'),second=$('sceneImg2');
+  if(main&&second&&main.style.display!=='none'&&second.style.display==='none'){ second.src=IGNIS_COLD; second.style.display='block'; }
+ }
+}
+document.addEventListener('click',()=>{ ignisNegAmt=0; ignisPosAmt=0; ignisColdSecond=false; ignisAffBeforeClick=(typeof S!=='undefined'&&S&&S.affinity)?(S.affinity.ignis||0):null; },true);
+document.addEventListener('click',()=>{ applyIgnisCold(); ignisNegAmt=0; ignisPosAmt=0; ignisColdSecond=false; ignisAffBeforeClick=null; });
 
 const APPEAR_WEIGHT={ruby:5,ignis:5,volt:4,fallen:5,ember:5,catlantern:5,prism:5,spiral:4,melty:4,rose:3,demonpink:4,crimson:3,snake:3,verde:3,alchemist:3,chrono:2,seraph:2,aegis:2,violetknight:2,voodoo:1,dream:1,lily:1,cyan:1,mono:0.5,necro:0.5,elf:0.5,glacier:0.5,blackrose:0.5,ghost:0.5,aqualily:0.5,prim:0.5,abyss:0.5,scholarblue:0.5,shadowwolf:0.5,void:0.5};
 const TIME_SLOTS=['早朝','朝','昼','夕','夜','深夜'];
@@ -1085,7 +1162,7 @@ function pasiriChar(){ return S.pasiri?chars.find(x=>x.id===S.pasiri):null; }
 function startPasiri(c){
  spendAction(); talkGradeDown();
  const dropped=[];
- chars.forEach(o=>{ if(o.id!==c.id&&!isGone(o.id)&&!isExPasiriId(o.id)&&(S.affinity[o.id]||0)>=8){ S.affinity[o.id]-=3; dropped.push(o.name+'（好感度-3 → ♥'+S.affinity[o.id]+'）'); } });
+ chars.forEach(o=>{ if(o.id!==c.id&&!isGone(o.id)&&!isExPasiriId(o.id)&&(S.affinity[o.id]||0)>=8){ if(o.id==='ignis')ignisColdSecond=true; S.affinity[o.id]-=3; dropped.push(o.name+'（好感度-3 → ♥'+S.affinity[o.id]+'）'); } });
  S.pasiri=c.id; S.pasiriHidden=0; if(!S.pasiriCount)S.pasiriCount=0;
  updateHud();
  show(c.img,c.name+'（パシリにされた…）', fn(c)+'「'+pasiriStartLine(c)+'」\n\nあなたは'+c.name+'のパシリにされてしまった…。\n'+c.name+'は一緒に行動してくれるし相手にもしてくれるが、他のクラスメイトは通常の会話をしてくれなくなる。\n'+(dropped.length?'💔 好感度が高かった子の好感度が下がってしまった…\n'+dropped.join('\n')+'\n':'')+'\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回　所持金：'+(S.money||0)+'円',[
@@ -1226,7 +1303,7 @@ const PASIRI_SHAME={"cyan": "シアン「じゃあ、面白いことしてよ。
 const PASIRI_ROOF={"cyan": "シアン「じゃあ、もっと楽しいことしようか。屋上に来て。……誰にも言わないでね」", "rose": "ロゼリア「じゃあ、もっと楽しいことをしましょう。屋上へいらして。ピクには内緒よ」", "crimson": "セイン「じゃあ、もっと楽しいことしようぜ。屋上に行こう。逃げんなよ」", "melty": "ミラ「じゃあ、もっと楽しいことしよう♡ 屋上に来て。わたしと二人きりだよ」", "necro": "モルガ「……じゃあ、もっと楽しいことをしよう。……屋上に、来て」", "fallen": "ルカ「じゃあ、もっと楽しいことしようぜ。屋上に行こう。空に近いところがいい」", "elf": "シルヴェ「じゃあ、もっと楽しいことをしよう。屋上へ来たまえ。断る権利はないよ」", "glacier": "レイ「じゃあ、もっと楽しいことしよう。屋上に来い。文句は聞かない」", "snake": "セト「じゃあ、もっと楽しいことしよう。屋上に行こうか。あんた、覚悟してね」", "verde": "エメラ「じゃあ、もっと楽しいことをしましょう。屋上に来てちょうだい。私の目から逃げられないわ」", "violetknight": "ヴィオラ「じゃあ、もっと楽しいことをしよう。屋上に来い。騎士の命令だ」", "voodoo": "ラヴィ「じゃあ、もっと楽しいことをしましょう。屋上に来て。ふふ、人形も一緒よ」", "abyss": "カイ「じゃあ、もっと楽しいことをしよう。屋上に来て。深海より静かな場所だよ」", "demonpink": "アゼル「じゃあ、もっと楽しいことしようよ。屋上においで。僕、ずっと待ってたんだ」"};
 function pasiriPunish(c,headText){
  if(Math.random()<0.5){
-   chars.forEach(x=>{ if(x.id!==c.id&&!isGone(x.id)&&(S.affinity[x.id]||0)>-5)S.affinity[x.id]=Math.max(-5,(S.affinity[x.id]||0)-2); });
+   chars.forEach(x=>{ if(x.id!==c.id&&!isGone(x.id)&&(S.affinity[x.id]||0)>-5){ if(x.id==='ignis')ignisColdSecond=true; S.affinity[x.id]=Math.max(-5,(S.affinity[x.id]||0)-2); } });
    updateHud();
    show(c.img,c.name+'（パシリ中）',headText+'\n\n'+PASIRI_SHAME[c.id].split('{P}').join(S.name)+'\n\n（みんなの前で恥ずかしいことをさせられた…。クラスメイト全員の好感度が下がってしまった）',[
     {label:'学園生活に戻る',next:()=>hub()}]);
@@ -3018,7 +3095,7 @@ function giveGift(c,g){
      eff='💔 '+c.name+'の好感度'+(lost<0?lost:'±0')+'（現在 '+affText(c.id)+'）\n🤢 無理やり腐ったものを食べさせられて、体調不良になってしまった…。3日間、寮の自室で眠る以外の行動ができない。';
    }else if(rs==='cutoff'){
      line=ROTTEN_LINE[c.id];
-     S.affinity[c.id]=-5;
+     S.affinity[c.id]=-5; if(c.id==='ignis')ignisNegAmt+=1;
      if(!S.neverTalk)S.neverTalk={}; S.neverTalk[c.id]=1;
      eff='💔 '+c.name+'に絶交されてしまった…。好感度は最低（'+affText(c.id)+'）になり、もう二度と話してくれない。';
    }else{
@@ -3597,7 +3674,7 @@ function moralsCheck(c,after,visitedTheirRoom){
  S.grade=Math.max(0,S.grade-gradeLoss); S.score-=10;
  if(!S.gradePenalty)S.gradePenalty={};
  S.gradePenalty[c.id]=(S.gradePenalty[c.id]||0)+15;
- const lost=bond(c.id,-2);
+ const lost=bond(c.id,-2); if(c.id==='ignis')ignisColdSecond=true;
  updateHud();
  let banNote='';
  if(S.moralsCount>=3&&!S.dormBan){
@@ -3883,7 +3960,7 @@ function dormCandidates(){
 }
 function visitMenu(){
  if(dayGuard())return;
- S.place='visit';
+ S.place='visit'; S.visitId=null;
  updateHud();
  const cands=dormCandidates().filter(c=>!S.dormBan||CHAR_GENDER[c.id]===S.gender);
  show('','🚪 クラスメイトの部屋に行く（'+timeLabel()+'）','談話室にも図書室にもいない子は、寮の自室にいるはずだ。\n留守の子や、談話室・図書室にいる子の部屋には行けない。\nドアを開けてくれるかどうかは、時間帯・性格・関係・性別で変わる。早朝や深夜に叩くと、起こして怒られることもある。'+(S.dormBan?'\n🚫 風紀違反を繰り返したため、'+(S.gender==='male'?'女子寮':'男子寮')+'付近は出入り禁止。異性の部屋には二度と行けない。':'')+''+((S.followBlock&&S.followBlock.day===S.day&&!isGone(S.followBlock.id))?'\n（'+(chars.find(x=>x.id===S.followBlock.id)||{}).name+'がついてきている…。他の子の部屋に行こうとすると邪魔されそうだ）':'')+'\n（今日の残り行動：'+S.actions+'回）',[]);
@@ -4003,7 +4080,7 @@ function visitRoom(c){
  if(dayGuard())return;
  if(isGone(c.id)||deathIncident()){ talkTo(c); return; }
  if(S.roommateId===c.id){ S.place='dorm'; roommateTalk(); return; }
- S.place='visit';
+ S.place='visit'; S.visitId=c.id;
  if(!S.pasiri&&S.followBlock&&S.followBlock.day===S.day&&S.followBlock.id!==c.id){
    const blocker=chars.find(x=>x.id===S.followBlock.id&&!isGone(x.id));
    if(blocker){ blockerInterrupt(blocker,c,{head:c.name+'の部屋に行こうとしたら',label:c.name+'の部屋に行く',targets:[c]}); return; }
