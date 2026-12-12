@@ -154,7 +154,7 @@ function renderGallery(){
  chars.forEach(c=>{
   const d=document.createElement('div'); d.className='char';
   d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p>${c.desc}</p></div>`;
-  d.onclick=()=>{ $('profile').innerHTML=`<b style="color:#ffd76a;font-size:18px">${c.name}</b>　<span class="tag">${c.type}</span>${isGone(c.id)?'<p style="color:#ff8fa3">'+goneLabel(c.id)+' ― もう学園にはいない</p>':''}<p>${c.desc}</p><p>性別：${CHAR_GENDER[c.id]==='male'?'男':'女'}／タイプ：${PREF_LABEL[CHAR_PREF[c.id]]}</p><p>得意魔法：${c.special}</p><p><i>${c.line}</i></p><p>好み：${CHAR_TASTE[c.id].like.map(t=>TAG_WORD[t]).join('と')}が好き／${CHAR_TASTE[c.id].dislike.map(t=>TAG_WORD[t]).join('と')}は苦手</p><p>${isGone(c.id)?(goneLabel(c.id)+'のため、もう会話や関係の選択はできません。'):((typeof S!=='undefined'&&S&&relOf(c.id))?('関係：'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'（好感度 '+affText(c.id)+'）／'+REL_TYPES[relOf(c.id)].label+'専用会話 '+relSeenCount(c)+'／3見た／'+REL_TYPES[relOf(c.id)].label+'専用の部屋会話 '+(((typeof S!=='undefined'&&S&&S.relRoomSeen||{})[c.id]||{})[relOf(c.id)]||[]).length+'／3見た'):((typeof S!=='undefined'&&S&&(S.affinity[c.id]||0)>=AFF_MAX)?((S.storySeen&&S.storySeen[c.id])?'🌟 好感度MAX！話しかけると親友・ライバル・恋人・相棒の関係を選べます':(S.pasiri?'🌟 好感度MAX！特別な物語が解放されています（パシリの間は見られません）':'🌟 好感度MAX！特別な物語が解放されています（話しかけると見られます）')):'好感度MAX（♥30）になると特別な物語が解放され、親友・ライバル・恋人・相棒の関係になれます。その関係になると、その関係専用の会話（各3種類）も見られるようになります'))}</p><p class="small">${(typeof S!=='undefined'&&S&&S.roommateId===c.id&&!isGone(c.id))?('🏠 現在のルームメイトです。ルームメイト専用会話 '+(typeof roommateSeenTotal==='function'?roommateSeenTotal(c):(((S.roommateSeen||{})[c.id]||[]).length))+'／14見た（'+(typeof roommateTendency==='function'?roommateTendency(c):'')+'）<br>'):'' }※談話室で話したり、バトルで一緒に行動すると好感度が変わります。</p>`; window.scrollTo({top:0,behavior:'smooth'}); };
+  d.onclick=()=>{ $('profile').innerHTML=`<b style="color:#ffd76a;font-size:18px">${c.name}</b>　<span class="tag">${c.type}</span>${isGone(c.id)?'<p style="color:#ff8fa3">'+goneLabel(c.id)+' ― もう学園にはいない</p>':''}<p>${c.desc}</p><p>性別：${CHAR_GENDER[c.id]==='male'?'男':'女'}／タイプ：${PREF_LABEL[CHAR_PREF[c.id]]}</p><p>外出：${TRUANTS.includes(c.id)?'サボリ魔（授業中でも外出に誘える）':'真面目（外出は放課後か休みの日のみ）'}</p><p>得意魔法：${c.special}</p><p><i>${c.line}</i></p><p>好み：${CHAR_TASTE[c.id].like.map(t=>TAG_WORD[t]).join('と')}が好き／${CHAR_TASTE[c.id].dislike.map(t=>TAG_WORD[t]).join('と')}は苦手</p><p>${isGone(c.id)?(goneLabel(c.id)+'のため、もう会話や関係の選択はできません。'):((typeof S!=='undefined'&&S&&relOf(c.id))?('関係：'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'（好感度 '+affText(c.id)+'）／'+REL_TYPES[relOf(c.id)].label+'専用会話 '+relSeenCount(c)+'／3見た／'+REL_TYPES[relOf(c.id)].label+'専用の部屋会話 '+(((typeof S!=='undefined'&&S&&S.relRoomSeen||{})[c.id]||{})[relOf(c.id)]||[]).length+'／3見た'):((typeof S!=='undefined'&&S&&(S.affinity[c.id]||0)>=AFF_MAX)?((S.storySeen&&S.storySeen[c.id])?'🌟 好感度MAX！話しかけると親友・ライバル・恋人・相棒の関係を選べます':(S.pasiri?'🌟 好感度MAX！特別な物語が解放されています（パシリの間は見られません）':'🌟 好感度MAX！特別な物語が解放されています（話しかけると見られます）')):'好感度MAX（♥30）になると特別な物語が解放され、親友・ライバル・恋人・相棒の関係になれます。その関係になると、その関係専用の会話（各3種類）も見られるようになります'))}</p><p class="small">${(typeof S!=='undefined'&&S&&S.roommateId===c.id&&!isGone(c.id))?('🏠 現在のルームメイトです。ルームメイト専用会話 '+(typeof roommateSeenTotal==='function'?roommateSeenTotal(c):(((S.roommateSeen||{})[c.id]||[]).length))+'／14見た（'+(typeof roommateTendency==='function'?roommateTendency(c):'')+'）<br>'):'' }※談話室で話したり、バトルで一緒に行動すると好感度が変わります。</p>`; window.scrollTo({top:0,behavior:'smooth'}); };
   g.appendChild(d);
  });
 }
@@ -496,7 +496,7 @@ function relMenu(c){
 
 function updateHud(){
  if(S.money===undefined||S.money===null||S.money<0)S.money=Math.max(0,S.money||0);
- $('hudName').textContent=S.name+(S.nickname?'（あだ名：'+S.nickname+'）':''); $('hudScore').textContent='試験スコア '+S.score+'　／　'+S.day+'日目 '+seasonLabel()+' '+timeLabel();
+ $('hudName').textContent=S.name+(S.nickname?'（あだ名：'+S.nickname+'）':''); $('hudScore').textContent='試験スコア '+S.score+'　／　'+dayLabel()+' '+seasonLabel()+' '+timeLabel();
  const b=bestBond(); $('hudBond').innerHTML=b.v>0?`好感度トップ：${b.c.name} <span class="heart">♥${b.v}</span>`:'';
  $('hpBar').style.width=Math.max(0,S.hp/S.maxHp*100)+'%'; $('mpBar').style.width=Math.max(0,S.mp/S.maxMp*100)+'%';
  $('hudText').textContent=`HP ${S.hp}/${S.maxHp}　MP ${S.mp}/${S.maxMp}　ポーション ${S.potions}　所持金 ${S.money||0}円　アイテム ${itemCount()}個　受けた授業 ${S.lessonTotal||0}回　残り行動 ${S.actions===undefined?10:S.actions}回`;
@@ -527,18 +527,29 @@ const LILY_SMILE='images/lily_smile.png';
 const SCHOLARBLUE_SMILE='images/scholarblue_smile.png';
 const SPIRAL_NOGLASSES='images/spiral_noglasses.png';
 const RUBY_CASUAL_SA='images/ruby_casual_spring_autumn.png';
+const CYAN_CASUAL='images/cyan_casual.png';
+const ROSE_CASUAL='images/rose_casual.png';
+const CASUAL_OUTFITS={'images/cyan.png':'images/cyan_casual.png','images/rose.png':'images/rose_casual.png','images/volt.png':'images/volt_casual.png','images/melty.png':'images/melty_casual.png','images/necro.png':'images/necro_casual.png','images/elf.png':'images/elf_casual.png','images/blackrose.png':'images/blackrose_casual.png','images/dream.png':'images/dream_casual.png'};
 function smileImg(img,text){
- const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル','images/melty.png':'ミラ','images/chrono.png':'ティオ','images/glacier.png':'レイ','images/blackrose.png':'ヴェル','images/ember.png':'フレア','images/dream.png':'ネム','images/snake.png':'セト','images/verde.png':'エメラ','images/aqualily.png':'リーリア','images/prim.png':'プリム','images/abyss.png':'カイ','images/alchemist.png':'ユーリス','images/prism.png':'ルミナ','images/demonpink.png':'アゼル','images/lily.png':'ユリカ','images/scholarblue.png':'レオ','images/spiral.png':'ノイ'};
+ const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル','images/melty.png':'ミラ','images/necro.png':'モルガ','images/elf.png':'シルヴェ','images/chrono.png':'ティオ','images/glacier.png':'レイ','images/blackrose.png':'ヴェル','images/ember.png':'フレア','images/dream.png':'ネム','images/snake.png':'セト','images/verde.png':'エメラ','images/aqualily.png':'リーリア','images/prim.png':'プリム','images/abyss.png':'カイ','images/alchemist.png':'ユーリス','images/prism.png':'ルミナ','images/demonpink.png':'アゼル','images/lily.png':'ユリカ','images/scholarblue.png':'レオ','images/spiral.png':'ノイ'};
  const name=names[img]; if(!name)return img;
- let t=String(text||'');
+ let t=String(text||''); const fullText=t;
  // In two-person scenes the whole text is shared, so judge each face only by
  // that character's own lines / narration and by genuinely shared lines.
  // Otherwise e.g. the partner laughing, scheming or blushing would change
  // this character's face too.
  const speakers=t.match(/[ァ-ヶー]{2,}「/g)||[];
  if(speakers.length>1||t.includes('／')){
+  // Keep the scene markers themselves (the outing opener on its own line,
+  // and the exploration place appended from the speaker) even though they
+  // do not contain this character's name: dropping them would flip a
+  // casual outfit back to the uniform mid-outing / mid-exploration
+  // whenever the text also contains ／ or another speaker. A partner merely
+  // mentioning going out in conversation is not such a marker.
   const segs=t.split(/[\n／]/).filter(seg=>
-   seg.includes(name)||/(二人|三人|みんな|全員)/.test(seg));
+   seg.includes(name)||/(二人|三人|みんな|全員)/.test(seg)
+   ||/^\s*街へ出かけた。\s*$/.test(seg)
+   ||/探索 ― (封印の森|星屑の洞窟|浮遊島の遺跡)/.test(seg));
   t=segs.join('\n');
  }
  if(img==='images/ruby.png'&&(seasonIdx()===0||seasonIdx()===2)){
@@ -551,8 +562,26 @@ function smileImg(img,text){
   const strong=/(探索 ― (封印の森|星屑の洞窟|浮遊島の遺跡)|(封印の森|星屑の洞窟|浮遊島の遺跡)(を探索|の奥で|に来た|へ来た|に着いた))/.test(t);
   // Casual only while actually out on an outing (scene starts with
   // 街へ出かけた。), not when inviting her or hearing the destination.
-  const outingNow=/街へ出かけた。/.test(t);
+  const outingNow=/街へ出かけた。/.test(t)&&!/(学園へ戻れた|説教を受けているうちに)/.test(fullText);
   if(strong||outingNow)return RUBY_CASUAL_SA;
+ }
+ if(CASUAL_OUTFITS[img]){
+  // Casual outfit only while actually out on an outing or exploring
+  // off-campus, not when inviting him, hearing the destination, or back
+  // at the academy. No season restriction was specified.
+  const strongC=/(探索 ― (封印の森|星屑の洞窟|浮遊島の遺跡)|(封印の森|星屑の洞窟|浮遊島の遺跡)(を探索|の奥で|に来た|へ来た|に着いた))/.test(t);
+  const outingNowC=/街へ出かけた。/.test(t)&&!/(学園へ戻れた|説教を受けているうちに)/.test(fullText);
+  if(strongC||outingNowC)return CASUAL_OUTFITS[img];
+ }
+ if(img==='images/dream.png'){
+  // Same outfit is her pajamas: in the dorm room (visiting her room or
+  // as roommate) at dawn/night/midnight, and sometimes she is in the
+  // common room still wearing it at those times.
+  const slot=(typeof timeSlot==='function')?timeSlot():-1;
+  if(slot===0||slot===4||slot===5){
+   if(S.place==='dorm'||S.place==='visit')return CASUAL_OUTFITS[img];
+   if(S.place==='free'&&(((S.day||1)*31+slot*7)%3===0))return CASUAL_OUTFITS[img];
+  }
  }
  if(img==='images/spiral.png'){
   if(/(眼鏡をかけ直しもせず|眼鏡をかけ直さず|眼鏡を外したまま)/.test(t))return SPIRAL_NOGLASSES;
@@ -605,6 +634,18 @@ const APPEAR_WEIGHT={ruby:5,ignis:5,volt:4,fallen:5,ember:5,catlantern:5,prism:5
 const TIME_SLOTS=['早朝','朝','昼','夕','夜','深夜'];
 const TIME_ICONS=['🌅','🌤️','☀️','🌇','🌙','🌌'];
 const TRUANTS=['ruby','ignis','volt','fallen','ember','snake','crimson','demonpink','dream','catlantern'];
+// School calendar: day 1 is Monday; Saturday/Sunday are holidays (no classes).
+// Derived from S.day only, so old saves get weekdays/holidays automatically.
+const WEEKDAYS=['月','火','水','木','金','土','日'];
+function weekdayIdx(day){ return (((day||(typeof S!=='undefined'&&S&&S.day)||1)-1)%7+7)%7; }
+function isHoliday(day){ return weekdayIdx(day)>=5; }
+function weekdayLabel(day){ return WEEKDAYS[weekdayIdx(day)]+'曜'; }
+function dayLabel(day){ const d=day||S.day||1; return d+'日目（'+weekdayLabel(d)+(isHoliday(d)?'・学校は休み':'')+'）'; }
+function isTruant(id){ return TRUANTS.includes(id); }
+// On a school day during class (morning/daytime), only truants accept an outing;
+// everyone else says to wait until after school or a holiday.
+function outingSchoolWait(c){ return !isHoliday()&&(timeSlot()===1||timeSlot()===2)&&!isTruant(c.id); }
+const HOLIDAY_TIME_LINE={ruby:'今日は休みだー！ あんた、朝から肉まん争奪戦に付き合わない？ 休みの日は全力で遊ぶのがあたしの流儀だよ',cyan:'休みの日は作戦を練るのに最適だね。{P}、今日は授業がない分、盤面をゆっくり読めるよ',rose:'今日はお休みよ。ピクと薔薇の手入れをしてたの。休みの日くらい、優雅に過ごさないとね',ignis:'休みだ！ 授業がない日は訓練場で暴れ放題だぜ、{P}。朝から燃えてこう！',crimson:'休みの日は糸も緩んでるな。{P}、今日は運命に任せてぶらぶらしようぜ',volt:'休みか。授業がない分、雷速で街まで行って帰ってこられるな。{P}、付き合うか？',void:'……休みだ。……静かでいい。……{P}、騒ぐな',mono:'今日は休みだね。授業がないと、ノート整理が捗るよ。{P}もゆっくりしてる？',melty:'今日は学校お休み♡ 授業がない日は、朝から{P}のことだけ考えられるの。ねえ、ずっと一緒にいよう？',necro:'……休みの日は、静か。……死者たちも、穏やかに眠っているわ',fallen:'休みだね、{P}。授業がない日は堕天使も羽を伸ばせる。何して遊ぶ？',elf:'休日か。授業がない日くらい、品位ある過ごし方をしたいものだね。君も少しは学びたまえ',chrono:'今日はお休みだね。授業がない日の時間は、ゆっくり流れる気がするよ、{P}',glacier:'休みだ。授業がないなら、氷の訓練に集中できる。邪魔するな',blackrose:'今日は学校がお休みですね。授業がありませんので、薔薇の世話をゆっくりできます。{P}さんもお休みを楽しまれてください',seraph:'今日はお休みですね。授業がない日は、みんなの笑顔が増えて嬉しいです。{P}さんもゆっくりしてくださいね',ember:'休みだー！ コエンと朝から遊べる日だよ。授業がないって最高だね、{P}',ghost:'……休み。……授業、ない。……静かで、いい',dream:'……休み。……授業、ないから、ずっと寝てたい。……でも{P}が来たなら、少し起きる',snake:'休みか。授業がない日は、あんたとゆっくりできるな。俺は昼まで寝てたけど',aegis:'今日は休日だ。授業がない分、学園の見回りと自主訓練に励める。{P}も体を休めるといい',verde:'休みの日は、人の心も緩むの。{P}、今日は授業がないから、ゆっくり私の話を聞いてちょうだい',violetknight:'本日は休日です。授業がない日こそ、剣の稽古に励むべきですね。{P}も一緒にいかがですか',catlantern:'休みにゃ！ 授業がない日は昼寝し放題にゃ。フェリは今起きたところにゃ',voodoo:'ふふ、休みの日。人形と新しい服を作ってたの。授業がない日は、針仕事が捗るわ',aqualily:'……休み。……授業、ない。……水辺で、ゆっくりしたい',prim:'今日はお休み。授業がない日は、影も星屑みたいにキラキラするの。{P}、何して過ごす？',abyss:'休日か。授業がない分、魔導書を深く読める。君は静かにしていてくれ',alchemist:'今日は休みだね。授業がない日は実験が捗るよ。{P}、新しい薬の試作を見てくれる？',prism:'休みだー！ 授業がない日は結晶集め日和だよ。{P}、虹色の石を探しに行かない？',demonpink:'休みだね、君。授業がない日は朝から君と遊べるってことだよね。僕はもう予定空けてあるよ',lily:'今日はお休みだね。授業がない日はお花の世話がゆっくりできるの。{P}もお花見に来てね',shadowwolf:'……休みだ。授業がないなら、森で訓練する。……ついてくるか',scholarblue:'休日だね。授業がない日は記録の整理が捗るよ。{P}、図書室で一緒に調べものしない？',spiral:'今日は休みだね。授業がない日の光は、スケッチにぴったりなんだ。{P}、モデルになってくれる？'};
 const EARLY_RISERS=['seraph','aegis','violetknight','chrono','lily','catlantern','scholarblue','mono'];
 const NIGHT_OWLS=['necro','void','voodoo','prim','abyss','shadowwolf','melty','demonpink','ghost','glacier'];
 const TIME_LINE={"crimson": ["セイン「おはよ、{P}。早朝から会うなんて運命の糸が絡んでる証拠かもな、へへ」", "セイン「朝の授業？ サボって屋上でのんびりしてた方が、よっぽど有意義だろ」", "セイン「昼は食堂の隅が俺の定位置だ。{P}も座るか？ 糸が絡まないよう気をつけな」", "セイン「放課後は暇つぶしに最適だな。{P}、面白いこと何か転がってないか探そうぜ」", "セイン「夜になると糸がよく見えるんだ。{P}の運命、今夜は少し赤く光ってるぜ」", "セイン「深夜にうろつくとは、{P}も物好きだな。俺は月明かりで糸を眺めてたんだ」"], "cyan": ["シアン「おはよう、{P}。早起きだね。僕は今日の作戦を頭の中で組み立てていたところだよ」", "シアン「授業が始まる前に予習は済ませたよ。{P}も遅刻しないようにね、減点は痛いから」", "シアン「昼休みは情報収集の時間だよ。食堂の噂話、意外と役に立つんだ。{P}も聞くかい？」", "シアン「放課後は盤面の反省会だ。{P}、今日の授業で分からなかった所、僕が解説しようか」", "シアン「夜は静かで考えがまとまるね。{P}はもう明日の準備は終わったのかい？」", "シアン「こんな時間まで起きているなんて、{P}も油断ならないね。僕は明日の手を読んでいたよ」"], "ignis": ["イグニス「よっしゃ、早朝トレーニングだ！ {P}も一緒に走るか？ 朝の炎は最高に熱いぜ」", "イグニス「1限から座学とか無理だろ！ 俺は訓練場で汗流してる方が性に合ってるんだよ」", "イグニス「昼飯は山盛りだ！ 食わなきゃ炎も出ねえ。{P}も遠慮しないでガッツリ食えよ」", "イグニス「放課後は勝負だ、{P}！ 今日こそ俺の炎魔法の威力、見せつけてやるぜ」", "イグニス「夜の訓練場は静かでいいな。{P}、星空の下で一発派手に燃やしてみるか？」", "イグニス「まだ寝てねえのか{P}！ 俺は興奮して眠れねえんだ。夜更かしも悪くねえな」"], "rose": ["ロゼリア「あら、{P}。早朝からご機嫌ね。わたしはピクと朝露を集めていたところよ」", "ロゼリア「授業なんて退屈だわ。でも出席だけはしておかないと、令嬢の名が廃るものね」", "ロゼリア「昼食は優雅にいただくものよ。{P}、食堂の騒がしさに巻き込まれないでね」", "ロゼリア「放課後の庭園は薔薇が一番美しいの。{P}も少しは風流を解したらどうかしら」", "ロゼリア「夜はピクとお茶の時間よ。{P}、うるさくしないなら少しだけ付き合ってもいいわ」", "ロゼリア「深夜に徘徊なんて、はしたないわよ{P}。……わたしは月明かりを浴びていただけ」"], "ruby": ["ルビア「うぅ、早すぎるだろ……あんた、朝から元気すぎないか？ あたしはまだ半分寝てる」", "ルビア「へへ、1限はサボり決定！ あんたも屋上で日向ぼっこしない？ 先生には内緒だぞ」", "ルビア「昼は肉まん争奪戦だ！ あんたも早く食堂行かないと、売り切れちまうぞ」", "ルビア「放課後だー！ あんた、今日は何して遊ぶ？ あたしは訓練場で暴れたい気分」", "ルビア「夕飯食ったら眠くなってきた……あんたは寮で何してる？ あたしは爪の手入れ中」", "ルビア「こんな時間に起きてるなんて、あんたも悪い子だな。あたしは夜食を探してたんだ」"], "void": ["ノクト「……早いな、{P}。……朝の静けさは、悪くない。……邪魔はするな」", "ノクト「……授業か。……行く気はない。……ここで、剣を磨いている」", "ノクト「……昼か。……食堂は騒がしい。……{P}、用があるなら手短に」", "ノクト「……放課後。……夕日が魔剣に映る。……{P}、何か用か」", "ノクト「……夜は、落ち着く。……{P}も、静かにしていろ。……騒ぐな」", "ノクト「……深夜は、俺の時間だ。……{P}、起きている理由を聞かせろ」"], "volt": ["ライガ「早朝の空気は電気を帯びてる。{P}、朝練に付き合うなら今のうちだぜ」", "ライガ「授業は退屈だ。雷の速さに比べりゃ、先生の話なんて止まって見えるぜ」", "ライガ「昼休みは短い。食ったらすぐ動く、それが俺の流儀だ。{P}も遅れるなよ」", "ライガ「放課後だ。{P}、雷速勝負でもするか？ 負けたらジュース奢りな」", "ライガ「夜は静電気がよく跳ねる。{P}、寮の廊下で驚かされても文句言うなよ」", "ライガ「深夜まで起きてるとはな、{P}。俺は雷雲の気配がして目が冴えてるんだ」"], "chrono": ["ティオ「おはよう、{P}。早朝の空気は時間を整えるのにぴったりだね。今日もいい一日になりそう」", "ティオ「授業前に時計を合わせておくと安心だよ。{P}、遅刻だけはしないようにね」", "ティオ「昼休みはゆっくり休んでね、{P}。午後の時間も、きっと楽しいものになるよ」", "ティオ「放課後だね、{P}。今日という時間は一度きりだから、大切に使いたいものだね」", "ティオ「寮に戻ったら一日の振り返りだよ。{P}は今日、どんな時間を過ごせたかな」", "ティオ「深夜だよ、{P}。時を巻き戻せても、睡眠だけは代わりがきかないからね。おやすみ」"], "elf": ["シルヴェ「早朝から騒がしいね、{P}。僕は静かな時間に氷の星の稽古を済ませたいんだ」", "シルヴェ「授業の前だよ、{P}。身だしなみくらい整えてから教室に入るのが礼儀だろう」", "シルヴェ「昼休みに群れる趣味はないんだ。{P}、用があるなら簡潔に言ってくれるかな」", "シルヴェ「放課後まで僕に付きまとうつもりかい。まあ、星屑の研究の邪魔だけはしないでくれ」", "シルヴェ「寮では静かに過ごしたいんだ、{P}。エルフの夜は、人間のそれよりずっと長い」", "シルヴェ「深夜に何をしているんだい、{P}。僕は月明かりで氷を磨くのが日課なだけだよ」"], "fallen": ["ルカ「お、{P}も早起き？ 俺は朝の授業をサボる準備で起きてるだけ。秘密だぜ」", "ルカ「授業前って一番つまんない時間だよな。{P}、屋上で雲でも眺めてサボらない？」", "ルカ「昼休みだ！ 食堂の裏で昼寝するのが最高なんだ。{P}も一緒にどうだ？」", "ルカ「放課後こそ本番だぜ、{P}。悪戯の仕掛け、どこに置いたら先生が驚くと思う？」", "ルカ「寮の夜は退屈だよなあ。{P}、こっそり中庭に抜け出して星でも見ないか？」", "ルカ「深夜に起きてるなんて、{P}も悪だねえ。俺は月明かりで羽根を伸ばしてたところさ」"], "glacier": ["レイ「早朝から何だ、{P}。俺は氷の訓練の前だ。用がないならどいてくれ」", "レイ「授業前に話しかけるな。俺は今日の課題を終わらせてから教室に行く」", "レイ「昼休みくらい一人で食わせろ、{P}。群れて騒ぐ趣味はねえんだよ」", "レイ「放課後は訓練場だ。{P}も来るなら、俺の氷に巻き込まれないよう気をつけろ」", "レイ「寮では静かにしてろよ、{P}。俺は明日の訓練に備えて、もう休むつもりだ」", "レイ「深夜にうろつくな、{P}。俺は氷の結晶の調整が終わったら、すぐ寝る」"], "melty": ["ミラ「あ、{P}だ♡ 早朝から会えるなんて、今日はわたしだけを見ててくれる日だよね？」", "ミラ「授業が始まる前に会えて嬉しいな♡ {P}、休み時間もわたしのところに来てね」", "ミラ「昼休みはわたしと一緒に食べよう？ {P}の隣の席、誰にも譲りたくないんだ♡」", "ミラ「放課後だね、{P}♡ 今日はどこにも行かずに、ずっとわたしとお話ししてくれる？」", "ミラ「寮に戻る前に、もう少しだけ一緒にいたいな。{P}の声を聞かないと眠れないの♡」", "ミラ「深夜なのに起きてるの、{P}？ わたしも{P}のこと考えてたら、全然眠れなかったんだ♡」"], "mono": ["ハル「早起きだね、{P}。僕は昨夜の封印式の検算を、頭が冴えているうちに終わらせるよ」", "ハル「授業前に予習を済ませておくと楽だよ。{P}も教科書の三章だけ目を通しておくといい」", "ハル「昼休みは食堂が混むからね。僕は早めに食べて、午後の課題の目星をつけておくよ」", "ハル「放課後は図書室が空いていて助かる。{P}も調べ物があるなら、今のうちがおすすめだよ」", "ハル「寮に戻ったら復習の時間だ。今日の授業で分からなかった所は、寝る前に潰しておきたいね」", "ハル「深夜に起きているのかい、{P}。僕はもう少しだけ計算を進めたら、ちゃんと寝るつもりだよ」"], "necro": ["モルガ「……早朝。……光が、眩しい。……{P}、もう起きているの。……私は、これから寝る」", "モルガ「……授業。……死者は、朝が苦手。……{P}、先生に見つからない席を、教えて」", "モルガ「……昼。……食堂は、騒がしい。……{P}は、静かな場所で食べるのが、好き？」", "モルガ「……放課後。……夕方の墓地は、静かでいい。……{P}も、来る？ ……無理には、言わない」", "モルガ「……夜。……寮の廊下は、落ち着く。……{P}、死者たちの囁きが、聞こえる？」", "モルガ「……深夜。……一番、目が冴える時間。……{P}も、夜の方が、落ち着くの？」"], "blackrose": ["ヴェル「おはようございます、{P}さん。早朝の薔薇は露をまとい、最も美しいのです」", "ヴェル「授業が始まりますね。黒薔薇の世話は済ませました、遅刻はしませんよ」", "ヴェル「昼休みですね。静かな中庭で、少しだけ休ませていただきます」", "ヴェル「放課後ですね。夕日の光は、黒薔薇をより深く染めてくれます」", "ヴェル「寮に戻られるのですか。私も薔薇に水をやってから帰ります」", "ヴェル「こんな深夜に…。眠れない夜は、薔薇の香りが心を落ち着けますよ」"], "seraph": ["セラフィ「おはようございます、{P}さん。早朝の祈りを終えたところです。清々しい朝ですね」", "セラフィ「授業前ですね。今日も一日、みんなが無事に過ごせますように」", "セラフィ「昼休みですね。{P}さん、ちゃんとご飯は食べましたか？ 無理は禁物ですよ」", "セラフィ「放課後ですね。夕日の礼拝堂は、とても綺麗で心が洗われますよ」", "セラフィ「夜ですね。今日もお疲れさまでした、{P}さん。ゆっくり休んでくださいね」", "セラフィ「深夜に起きているんですか？ 無理はしないでください。眠れるよう祈ってあげます」"], "ember": ["フレア「んぁ…{P}、早いね。あたしとコエンはまだ眠いよ…」", "フレア「授業？ あたしはサボって空を飛んでくる！ コエンも賛成だって」", "フレア「昼休みだー！ 食堂の焼きそばパン、コエンと半分こするんだ」", "フレア「放課後だね！ 夕焼けの中を飛ぶの、最高に気持ちいいよ」", "フレア「夜は寮でコエンとゴロゴロしてるの。{P}も一緒にどう？」", "フレア「深夜に起きてるの？ コエンが夜更かしはダメだって怒ってるよ」"], "ghost": ["ミコ「……おはよう。早朝の光は少し眩しくて、目が開かない……」", "ミコ「……授業前。……青い炎が、まだ眠そうにゆらゆら揺れてる」", "ミコ「……昼休み。……日向は苦手だから、木陰で静かにしてる」", "ミコ「……夕方。……空が暗くなってきて、やっと心が落ち着く」", "ミコ「……夜。……寮の廊下は静かで、歩く音だけが響いて好き」", "ミコ「……深夜。……一番静かで、一番目が冴える時間。……{P}も夜型？」"], "dream": ["ネム「ん…{P}、おはよう…。まだ夢の続きが見たいよ、もう少し寝かせて…」", "ネム「授業前だね…。星の枕を持って行けば、机で寝れるかな…」", "ネム「昼休み…。ご飯より、木陰でゆっくりお昼寝がしたいな…」", "ネム「放課後だね…。夕日の夢は、なんだか甘くて懐かしい味がするの」", "ネム「夜だね…。寮のベッドが、もう呼んでる気がするよ、眠い…」", "ネム「深夜…。起きてるの珍しいね…。あと五分だけ寝るから…」"], "snake": ["セト「おう、{P}。早朝から何してんだ。俺は蛇の世話が終わったとこだ」", "セト「授業？ サボるに決まってんだろ。あんたも付き合えよ、{P}」", "セト「昼休みだ。食堂の肉、俺の蛇たちにも分けてやらねえとな」", "セト「放課後だな。夕方の校庭は、蛇を放してやるのにちょうどいい」", "セト「夜か。寮に戻る前に、蛇たちと校庭をぐるっと一回りしてくる」", "セト「深夜にうろついてんのか、あんたも悪いやつだな。ヒッヒッ」"], "aegis": ["ユーリ「おはよう、{P}！ 早朝の鍛錬を終えたところだ。爽やかな朝だね」", "ユーリ「授業が始まるね。今日も盾の訓練を欠かさず頑張ろう、{P}」", "ユーリ「昼休みだね。しっかり食べて、午後に備えよう、{P}」", "ユーリ「放課後だ。夕日の中での素振りは、なかなか様になるんだ」", "ユーリ「夜だね。寮に戻って、明日の準備をきちんと整えて休もう」", "ユーリ「深夜だよ、{P}。夜更かしは体に悪い。早く休んだ方がいい」"], "abyss": ["カイ「早朝の光は眩しい。深海の闇に慣れた僕には、少し辛いな」", "カイ「授業前だ。禁書の頁が、今日も僕を呼んでいる気がするよ」", "カイ「昼休みは騒がしい。静かな図書室で本を読む方が性に合う」", "カイ「放課後の夕日も、深海までは届かない。……眩しいだけだ」", "カイ「夜の寮は静かでいい。禁書を読むには最適の時間だよ、{P}」", "カイ「深夜こそ深海が騒ぐ時間だ。{P}、君も眠れないのかい」"], "aqualily": ["リーリア「……早朝の水は、澄んでる。{P}の顔も、よく映る……」", "リーリア「……授業前。……水の精霊が、今日は静かだと言ってる」", "リーリア「……昼休み。……噴水のそばが、落ち着く。ここ、いい？」", "リーリア「……夕方の水面は、夕日を映して綺麗。……見て、{P}」", "リーリア「……夜の寮は、水の音がよく聞こえる。……眠くなる」", "リーリア「……深夜の水は、深くて暗い。……{P}も、眠れないの？」"], "catlantern": ["フェリ「にゃは、早起きしたよ{P}！　ランタンの子も朝の光で元気だよ」", "フェリ「授業前だね。僕の耳、先生の足音も聞き分けられるんだ」", "フェリ「昼休みは魚の匂いがするにゃ。{P}、食堂に一緒に行こうよ」", "フェリ「放課後だ！　夕焼けの中をランタン持って走るの最高だよ」", "フェリ「夜の寮は僕のランタンが照らすよ。暗い廊下も怖くないにゃ」", "フェリ「深夜に起きてるの{P}？　僕の耳が夜の音を拾って眠れないや」"], "prim": ["プリム「……早朝は星が消える時間。……あの子も、まだ眠そう」", "プリム「……授業前。……影が、教室までの近道を教えてくれる」", "プリム「……昼休みは眩しい。……影のそばが、一番落ち着くの」", "プリム「……夕方になると、星の声が少しずつ聞こえてくるの。……ほら」", "プリム「……夜は星が綺麗。……{P}、一緒に見ても、いいよ」", "プリム「……深夜の星は一番光る。……私もあの子も、目が冴える」"], "verde": ["エメラ「ふふ、早起きね{P}。寝ぼけた瞳は、催眠にかかりやすいのよ」", "エメラ「授業前に私の目を見て？　今日一日の運勢を占ってあげる」", "エメラ「昼休みは食堂が混むわね。ねえ{P}、私の隣に座らない？」", "エメラ「放課後よ{P}。夕日の色って、人の心を緩ませるのよね」", "エメラ「夜の寮は静かね。私の部屋で、お茶でもいかが？　ふふ」", "エメラ「深夜に起きてるなんて。{P}、私に眠らされたいのかしら」"], "violetknight": ["ヴィオラ「早朝の訓練は欠かせない。{P}も剣を取るなら付き合うぞ」", "ヴィオラ「授業前だ。遅刻は騎士の名折れ、早く教室へ向かおう」", "ヴィオラ「昼休みは栄養補給の時間だ。しっかり食べて午後も備えよ」", "ヴィオラ「放課後の訓練場は空いている。{P}、一手合わせ願おう」", "ヴィオラ「夜は剣の手入れをしてから休む。それが私の毎日の日課だ」", "ヴィオラ「深夜まで起きているとは。体調管理も騎士の務めだぞ」"], "voodoo": ["ラヴィ「ふふ、早朝なんて眩しいわ。この子もまだ眠そうでしょう」", "ラヴィ「授業前ね。今日は誰に呪いをかけようか、この子と相談中よ」", "ラヴィ「昼休みの食堂は賑やかね。この子の分まで席を取っておいたわ」", "ラヴィ「放課後の夕日は血の色みたい。ふふ、素敵でしょう{P}」", "ラヴィ「夜の寮は私の時間よ。この子と二人で針仕事をするの、ふふ」", "ラヴィ「深夜こそ呪いの力が強まるの。{P}も一緒にどう？　ふふ」"], "alchemist": ["ユーリス「おはよう、{P}。早朝の実験室は空気が澄んで、反応がよく見えるんだ」", "ユーリス「授業前に試薬の色を確認しておこう。昨日の混合、どうなったかな」", "ユーリス「昼休みは食堂の香りで実験のヒントが浮かぶね。{P}も食べた？」", "ユーリス「放課後は実験の本番だよ。{P}、爆発しても驚かないでね」", "ユーリス「夜の寮は静かで、ポーションの泡の音まで聞こえる。落ち着くね」", "ユーリス「深夜の実験は捗るけど、先生に見つかったら大変だ。内緒だよ」"], "prism": ["ルミナ「おはよー、{P}！朝の光で結晶がキラキラして、すごくきれいだよ」", "ルミナ「授業前は虹色の光を集める練習中。今日もいい色が出そう！」", "ルミナ「昼休みだね、{P}！太陽の光がいちばん強くて、結晶が眩しいくらい」", "ルミナ「放課後の夕日は虹色に染まるんだ。{P}と一緒に見たいな」", "ルミナ「夜の寮でも結晶はほんのり光るの。{P}、きれいだと思わない？」", "ルミナ「深夜に起きてるなんて珍しいね。星の光で結晶が静かに輝いてるよ」"], "demonpink": ["アゼル「うぅ、早朝は苦手だよ……{P}、僕を起こしてくれたら嬉しいな」", "アゼル「授業前だね、{P}。隣の席、僕のために空けておいてくれる？」", "アゼル「昼休みは{P}と一緒に食べたいな。甘いもの、半分こしよう？」", "アゼル「放課後は{P}と遊ぶ時間だよ。どこへ連れて行ってくれるの？」", "アゼル「夜になると元気が出るんだ。{P}、もっと僕とお話ししようよ。耳元で秘密の話、聞かせてあげる」", "アゼル「深夜こそ悪魔の時間だよ、{P}。大人の秘密の話、たくさん聞かせてあげる。顔、赤くなってる？」"], "lily": ["ユリカ「おはようございます、{P}さん。早朝の百合は露で光って、きれいです」", "ユリカ「授業の前に、庭の花へ水をあげてきました。今日も穏やかな日ですね」", "ユリカ「昼休みは日向で少し休みます。{P}さんも、無理しないでくださいね」", "ユリカ「夕方の光は優しくて好きです。百合もほっとしているみたい……」", "ユリカ「夜の寮は静かですね。{P}さん、今日はゆっくり眠れますように」", "ユリカ「深夜に起きているのですか……？体に障るので、早く休んでくださいね」"], "shadowwolf": ["ガロ「……早朝か。影狼と走るには、ちょうどいい時間だ。人は少ない」", "ガロ「授業前だ。遅れるな、{P}。俺は影狼を連れて先に行く」", "ガロ「昼は人が多い。……影狼が落ち着かないから、少し離れる」", "ガロ「放課後か。訓練場で影狼と走ってくる。ついてくるなら勝手にしろ」", "ガロ「夜の校庭は静かでいい。影狼も機嫌がいい。月がよく見える」", "ガロ「深夜は俺の時間だ。影と月明かりがあれば、それでいい。邪魔するな」"], "scholarblue": ["レオ「おはよう、{P}。早朝の図書室は静かで、読書が一番捗るんだ」", "レオ「授業前に昨日の復習を終えたよ。今日の準備は万全だ、{P}」", "レオ「昼休みは軽く本を読む時間だね。{P}も何か読んでいるかい？」", "レオ「放課後は図書室で調べ物だ。気になる文献を見つけたんだ」", "レオ「夜の寮では明日の予習をするよ。{P}も計画的に進めるといい」", "レオ「深夜まで読書とは感心しないが……この章だけ読み終えたいんだ」"], "spiral": ["ノイ「おはよ、{P}！早朝の空の色、絵の具じゃ再現できないくらいきれいだ」", "ノイ「授業前にスケッチを一枚描いたよ。今日の渦の調子は最高だ！」", "ノイ「昼休みは食堂の様子を描くのが楽しいんだ。みんな生き生きしてる」", "ノイ「放課後の夕焼けを描きたいな。{P}、モデルになってくれない？」", "ノイ「夜の寮の明かりは暖かい色だね。絵にするとほっとするんだ」", "ノイ「深夜に描く絵は不思議な渦になるんだ。{P}も見てみる？」"]};
@@ -640,7 +681,7 @@ function weightedPick(pool,count,weightFn){
 }
 function freeRoster(){
  const slot=timeSlot();
- const key=S.day+'-'+slot;
+ const key=S.day+'-'+slot+(isHoliday()?'-h':'');
  if(S.rosterKey===key&&Array.isArray(S.rosterIds))return S.rosterIds.map(id=>byId[id]).filter(c=>c&&!isGone(c.id));
  let roster=[];
  if(slot===0||slot===5){
@@ -648,9 +689,13 @@ function freeRoster(){
   const pool=aliveChars().filter(c=>(slot===0?EARLY_RISERS:NIGHT_OWLS).includes(c.id));
   roster=weightedPick(pool,count,c=>APPEAR_WEIGHT[c.id]||2);
  }else if(slot===1||slot===2){
-  const count=3+Math.floor(Math.random()*3);
-  const pool=aliveChars().filter(c=>TRUANTS.includes(c.id));
-  roster=weightedPick(pool,count,c=>APPEAR_WEIGHT[c.id]||2);
+  if(isHoliday()){
+   roster=weightedPick(aliveChars(),12+(seasonIdx()===1?2:seasonIdx()===3?-2:0),c=>APPEAR_WEIGHT[c.id]||2);
+  }else{
+   const count=3+Math.floor(Math.random()*3);
+   const pool=aliveChars().filter(c=>TRUANTS.includes(c.id));
+   roster=weightedPick(pool,count,c=>APPEAR_WEIGHT[c.id]||2);
+  }
  }else if(slot===3){
   roster=weightedPick(aliveChars(),12+(seasonIdx()===1?2:seasonIdx()===3?-2:0),c=>APPEAR_WEIGHT[c.id]||2);
  }else{
@@ -943,7 +988,7 @@ function freeTime(){
  if(maybeApproach(rosterNow))return;
  const followC=(S.followBlock&&S.followBlock.day===S.day&&!isGone(S.followBlock.id))?chars.find(x=>x.id===S.followBlock.id):null;
  const followNote=followC?'\n（'+followC.name+'がついてきている…。他の子と話そうとしたり、二人の会話に混ざろうとすると邪魔されそうだ）':'';
- show('', '談話室（'+timeLabel()+'）', (slotNow===0?'早朝の談話室。まだ誰も起きていない時間だ。':slotNow===5?'深夜の談話室。みんな寮の自室に戻っている時間だ。':(slotNow===1||slotNow===2)?'授業中の時間。談話室にいるのは、授業をサボっている子たちだけだ。':'放課後の談話室。一番クラスメイトが集まる時間だ。')+(rosterNow.length?'\n話しかけたいクラスメイトを選んでください。':'\n今は誰もいない…。行動して時間を進めると、顔ぶれが変わります。')+followNote+'（1行動で時間が進み、時間帯で顔ぶれが変わります。暇で人と関わるのが好きな子はよくいて、寮の自室に引きこもって勉強する子や人の多い所を避ける子はなかなか出てきません）。1回話すごとに1行動を消費し、あなたも相手のクラスメイトも勉強できないので、二人とも成績ポイントが-3下がります（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）。',[]);
+ show('', '談話室（'+timeLabel()+'）', (slotNow===0?'早朝の談話室。まだ誰も起きていない時間だ。':slotNow===5?'深夜の談話室。みんな寮の自室に戻っている時間だ。':(slotNow===1||slotNow===2)?(isHoliday()?'学校が休みの日の談話室。授業がないので、朝・昼でもみんな集まっている。':'授業中の時間。談話室にいるのは、授業をサボっている子たちだけだ。'):'放課後の談話室。一番クラスメイトが集まる時間だ。')+(rosterNow.length?'\n話しかけたいクラスメイトを選んでください。':'\n今は誰もいない…。行動して時間を進めると、顔ぶれが変わります。')+followNote+'（1行動で時間が進み、時間帯で顔ぶれが変わります。暇で人と関わるのが好きな子はよくいて、寮の自室に引きこもって勉強する子や人の多い所を避ける子はなかなか出てきません）。1回話すごとに1行動を消費し、あなたも相手のクラスメイトも勉強できないので、二人とも成績ポイントが-3下がります（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）。',[]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  const rankNow=myRank();
  rosterNow.forEach(c=>{ const d=document.createElement('div'); d.className='char';
@@ -1579,7 +1624,7 @@ if(S.harshDone&&S.harshDone[c.id]){ show(c.img,c.name,c.name+'にはもう話し
   if(!S.midSeen)S.midSeen={};
   if(!S.midSeen[c.id]){ S.midSeen[c.id]=true; unlocked+='\n\n🌱 '+c.name+'と少し打ち解けて、新しい会話が増えた！'; }
  }
- let attIntro=''; const relIntro=pendingRelLine; pendingRelLine=''; const prefIntro=((S.talkCount[c.id]||0)<=1&&prefMatch(c.id)>0&&GENDER_DATA[c.id].pref)?GENDER_DATA[c.id].pref.split('{P}').join(S.name)+'\n\n':''; const timeIntro=(TIME_LINE[c.id]?TIME_LINE[c.id][timeSlot()].split('{P}').join(S.name)+'\n\n':'');
+ let attIntro=''; const relIntro=pendingRelLine; pendingRelLine=''; const prefIntro=((S.talkCount[c.id]||0)<=1&&prefMatch(c.id)>0&&GENDER_DATA[c.id].pref)?GENDER_DATA[c.id].pref.split('{P}').join(S.name)+'\n\n':''; const timeIntro=((isHoliday()&&(timeSlot()===1||timeSlot()===2)&&HOLIDAY_TIME_LINE[c.id])?HOLIDAY_TIME_LINE[c.id].split('{P}').join(S.name)+'\n\n':TIME_LINE[c.id]?TIME_LINE[c.id][timeSlot()].split('{P}').join(S.name)+'\n\n':'');
  if(att){ if(!S.attDay)S.attDay={}; const ak=c.id+':'+att.kind; const showAtt=att.kind==='study'?(S.curStudy===c.id):(S.attDay[ak]===undefined||S.day-S.attDay[ak]>=3); if(showAtt){ S.attDay[ak]=S.day; attIntro='（成績'+rankNow+'位のあなたを見て）\n'+fn(c)+'「'+att.line+'」\n\n'; } }
  if(next){
   seen.push(next.key);
@@ -2738,6 +2783,7 @@ function eventResult(ev,c,ch){
 }
 function examMenu(msg){
  if(dayGuard())return;
+ if(isHoliday()){ show('','🎌 学校は休み','今日は'+weekdayLabel()+'で学校は休み。教官も休みなので、魔法実技試験は受けられない。\n休みの日は朝から外出に誘ったり、談話室で過ごそう。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  ensurePlayerStats();
  if(!S.examRank)S.examRank={}; if(!S.examDay)S.examDay={};
  const opts=EXAM_ELEMENTS.map(e=>{
@@ -3200,6 +3246,7 @@ function showGrades(){ const list=gradeRanking(); const lines=list.map((x,i)=>{ 
 function normalizeLessonSeen(){ if(!S.lessonSeen||typeof S.lessonSeen!=='object')S.lessonSeen={}; if(!S.lessonLast||typeof S.lessonLast!=='object')S.lessonLast={}; if(!S.lessonPending||typeof S.lessonPending!=='object')S.lessonPending={}; LESSONS.forEach(L=>{ const n=(S.lessons&&S.lessons[L.id])||0; if(!Array.isArray(S.lessonSeen[L.id])){ S.lessonSeen[L.id]=n>=5?[0,1,2,3,4]:Array.from({length:n},(_,i)=>i); if(n>0&&S.lessonLast[L.id]===undefined)S.lessonLast[L.id]=(n-1)%5; } S.lessonSeen[L.id]=[...new Set(S.lessonSeen[L.id].filter(i=>Number.isInteger(i)&&i>=0&&i<L.qs.length))]; }); }
 function lessonMenu(){
  if(dayGuard())return;
+ if(isHoliday()){ show('','🎌 学校は休み','今日は'+weekdayLabel()+'で学校は休み。授業はない。\n朝からクラスメイトを誘って外出したり、談話室でゆっくり過ごそう。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  normalizeLessonSeen();
  show('', '授業を選んでください','受けたい授業を選んでください。授業は先生が教えます（クラスメイトは全員生徒で、一緒に授業を受けます）。各授業は1日1回まで。正解するとスコア+15・成績ポイント+10（間違えると成績ポイント-8で順位が下がります）、一緒に受けたクラスメイトとの好感度が上がることがあり、受講回数に応じてその科目がLvアップします。',[]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
@@ -3212,6 +3259,7 @@ function lessonMenu(){
 }
 function takeLesson(L){
  if(dayGuard())return;
+ if(isHoliday()){ lessonMenu(); return; }
  if(S.attended[L.id]){ lessonMenu(); return; }
  const T=TEACHERS[L.teacher];
  normalizeLessonSeen();
@@ -3263,7 +3311,7 @@ function sleepRoll(){ const d=S.sleepDebt||0; return d>=1&&Math.random()<Math.mi
 function nextDay(auto){
  normalizeGone();
  const seasonBefore=seasonIdx(S.day);
- const skipped=!auto&&!(S.dayActionsUsed>0)&&!isSick();
+ const skipped=!auto&&!(S.dayActionsUsed>0)&&!isSick()&&!isHoliday();
  let skipNote=''; let sleepNote='';
  if(auto){ S.noisySleep=false; S.sleepDebt=(S.sleepDebt||0)+1; sleepNote='🌙 眠らないまま深夜を過ぎて朝を迎えてしまった…（睡眠不足'+S.sleepDebt+'日目）。このまま眠らない日が続くと、授業中や会話中、探索中に寝てしまうかもしれない。\n\n'; }
  else if(!skipped){ if(S.noisySleep){ S.sleepDebt=Math.max(1,S.sleepDebt||0); sleepNote='🥱 ルームメイトがうるさくて眠りが浅く、睡眠不足になってしまった。\n\n'; S.noisySleep=false; } else { if((S.sleepDebt||0)>0)sleepNote='🛏️ 寮の自室でぐっすり眠って、睡眠不足が解消した。\n\n'; S.sleepDebt=0; } }
@@ -3302,7 +3350,7 @@ function nextDay(auto){
  const roommateNote=roommateChangeCheck();
  updateHud();
  if(epilogueReady()){ epilogue(); return; }
- show('', '次の日 ― '+S.day+'日目 '+seasonLabel(), (!deathIncident()&&seasonIdx(S.day)!==seasonBefore?'\n'+season().icon+' 季節が'+season().name+'に変わった！ '+season().desc+'\n\n':'')+oversleepNote+sleepNote+skipNote+(auto?'今日は10回行動したので、1日が終わりました。\n':'')+S.day+'日目になりました。HP・MP・ポーションが回復し、授業もまた受けられます。\n今日の行動は10回までです（話す・授業・バトルで1回ずつ消費します）。'+(sulked.length?'\n\n😢 しばらく話しかけていないので、拗ねてしまった子がいます…\n'+sulked.join('\n')+'\n好感度が高い子は、3日以上話しかけないと拗ねて好感度が下がります。今日は話しかけてあげましょう。':'') +pasiriNote+rivalNote+scholarshipNote+spoilNote+sickNote+roommateNote, [{label:'学園生活へ',next:()=>hub()}]); }
+ show('', '次の日 ― '+dayLabel()+' '+seasonLabel(), (!deathIncident()&&seasonIdx(S.day)!==seasonBefore?'\n'+season().icon+' 季節が'+season().name+'に変わった！ '+season().desc+'\n\n':'')+oversleepNote+sleepNote+skipNote+(auto?'今日は10回行動したので、1日が終わりました。\n':'')+dayLabel()+'になりました。HP・MP・ポーションが回復しました。'+(deathIncident()?'':isHoliday()?'\n🎌 今日は'+weekdayLabel()+'で学校は休み。授業はないので、朝から外出に誘ったり、談話室でみんなと過ごせる。':isHoliday(S.day+1)?'\n📅 今日は'+weekdayLabel()+'で授業がある日。明日は学校が休みだ。':'\n📅 今日は'+weekdayLabel()+'で授業がある日。朝・昼に外出へ誘って乗ってくれるのはサボリ魔だけで、真面目な子は放課後（夕）か休みの日まで待ってと言う。')+'\n今日の行動は10回までです（話す・授業・バトルで1回ずつ消費します）。'+(sulked.length?'\n\n😢 しばらく話しかけていないので、拗ねてしまった子がいます…\n'+sulked.join('\n')+'\n好感度が高い子は、3日以上話しかけないと拗ねて好感度が下がります。今日は話しかけてあげましょう。':'') +pasiriNote+rivalNote+scholarshipNote+spoilNote+sickNote+roommateNote, [{label:'学園生活へ',next:()=>hub()}]); }
 function dayGuard(){ if(S.actions!==undefined && S.actions<=0){ nextDay(true); return true; } return false; }
 const STUDY_TEXT={
  fire:'炎魔法の教科書を開き、火種の制御式を何度もなぞった。指先に小さな炎を灯しては消す練習で、感覚が少しずつ掴めてきた。',
@@ -3378,7 +3426,7 @@ function inviteToRoom(c){
  if(prefMatch(c.id)<0&&aff<10&&!relOf(c.id)){ roomRefuse(c,ROOM_DATA[c.id].refuse,c.name+'はあなたと距離を置いていて、部屋には来てくれなかった…。仲良くなるまでは、部屋に呼んでも来てくれない'); return; }
  const slot=timeSlot();
  const tstyle=(likeMismatch(c)&&!relOf(c.id))?'normal':(TIME_STYLE[c.id]||'normal');
- const badTime=(slot===0||slot===1||slot===2||slot===5);
+ const badTime=(slot===0||slot===1||(slot===2&&!isHoliday())||slot===5);
  if(badTime&&tstyle!=='anytime'){
    if(relOf(c.id)){
      if(REL_TIME_ANGRY[c.id]){
@@ -3414,7 +3462,7 @@ function inviteToRoom(c){
 function roomInviteMenu(){
  if(dayGuard())return;
  updateHud();
- show('', '寮の自室 ― クラスメイトを呼ぶ', '誰を部屋に呼びますか？\n仲がいいほど来てくれやすく、同性同士のほうが来てくれる確率が高いです。異性は部屋に一人で行くのを躊躇して、好感度が高くないとほぼ来てくれません（喜んで来るタイプもいます）。\n時間帯でも変わります：早朝・朝は寝ていて／眠くて来ず、昼は授業中で来ず、夕方と夜は来てくれやすく、深夜は怪しいと警戒されてあまり来ません。ただし時間帯関係なく無理して来てくれるタイプもいれば、変な時間に呼ぶと怒って好感度が下がるタイプもいます（今は'+timeLabel()+'）。親友・ライバル・恋人・相棒は来てくれる確率が高く、変な時間にキレていたタイプも関係があれば来てくれる場合があります。ただし関係があっても変な時間に呼ぶと怒って好感度が下がるタイプもいます。断られた相手は、その日はもう呼んでも来てくれません。来てくれたら部屋での会話（各キャラ16種類、親友・ライバル・恋人・相棒には関係専用の部屋会話も各3種類あります。同じ会話は二度と出ません）で1行動を消費し、選択肢で好感度が上がったり下がったりします。'+(S.dormBan?'🚫 風紀違反を繰り返したため、異性の子は自室に呼ぶこともできない。':'')+'（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）',[
+ show('', '寮の自室 ― クラスメイトを呼ぶ', '誰を部屋に呼びますか？\n仲がいいほど来てくれやすく、同性同士のほうが来てくれる確率が高いです。異性は部屋に一人で行くのを躊躇して、好感度が高くないとほぼ来てくれません（喜んで来るタイプもいます）。\n時間帯でも変わります：早朝・朝は寝ていて／眠くて来ず、昼は授業中で来ず（休みの日は昼でも来てくれます）、夕方と夜は来てくれやすく、深夜は怪しいと警戒されてあまり来ません。ただし時間帯関係なく無理して来てくれるタイプもいれば、変な時間に呼ぶと怒って好感度が下がるタイプもいます（今は'+timeLabel()+'）。親友・ライバル・恋人・相棒は来てくれる確率が高く、変な時間にキレていたタイプも関係があれば来てくれる場合があります。ただし関係があっても変な時間に呼ぶと怒って好感度が下がるタイプもいます。断られた相手は、その日はもう呼んでも来てくれません。来てくれたら部屋での会話（各キャラ16種類、親友・ライバル・恋人・相棒には関係専用の部屋会話も各3種類あります。同じ会話は二度と出ません）で1行動を消費し、選択肢で好感度が上がったり下がったりします。'+(S.dormBan?'🚫 風紀違反を繰り返したため、異性の子は自室に呼ぶこともできない。':'')+'（今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回）',[
   {label:'寮の自室に戻る',next:()=>dormRoom()}]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  const guestNow=currentRoommateGuest(); const rmNow=roommateChar();
@@ -3849,6 +3897,7 @@ function visitOpenChance(c){
  const slot=timeSlot(), aff=S.affinity[c.id]||0;
  if(aff<=-5)return 0;
  let p=[0.15,0.35,0.40,0.70,0.65,0.20][slot];
+ if(isHoliday()&&(slot===1||slot===2))p=slot===1?0.65:0.70;
  const mismatch=likeMismatch(c)&&!relOf(c.id);
  if(INVITE_STYLE[c.id]==='eager'&&!mismatch)p+=0.25;
  if(INVITE_STYLE[c.id]==='cautious')p-=0.25;
@@ -4291,7 +4340,7 @@ function roommateLocation(c){
  else if(inTalk)loc='talk';
  else if(inLib)loc='library';
  else if(slot===0)loc=Math.random()<(EARLY_RISERS.includes(c.id)?0.7:0.92)?'room':'out';
- else if(slot===1||slot===2)loc=Math.random()<(TRUANTS.includes(c.id)?0.3:SLEEPY_HEADS.includes(c.id)?0.45:0.05)?'room':'class';
+ else if((slot===1||slot===2)&&!isHoliday())loc=Math.random()<(TRUANTS.includes(c.id)?0.3:SLEEPY_HEADS.includes(c.id)?0.45:0.05)?'room':'class';
  else{
   const home=Math.max(0.25,Math.min(0.85,0.68-(APPEAR_WEIGHT[c.id]||2)*0.045-(LIB_WEIGHT[c.id]||0)*0.035));
   loc=Math.random()<home?'room':'out';
@@ -4504,6 +4553,9 @@ const OUTING_PAY={ruby:'rely',cyan:'own',rose:'treat',ignis:'rely',crimson:'rely
 const OUTING_DEST={ruby:'far',cyan:'secret',rose:'far',ignis:'far',crimson:'secret',volt:'far',void:'secret',mono:'near',melty:'far',necro:'secret',fallen:'far',elf:'far',chrono:'near',glacier:'secret',blackrose:'far',seraph:'near',ember:'far',ghost:'secret',dream:'near',snake:'secret',aegis:'near',verde:'secret',violetknight:'near',catlantern:'far',voodoo:'secret',aqualily:'near',prim:'secret',abyss:'far',alchemist:'far',prism:'far',demonpink:'secret',lily:'near',shadowwolf:'secret',scholarblue:'near',spiral:'far'};
 const OUTING_OBJECT={ruby:'sulk',cyan:'player',rose:'sulk',ignis:'sulk',crimson:'sulk',volt:'sulk',void:'obedient',mono:'obedient',melty:'sulk',necro:'obedient',fallen:'sulk',elf:'sulk',chrono:'obedient',glacier:'sulk',blackrose:'obedient',seraph:'obedient',ember:'sulk',ghost:'player',dream:'player',snake:'sulk',aegis:'obedient',verde:'sulk',violetknight:'obedient',catlantern:'sulk',voodoo:'sulk',aqualily:'player',prim:'obedient',abyss:'sulk',alchemist:'obedient',prism:'sulk',demonpink:'sulk',lily:'player',shadowwolf:'obedient',scholarblue:'obedient',spiral:'obedient'};
 const OUTING_EXPLOITER_OBJECT={rose:'ロゼリア「まあ、遠いから駄目ですって？　……でも、あなたのお財布で素敵なものを買う約束でしょう？　ほら、行きましょう」',melty:'ミラ「え、遠いからダメ？　わたしと長く一緒にいたくないの？　……だめ、今日は{P}のお金で買ってほしいものがあるの。ついてきて♡」',crimson:'セイン「は？　遠いとか関係ねえだろ。お前は俺の財布係なんだから、黙ってついてこい」',elf:'シルヴェ「遠いから行かない？　僕に逆らうつもりかい。……いいからついてきたまえ。買うものは決まっている」',glacier:'レイ「遠いから何だ。お前が払うんだ、文句言うな。行くぞ」',snake:'セト「は？　ノリ悪いなあんた。……でも財布はあんただろ。ほら、ついてこい」',verde:'エメラ「あら、心配性ね。でも今日はあなたの財布で買いたいものがあるの。逃げられないわよ、ついてきて」',voodoo:'ラヴィ「ふふ、遠いから嫌なの？　でもね、今日は{P}のお金で新しい糸と布を買うの。……ついてきて」',abyss:'カイ「遠いかどうかは関係ない。君は僕の買い物に付き合う立場だろう。……行くよ」',demonpink:'アゼル「えー、遠いとか言わないでよ君。せっかく君のお金で楽しい買い物ができるのに。ほら、ついてきて」'};
+const OUTING_SCHOOL_WAIT={cyan:'僕は授業をサボる趣味はない。放課後なら付き合う。予定も空けておくから、夕方に誘ってくれ',rose:'あら、授業中よ？ 令嬢がサボるなんてピクに笑われるわ。放課後、薔薇の庭で待ってるから、その時に誘いなさい。休みの日ならお茶会より優先してあげる',void:'……授業だ。……放課後なら、行く。……それまで待て',mono:'え、今は授業中だよ？ ノートを写すのに必死なんだ。放課後なら本屋に付き合うけど、夕方まで待ってくれる？',melty:'わたしは{P}と出かけたいけど、授業中は{P}の席を見てる時間なの♡ 放課後になったら真っ先に迎えに来てね。休みの日なら朝からずっと一緒だよ',necro:'……授業は、死者への礼儀を学ぶ時間。……放課後か、休みの日に。……約束は、守るわ',elf:'授業を抜け出して遊ぶなど、エルフの誇りが許さない。放課後なら付き合ってあげてもいい。夕方、出直したまえ',chrono:'今は授業の時間だよ。時間は守らないとね。放課後なら時計店の通りに行こう。夕方に誘って',glacier:'授業中だ。サボる理由がない。放課後なら行く。それまで待て',blackrose:'申し訳ありません、今は授業の時間です。放課後でしたらご一緒できます。夕方に改めてお誘いください。休日でしたら朝からでも大丈夫です',seraph:'ごめんなさい、今は授業中なんです。放課後なら喜んでご一緒します。夕方まで待っていてくださいね',ghost:'……授業、ある。……放課後なら、いいよ。……夕方、迎えに来て',aegis:'授業をサボるのは規律に反する。放課後なら、街の見回りも兼ねて付き合おう。夕方に声をかけてくれ',verde:'あら、授業中に誘うなんて大胆ね。でも私は出席して成績をキープする主義なの。放課後か休みの日に、ゆっくり誘ってちょうだい',violetknight:'授業中です。騎士たる者、学びを疎かにできません。放課後であれば同行します。夕方にお声がけください',voodoo:'ふふ、今は授業中。人形も「サボっちゃだめ」って言ってる。放課後か休みの日なら、私と人形でついて行くよ',aqualily:'……授業、あるの。……放課後なら、行ける。……夕方、待ってて',prim:'今は授業中だよ。影も教室でじっとしてる。放課後か休みの日なら、星屑みたいな場所に連れて行ってあげる',abyss:'授業を抜けるほど、君との外出に価値があるとは思えない。放課後なら検討する。夕方、出直して',alchemist:'今は授業中だよ。実験の途中なんだ。放課後か休みの日なら、材料探しに付き合ってほしいな',prism:'えー、今授業中だよ？ 結晶の光も教室でキラキラしてるのに。放課後か休みの日なら、虹色の場所に行こう！',lily:'ごめんね、今は授業中なの。放課後ならお花屋さんに行きたいな。夕方に誘ってくれる？',shadowwolf:'……授業だ。放課後なら行く。夕方、来い',scholarblue:'授業中だよ。記録を取るのに忙しいんだ。放課後か休みの日なら書店巡りに付き合うよ。夕方に声をかけて',spiral:'今は授業中だよ。壁画のスケッチは放課後の光の方が綺麗なんだ。夕方か休みの日に誘って'};
+const OUTING_SKIP_LINE={ruby:'へへ、授業サボって街に行くとか最高じゃん。先生に見つかる前に行くぞ、あんた',ignis:'授業？ そんなもんより街だろ！ サボって行くぞ、{P}。炎みたいに速く抜け出そうぜ',volt:'授業は退屈だ。サボって街へ行く方が、雷みたいに刺激的だぜ',fallen:'授業をサボるなんて、堕天使的には大正解。先生の目を盗んで行こう、{P}',ember:'授業サボってお出かけ？ やった！ コエンも連れて行くけど、先生には内緒だよ',snake:'授業中に出かけるの？ いいね、あんたも悪い子だ。俺は元々サボるつもりだったけど',crimson:'授業？ サボって行こうぜ。糸が街の方に引っ張ってるんだ、仕方ないだろ',demonpink:'授業サボって二人で街とか、君も大胆だね。僕は大歓迎だよ、見つからないように行こう',dream:'……授業、眠い。……街に行くなら、起きる。……サボって、行こう',catlantern:'授業サボってお出かけにゃ！ フェリは元々寝るつもりだったから、ちょうどいいにゃ'};
+function outingReturnEstimate(dist){ const used=(S.dayActionsUsed||0)+dist; return used<=7?'夕方までには帰れそうだ。':used===8?'夜までには帰れそうだ（門限セーフ）。':'⚠️ 深夜帰りになって遅刻しそうだ。'; }
 function outingBanned(){ return !!(S.outingBanUntil&&S.day<S.outingBanUntil); }
 function outingAbsoluteRefuse(c){
  if(isGone(c.id))return goneLabel(c.id);
@@ -4533,24 +4585,30 @@ function outingMenu(){
  if(outingBanned()){ show('','🚫 外出禁止中','帰りが遅いことが続いたため、先生から外出禁止を言い渡されている。\nあと'+(S.outingBanUntil-S.day)+'日は外出できない。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  const slot=timeSlot();
  if(slot===0||slot>=4){ show('','🏙️ 外出に誘う','外出していいのは朝から夕方までだ。今は'+TIME_SLOTS[slot]+'なので、外には出られない。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
- show('','🏙️ 外出に誘う（'+timeLabel()+'）','クラスメイトを誘って街へ出かけよう。かかる時間は行き先次第（近場は2行動、遠い場所は5行動）。仲の良い子は基本断らないが、仲の悪い子は断られやすい。\n外出は朝からで、夕方までに帰らないといけない。夕方に帰れば遅刻ではないが、夜・深夜に帰ると遅刻で先生に説教され、成績が下がり、行動回数を無駄に消費して深夜になる。何度も繰り返すと外出禁止になる。'+(slot===3?'\n⚠️ 今は夕方。出かけると帰りが夜になって遅刻する可能性が高い。':'')+'\n所持金：'+(S.money||0)+'円（パシリにしている相手は、所持金が'+OUTING_WALLET_MIN+'円未満だと財布を見せろと言われて断る）',
+ show('','🏙️ 外出に誘う（'+dayLabel()+' '+timeLabel()+'）','クラスメイトを誘って街へ出かけよう。かかる時間は行き先次第（近場は2行動、遠い場所は5行動）。仲の良い子は基本断らないが、仲の悪い子は断られやすい。\n'+(isHoliday()?'🎌 今日は学校が休み。授業がないので、朝から誰でも誘える。':slot===3?'📅 今日は授業がある日だけど、今は放課後。真面目な子も誘える。':'📅 今日は授業がある日。今は授業中なので、誘って乗ってくれるのはサボリ魔だけ。真面目な子は「放課後まで待って」「休みの日に」と言う（断りではないので、夕方に誘い直せる）。')+'\n門限は夜まで。夜までに帰れば遅刻ではないが、深夜に帰ると遅刻で先生に説教され、成績が下がり、行動回数を無駄に消費する。何度も繰り返すと外出禁止になる。'+(slot===3?((S.dayActionsUsed||0)>=7?'\n⚠️ もう夕方遅い。近場でも深夜帰りになって遅刻するかもしれない。':'\n今は夕方。近場なら夜帰りで門限セーフだが、遠い場所は深夜帰りで遅刻する。'):'')+'\n所持金：'+(S.money||0)+'円（パシリにしている相手は、所持金が'+OUTING_WALLET_MIN+'円未満だと財布を見せろと言われて断る）',
   [{label:'やめておく',next:()=>hub()}]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  aliveChars().forEach(c=>{
   const blocked=outingAbsoluteRefuse(c);
   const refusedToday=S.outingRefusedDay&&S.outingRefusedDay[c.id]===S.day;
-  const d=document.createElement('div'); d.className='char'; if(blocked||refusedToday)d.style.opacity='.55';
-  d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="small">好感度 ${affText(c.id)}${relTag(c.id)}</p><p>${blocked?blocked:refusedToday?'今日は断られた':S.pasiri===c.id?'パシリにしている相手・断らないが全部買わされる':c.name+'を誘う'}</p></div>`;
+  const wait=outingSchoolWait(c);
+  const d=document.createElement('div'); d.className='char'; if(blocked||refusedToday||wait)d.style.opacity='.55';
+  d.innerHTML=`<img src="${c.img}"><div class="info"><h3>${c.name}</h3><span class="tag">${c.type}</span><p class="small">好感度 ${affText(c.id)}${relTag(c.id)}</p><p>${blocked?blocked:refusedToday?'今日は断られた':wait?'🕐 授業中・放課後（夕）か休みの日に誘って':S.pasiri===c.id?'パシリにしている相手・断らないが全部買わされる':(!isHoliday()&&(slot===1||slot===2)&&isTruant(c.id))?c.name+'を誘う（サボリ魔・授業中でもOK）':c.name+'を誘う'}</p></div>`;
   d.onclick=()=>outingInvite(c);
   g.appendChild(d);
  });
  area.appendChild(g);
 }
+function outingSay(c,line){ return String(line).startsWith(c.name+'「')?line:c.name+'「'+line+'」'; }
 function outingInvite(c){
  const data=OUTING_DATA[c.id];
  const blocked=outingAbsoluteRefuse(c);
  if(blocked){
-  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘ってみたが……\n\n'+c.name+'「'+data.refuse+'」\n\n（'+blocked+'）',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
+  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘ってみたが……\n\n'+outingSay(c,data.refuse)+'\n\n（'+blocked+'）',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
+  return;
+ }
+ if(outingSchoolWait(c)){
+  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘うと……\n\n'+outingSay(c,OUTING_SCHOOL_WAIT[c.id])+'\n\n（今は授業中。断りではないので好感度は下がらず、今日はもう誘えない扱いにもならない。放課後（夕）か、学校が休みの日に誘い直そう）',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
  if(S.outingRefusedDay&&S.outingRefusedDay[c.id]===S.day){
@@ -4558,41 +4616,41 @@ function outingInvite(c){
   return;
  }
  if(S.pasiri===c.id&&(S.money||0)<OUTING_WALLET_MIN){
-  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘うと、まず財布を見せろと言われた。\n\n'+c.name+'「'+data.wallet+'」\n\n所持金が'+(S.money||0)+'円しかないので、断られてしまった。',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
+  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘うと、まず財布を見せろと言われた。\n\n'+outingSay(c,data.wallet)+'\n\n所持金が'+(S.money||0)+'円しかないので、断られてしまった。',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
- const strained=!!(S.outingTreatStrain&&S.outingTreatStrain[c.id]);
+ const strained=!!(S.outingTreatStrain&&S.outingTreatStrain[c.id]&&S.outingTreatStrain[c.id]<S.day&&S.pasiri!==c.id);
  if(strained)delete S.outingTreatStrain[c.id];
  const refuseP=outingRefuseChance(c)+(strained?40:0);
  if(!(S.outingAcceptedDay&&S.outingAcceptedDay[c.id]===S.day)&&Math.random()*100<refuseP){
   if(!S.outingRefusedDay)S.outingRefusedDay={};
   S.outingRefusedDay[c.id]=S.day; updateHud();
   const rline=(strained&&OUTING_TREAT_DATA[c.id])?OUTING_TREAT_DATA[c.id].strain:data.refuse;
-  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘ってみたが……\n\n'+c.name+'「'+rline+'」\n\n断られてしまった。今日はもう誘えない。',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
+  show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘ってみたが……\n\n'+outingSay(c,rline)+'\n\n断られてしまった。今日はもう誘えない。',[{label:'別の子を誘う',next:()=>outingMenu()},{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
  const exploiter=S.pasiri===c.id;
  if(!S.outingAcceptedDay)S.outingAcceptedDay={}; S.outingAcceptedDay[c.id]=S.day; updateHud();
- show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘うと、頷いてくれた。\n\n'+c.name+'「'+data.accept+'」'+(exploiter?'\n\n……ただし、欲しいものを全部買わされそうな予感がする。':''),
+ show(c.img,'🏙️ 外出に誘う',c.name+'を外に誘うと、頷いてくれた。\n\n'+(!isHoliday()&&(timeSlot()===1||timeSlot()===2)&&OUTING_SKIP_LINE[c.id]?outingSay(c,OUTING_SKIP_LINE[c.id])+'\n\n':'')+outingSay(c,data.accept)+''+(exploiter?'\n\n……ただし、欲しいものを全部買わされそうな予感がする。':''),
   [{label:'行き先を聞く',next:()=>outingPropose(c)},{label:'やっぱりやめる',next:()=>hub()}]);
 }
 function outingPropose(c){
  const d=OUTING_DEST_DATA[c.id];
  const type=OUTING_DEST[c.id]||'near';
  if(type==='near'){
-  show(c.img,'🏙️ 行き先',c.name+'「'+d.propose+'」\n\n行き先は'+d.dest+'。近場なので、夕方までには帰れそうだ。',
+  show(c.img,'🏙️ 行き先',outingSay(c,d.propose)+'\n\n行き先は'+d.dest+'。近場なので、'+outingReturnEstimate(2),
    [{label:'出かける（2行動）',next:()=>outingGo(c,2)},{label:'やっぱりやめる',next:()=>hub()}]);
   return;
  }
  if(type==='far'){
-  show(c.img,'🏙️ 行き先',c.name+'「'+d.propose+'」\n\n行き先は'+d.dest+'。\n⚠️ そこは遠い場所だ。付いていくと帰ってくるのが遅くなって、夜・深夜の帰りで遅刻するかもしれない。',
+  show(c.img,'🏙️ 行き先',outingSay(c,d.propose)+'\n\n行き先は'+d.dest+'。\n⚠️ そこは遠い場所だ。付いていくと帰ってくるのが遅くなって、深夜帰りで遅刻するかもしれない。',
    [{label:'何も言わず付いていく（5行動）',next:()=>outingGo(c,5)},
     {label:'「そこは遠くない？帰りが遅くなるよ」と忠告する',next:()=>outingObject(c)},
     {label:'やっぱりやめる',next:()=>hub()}]);
   return;
  }
  // secret: destination not told
- show(c.img,'🏙️ 行き先',c.name+'「'+d.propose+'」\n\n'+c.name+'はどこに行くか教えてくれない。どこに連れて行かれるか分からない。',
+ show(c.img,'🏙️ 行き先',outingSay(c,d.propose)+'\n\n'+c.name+'はどこに行くか教えてくれない。どこに連れて行かれるか分からない。',
   [{label:'何も聞かず付いていく（かかる時間不明）',next:()=>outingGo(c,'secret')},
    {label:'「どこに行くの？遠い場所じゃない？」と聞く',next:()=>outingObject(c)},
    {label:'やっぱりやめる',next:()=>hub()}]);
@@ -4614,7 +4672,7 @@ function outingObject(c){
   S.outingRefusedDay[c.id]=S.day;
   if(S.outingAcceptedDay)delete S.outingAcceptedDay[c.id];
   updateHud();
-  show(c.img,'🏙️ 行き先',c.name+'「'+d.object+'」\n\n'+c.name+'は機嫌を損ねて、外出自体がなしになってしまった。今日はもう誘えない。（'+c.name+'の好感度'+g+'）',
+  show(c.img,'🏙️ 行き先',outingSay(c,d.object)+'\n\n'+c.name+'は機嫌を損ねて、外出自体がなしになってしまった。今日はもう誘えない。（'+c.name+'の好感度'+g+'）',
    [{label:'学園生活に戻る',next:()=>hub()}]);
   return;
  }
@@ -4623,7 +4681,7 @@ function outingObject(c){
  S.outingObjectDay[c.id]=S.day;
  const g=firstToday?bond(c.id,1):0; updateHud();
  const how=type==='player'?'プレイヤーの行きたい近場に行くことにした。':'近場に行き先を変えてくれた。';
- show(c.img,'🏙️ 行き先',c.name+'「'+d.object+'」\n\n'+how+'夕方までには帰れそうだ。'+(firstToday?'（'+c.name+'の好感度'+(g>0?'+'+g:'±0')+'）':''),
+ show(c.img,'🏙️ 行き先',outingSay(c,d.object)+'\n\n'+how+outingReturnEstimate(2)+(firstToday?'（'+c.name+'の好感度'+(g>0?'+'+g:'±0')+'）':''),
   [{label:'出かける（2行動）',next:()=>outingGo(c,2)},{label:'やっぱりやめる',next:()=>hub()}]);
 }
 function outingLate(c,extraText){
@@ -4640,9 +4698,15 @@ function outingLate(c,extraText){
  updateHud();
  return extraText+'\n\n帰りが遅くなってしまい、先生に説教された。（成績-'+loss+'／遅刻'+(banText?'':S.outingLateCount+'回目')+'）'+banText;
 }
-function outingReturn(c,text,late){
+function outingReturn(c,text,late,shown){
+ // Show the outing itself first (casual outfit), then the return screen
+ // (uniform again) when the player heads back.
+ if(!shown&&text.includes('街へ出かけた。')){
+  show(c.img,'🏙️ 外出中',text,[{label:'学園へ帰る',next:()=>outingReturn(c,text,late,true)}]);
+  return;
+ }
  if(late&&(S.dayActionsUsed||0)<9){ S.dayActionsUsed=9; S.actions=Math.min(S.actions===undefined?1:S.actions,1); }
- const finalText=late?outingLate(c,text+'\n\n帰りが夜になってしまった。説教を受けているうちに、行動回数を無駄に消費して深夜になってしまった。'):text+'\n\n夕方までに学園へ戻れた。遅刻ではない。';
+ const finalText=late?outingLate(c,text+'\n\n帰りが深夜になってしまった。説教を受けているうちに、行動回数を無駄に消費してしまった。'):text+'\n\n'+((S.dayActionsUsed||0)>=8?'夜までに学園へ戻れた。門限には間に合った。':'夕方までに学園へ戻れた。遅刻ではない。');
  const over=S.actions<=0;
  show(c.img,'🏙️ 外出から帰る',finalText,over?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[{label:'学園生活に戻る',next:()=>hub()}]);
 }
@@ -4708,18 +4772,18 @@ function outingGo(c,dist,treatChoice){
  const trouble=rate>0&&Math.random()*100<rate;
  const sceneText='街へ出かけた。'+data.scene+costText;
  if(!trouble){
-  const late=(S.dayActionsUsed||0)>=8;
+  const late=(S.dayActionsUsed||0)>=9;
   outingReturn(c,sceneText+(type==='none'?'\n\n'+data.trouble:''),late);
   return;
  }
  if(type==='weird'){
   spendAction(); updateHud();
-  const late=(S.dayActionsUsed||0)>=8;
+  const late=(S.dayActionsUsed||0)>=9;
   outingReturn(c,sceneText+'\n\n'+data.trouble+'\n\n変な場所に連れて行かれたせいで、帰るのが遅くなってしまった。',late);
   return;
  }
  if(type==='abandon'){
-  const late=(S.dayActionsUsed||0)>=8;
+  const late=(S.dayActionsUsed||0)>=9;
   outingReturn(c,sceneText+'\n\n'+data.trouble+'\n\n置き去りにされて、一人で学園へ帰ることになった。',late);
   return;
  }
@@ -4732,28 +4796,28 @@ function outingGo(c,dist,treatChoice){
    }},
    {label:'探さないで自分だけ帰る',next:()=>{
      const g=bond(c.id,-10); updateHud();
-     outingReturn(c,c.name+'を探さずに、一人で学園へ帰ってしまった。\n\nあとで'+c.name+'に知られて、すっかり嫌われてしまった。（'+c.name+'の好感度'+g+'）',(S.dayActionsUsed||0)>=8);
+     outingReturn(c,c.name+'を探さずに、一人で学園へ帰ってしまった。\n\nあとで'+c.name+'に知られて、すっかり嫌われてしまった。（'+c.name+'の好感度'+g+'）',(S.dayActionsUsed||0)>=9);
    }}]);
 }
 
 function hub(){ if(dayGuard())return; normalizeGone(); normalizeBestFriend(); if(epilogueReady()){ epilogue(); return; } S.mode='hub'; S.freeReturn='hub'; S.place='hub';
  if(isSick()){
    updateHud();
-   show('','🤢 体調不良 ― '+S.day+'日目 '+seasonLabel()+' '+timeLabel(),
+   show('','🤢 体調不良 ― '+dayLabel()+' '+seasonLabel()+' '+timeLabel(),
      '腐ったものを食べさせられて、体調不良になってしまった…。\nあと'+(S.sickUntil-S.day)+'日は、寮の自室で眠る以外の行動ができない。\n（体調不良の間は欠席扱いにならない）',
      [{label:'🛏️ 寮の自室で眠る',next:()=>trySleep()}]);
    return;
  }
- show('', '学園生活 ― '+S.day+'日目 '+seasonLabel()+' '+timeLabel(), (deathIncident()?(S.name+'は、親友を失ったあの夜から'+Math.max(0,S.day-(S.miraIncident.day||S.day))+'日が過ぎた。学園は静まり返り、誰とも普通には話せない。\n'):(S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n'))+(deathIncident()?'季節イベントも中止になったまま、笑い声は聞こえない。\n今日も、ただ時間が過ぎていく。（1日に10回まで行動できます）\nあなたの成績順位：':(season().icon+' '+season().name+'：'+season().desc+(todayEvent()?'\n🎉 今日は季節イベント「'+todayEvent().name+'」の日だ！':'\n次の季節イベント「'+nextEvent().ev.name+'」まであと'+nextEvent().inDays+'日。')+'\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'))+myRank()+'位／'+gradeRanking().length+'人中'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'　総合魔法ランク：'+overallMagicRank()+'　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+roommateHubText()+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(aliveChars().some(c=>relOf(c.id))?'\n関係：'+aliveChars().filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(!deathIncident()&&aliveChars().some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
+ show('', '学園生活 ― '+dayLabel()+' '+seasonLabel()+' '+timeLabel(), (deathIncident()?(S.name+'は、親友を失ったあの夜から'+Math.max(0,S.day-(S.miraIncident.day||S.day))+'日が過ぎた。学園は静まり返り、誰とも普通には話せない。\n'):(S.name+'（'+(S.gender==='male'?'男':S.gender==='female'?'女':'')+'）の'+S.school+'での学園生活は続いている。\n'))+(deathIncident()?'季節イベントも中止になったまま、笑い声は聞こえない。\n今日も、ただ時間が過ぎていく。（1日に10回まで行動できます）\nあなたの成績順位：':(season().icon+' '+season().name+'：'+season().desc+(todayEvent()?'\n🎉 今日は季節イベント「'+todayEvent().name+'」の日だ！':'\n次の季節イベント「'+nextEvent().ev.name+'」まであと'+nextEvent().inDays+'日。')+(isHoliday()?'\n🎌 今日は'+weekdayLabel()+'で学校は休み。授業はなく、朝から誰でも外出に誘える。談話室にも朝・昼からみんな集まる。':'\n📅 今日は'+weekdayLabel()+'で授業がある日。朝・昼に外出へ誘って乗ってくれるのはサボリ魔だけで、真面目な子は放課後（夕）か休みの日まで待ってと言う。'+(isHoliday(S.day+1)?'明日は休みだ。':''))+'\n今日はどう過ごす？（1日に10回まで行動できます）\nあなたの成績順位：'))+myRank()+'位／'+gradeRanking().length+'人中'+(titleOf(myRank())?'（'+titleOf(myRank())+'）':'')+'　総合魔法ランク：'+overallMagicRank()+'　今日の残り行動：'+(S.actions===undefined?10:S.actions)+'回　所持金：'+(S.money||0)+'円'+((S.badReputationUntil&&S.day<S.badReputationUntil)?'\n😱 別れた相手に言いふらされ、みんなに最低と言われて距離を置かれています（あと'+(S.badReputationUntil-S.day)+'日、好感度が上がりにくい）':'')+((S.sleepDebt||0)>=1?'\n🥱 睡眠不足'+S.sleepDebt+'日目。眠らない日が続くと、授業中・会話中・探索中に寝てしまったり、丸一日寝過ごしたりするかもしれません。寮の自室で眠りましょう。':'')+(S.nickname?'\n🏷️ あなたのあだ名は「'+S.nickname+'」です（言いふらされて付いてしまった…）':'')+roommateHubText()+(S.pasiri?'\n👑 あなたは今、'+pasiriChar().name+'のパシリをしています。他のクラスメイトは通常の会話をしてくれません。':'')+(aliveChars().some(c=>relOf(c.id))?'\n関係：'+aliveChars().filter(c=>relOf(c.id)).map(c=>c.name+'（'+REL_TYPES[relOf(c.id)].icon+REL_TYPES[relOf(c.id)].label+'）').join('、'):'')+(!deathIncident()&&aliveChars().some(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id]))?(S.pasiri?'\n🌟 好感度MAXの相手の特別な物語が解放されていますが、パシリの間は見られません。パシリをやめたら話しかけてみましょう。':'\n🌟 好感度MAXの相手の特別な物語が解放されています！話しかけてみましょう。'):'')+'\n\n好感度が一番高い相手：'+(bestBond().c?bestBond().c.name+relTag(bestBond().c.id)+'（'+affText(bestBond().c.id)+'）':'まだいない'),[
   ...(todayEvent()?[{label:todayEvent().icon+' 季節イベント「'+todayEvent().name+'」'+(deathIncident()?'（事件のあと・中止）':'に参加する（今日だけ・1行動）'),next:()=>eventMenu()}]:[]),
   ...(miraDangerReady()?[{label:'⚠️ ミラの部屋に行く（ミラからの特別な誘い・深夜のみ）',next:()=>miraDanger()}]:[]),
   ...(loverChar()?[{label:'💔 恋人の'+loverChar().name+'に別れたいと言う（いつでも言える・付き合ってすぐでもOK）',next:()=>playerBreakup(loverChar())}]:[]),
   ...(deathIncident()?[]:aliveChars().filter(c=>(S.affinity[c.id]||0)>=AFF_MAX&&!(S.storySeen&&S.storySeen[c.id])).map(c=>({label:'🌟 好感度MAX会話を見る（'+c.name+'）',next:()=>talkTo(c)}))),
   {label:'談話室に行く（クラスメイトと話せる・1回話すごとに1行動）',next:()=>freeTime()},
-  {label:'🏙️ クラスメイトを誘って外出する（朝〜夕・行き先で時間が変わる'+(outingBanned()?'・外出禁止中あと'+(S.outingBanUntil-S.day)+'日':'')+'）',next:()=>outingMenu()},
+  {label:'🏙️ クラスメイトを誘って外出する（朝〜夕・行き先で時間が変わる'+(outingBanned()?'・外出禁止中あと'+(S.outingBanUntil-S.day)+'日':'')+(isHoliday()?'・今日は休みで朝から誘える':'・真面目は放課後から／サボリ魔は朝昼もOK')+'）',next:()=>outingMenu()},
   {label:'📚 図書室に行く（勉強・一緒に勉強できる子がいる'+(libBanned()?'・出禁中あと'+(S.libBanUntil-S.day)+'日':'')+'）',next:()=>library()},
-  {label:'授業を受ける',next:()=>lessonMenu()},
-  {label:'魔法実技試験を受ける（ゴーレム戦・対人戦・チーム戦で魔法ランクUP）',next:()=>examMenu()},
+  {label:'授業を受ける'+(isHoliday()?'（今日は休みで授業なし）':''),next:()=>lessonMenu()},
+  {label:'魔法実技試験を受ける（ゴーレム戦・対人戦・チーム戦で魔法ランクUP'+(isHoliday()?'・今日は休みで受けられない':'')+'）',next:()=>examMenu()},
   {label:'ステータスを見る・割り振る（レベルアップでポイント）',next:()=>statMenu()},
   {label:'成績順位を見る',next:()=>showGrades()},
   {label:'購買部に行く（プレゼントを買って渡せる）',next:()=>shopMenu()},
