@@ -510,8 +510,23 @@ const VOLT_SMILE='images/volt_smile.png';
 const MONO_SMILE='images/mono_smile.png';
 const MELTY_SMILE='images/melty_smile.png';
 const CHRONO_SMILE='images/chrono_smile.png';
+const GLACIER_SMILE='images/glacier_smile.png';
+const BLACKROSE_SMILE='images/blackrose_smile.png';
+const EMBER_SURPRISE='images/ember_surprise.png';
+const DREAM_SMILE='images/dream_smile.png';
+const SNAKE_SCHEME='images/snake_scheme.png';
+const VERDE_SMILE='images/verde_smile.png';
+const AQUALILY_SMILE='images/aqualily_smile.png';
+const PRIM_SMILE='images/prim_smile.png';
+const ABYSS_SMILE='images/abyss_smile.png';
+const ALCHEMIST_SMILE='images/alchemist_smile.png';
+const PRISM_SMILE='images/prism_smile.png';
+const DEMONPINK_SMILE='images/demonpink_smile.png';
+const LILY_SMILE='images/lily_smile.png';
+const SCHOLARBLUE_SMILE='images/scholarblue_smile.png';
+const SPIRAL_NOGLASSES='images/spiral_noglasses.png';
 function smileImg(img,text){
- const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル','images/melty.png':'ミラ','images/chrono.png':'ティオ'};
+ const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル','images/melty.png':'ミラ','images/chrono.png':'ティオ','images/glacier.png':'レイ','images/blackrose.png':'ヴェル','images/ember.png':'フレア','images/dream.png':'ネム','images/snake.png':'セト','images/verde.png':'エメラ','images/aqualily.png':'リーリア','images/prim.png':'プリム','images/abyss.png':'カイ','images/alchemist.png':'ユーリス','images/prism.png':'ルミナ','images/demonpink.png':'アゼル','images/lily.png':'ユリカ','images/scholarblue.png':'レオ','images/spiral.png':'ノイ'};
  const name=names[img]; if(!name)return img;
  let t=String(text||'');
  // In two-person scenes the whole text is shared, so judge each face only by
@@ -524,24 +539,37 @@ function smileImg(img,text){
    seg.includes(name)||/(二人|三人|みんな|全員)/.test(seg));
   t=segs.join('\n');
  }
- if(img==='images/cyan.png'){
+ if(img==='images/spiral.png'){
+  if(/(眼鏡をかけ直|眼鏡をかけた|眼鏡をかけて)/.test(t))return img;
+  if(/(眼鏡を外し|眼鏡なし|素顔|眼鏡がない|眼鏡を握りしめ|眼鏡を置い|眼鏡を外した顔|メガネを外し|メガネなし)/.test(t))return SPIRAL_NOGLASSES;
+  return img;
+ }
+ if(img==='images/cyan.png'||img==='images/snake.png'){
   if(/(謝|ごめん|悲し|泣|事件|故人|刑務所|最低|振られ|別れたいと言われ|断られ|拒否され)/.test(t)&&!/(パシリ|利用|騙|嘘|噂を流|見下|薄く笑|冷たい笑|嘲)/.test(t))return img;
-  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|薄く笑|冷たい笑|嘲笑|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった)/.test(t))return CYAN_SCHEME;
+  const ts=t.replace(/(嘘でしょ|うそでしょ|嘘みたい)/g,'');
+  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|薄く笑|冷たい笑|嘲笑|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった|ヒッヒッ|毒|噛み|締め上げ|脅|逃がさねえ|逃がさない|面白いことしろ|楽しいことしよう|屋上)/.test(ts))return img==='images/snake.png'?SNAKE_SCHEME:CYAN_SCHEME;
+  return img;
+ }
+ if(img==='images/ember.png'){
+  const u2=t.replace(/(驚かない|驚いてない|びっくりしない|驚かせ)/g,'');
+  if(/(驚|びっくり|ビックリ|目を丸|目を大きく|口をぽかん|ぽかん|信じられない|まさか|嘘でしょ|うそでしょ|本当[？!！]|ほんと[？!！]|えっ[？!！、]|わっ[？!！、]|きゃっ|ひゃっ|うわっ|ぎょっ|息を呑|言葉を失|固まっ|飛び上が|心臓が跳ね|ドキッと)/.test(u2))return EMBER_SURPRISE;
   return img;
  }
  if(img==='images/rose.png'){
   if(/(パシリ|お使い|利用|死|刑務所|悲し|泣|怒|最低|事件|故人|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|関係を変える前|恋人になることはできません|別れたいと言う)/.test(t))return img;
-  if(/(照れ|頬を染|頬が赤|頬を赤らめ|顔が赤|赤くな|耳まで赤|恥ずかし|甘え|デレ|どきどき|ドキドキ|ドキッ|ときめ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|もじもじ|上目遣い|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(t))return ROSE_BLUSH;
+  const u3=t.replace(/(大好きじゃない|恋人じゃない|好きじゃない|キスしない|手を繋ぎたくない)/g,'');
+  if(/(照れ|頬を染|頬が赤|頬を赤らめ|顔が赤|赤くな|耳まで赤|恥ずかし|甘え|デレ|どきどき|ドキドキ|ドキッ|ときめ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|もじもじ|上目遣い|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(u3))return ROSE_BLUSH;
   return img;
  }
- if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|むっと|しょんぼり|肩を落と)/.test(t))return img;
+ if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|笑顔が曇|笑顔が固ま|笑顔が引きつ|ご機嫌斜め|むっと|しょんぼり|肩を落と)/.test(t))return img;
  // Negated / forced / bitter laughter is not a happy smile: 「笑うな」
  // (serious face), 「無理に笑わなくていい」, 苦笑 etc. Strip those phrases
  // before looking for a smile, so a genuinely laughing scene that also
  // says 「笑うなよ」 still counts via its other smile words.
- const u=t.replace(/(笑うな|笑えない|笑ってない|笑顔じゃない|笑顔はなく|無理に笑[わいっ]|苦笑[いし]|冷笑|嘲笑|作り笑い|乾いた笑い|愛想笑い|笑おうとして笑えなかった)/g,'')
+ const u=t.replace(/(嬉しくない|嬉しくなかった|楽しくない|楽しくなかった|楽しくなく|楽しみじゃない|楽しみではない|大好きじゃない|ワクワクしない|わくわくしない|喜べない|喜んでない|最高じゃない|ありがたくない)/g,'')
+          .replace(/(笑うな|笑えない|笑ってない|笑顔じゃない|笑顔はなく|無理に笑[わいっ]|苦笑[いし]|冷笑|嘲笑|作り笑い|乾いた笑い|愛想笑い|笑おうとして笑えなかった)/g,'')
           .replace(/(あなた|\{P\})が笑(った|っている|てる)/g,'');
- if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.png':RUBY_SMILE,'images/volt.png':VOLT_SMILE,'images/mono.png':MONO_SMILE,'images/melty.png':MELTY_SMILE,'images/chrono.png':CHRONO_SMILE}[img]||img;
+ if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.png':RUBY_SMILE,'images/volt.png':VOLT_SMILE,'images/mono.png':MONO_SMILE,'images/melty.png':MELTY_SMILE,'images/chrono.png':CHRONO_SMILE,'images/glacier.png':GLACIER_SMILE,'images/blackrose.png':BLACKROSE_SMILE,'images/dream.png':DREAM_SMILE,'images/verde.png':VERDE_SMILE,'images/aqualily.png':AQUALILY_SMILE,'images/prim.png':PRIM_SMILE,'images/abyss.png':ABYSS_SMILE,'images/alchemist.png':ALCHEMIST_SMILE,'images/prism.png':PRISM_SMILE,'images/demonpink.png':DEMONPINK_SMILE,'images/lily.png':LILY_SMILE,'images/scholarblue.png':SCHOLARBLUE_SMILE}[img]||img;
  return img;
 }
 function show(img,speaker,text,choices){
