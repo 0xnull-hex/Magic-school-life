@@ -505,10 +505,16 @@ function fillP(t){ return (typeof t==='string'&&S&&S.name)?t.split('{P}').join(S
 function choiceLabel(label){ const t0=fillP(label); if(!S||!S.gender)return t0; const p=S.gender==='female'?'あたし':'僕'; let t=t0.split('俺（私）').join(p).split('僕／私').join(p).split('私／僕').join(p).split('俺／私').join(p); ['あたし','わたし','僕','俺','私'].forEach(w=>{ if(w!==p)t=t.split(w).join(p); }); return t; }
 const RUBY_SMILE='images/ruby_smile.png';
 const CYAN_SCHEME='images/cyan_scheme.png';
+const ROSE_BLUSH='images/rose_blush.png';
 function smileImg(img,text){
  const t=String(text||'');
  if(img==='images/cyan.png'){
   if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった)/.test(t))return CYAN_SCHEME;
+  return img;
+ }
+ if(img==='images/rose.png'){
+  if(/(パシリ|お使い|利用|死|刑務所|悲し|泣|怒|最低|事件|故人)/.test(t))return img;
+  if(/(照れ|頬を染|頬が赤|顔が赤|赤くな|恥ずかし|甘え|デレ|どきどき|ドキドキ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(t))return ROSE_BLUSH;
   return img;
  }
  if(img!=='images/ruby.png')return img;
