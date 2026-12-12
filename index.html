@@ -506,20 +506,33 @@ function choiceLabel(label){ const t0=fillP(label); if(!S||!S.gender)return t0; 
 const RUBY_SMILE='images/ruby_smile.png';
 const CYAN_SCHEME='images/cyan_scheme.png';
 const ROSE_BLUSH='images/rose_blush.png';
+const VOLT_SMILE='images/volt_smile.png';
 function smileImg(img,text){
- const t=String(text||'');
+ const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ'};
+ const name=names[img]; if(!name)return img;
+ let t=String(text||'');
+ // In two-person scenes the whole text is shared, so judge each face only by
+ // that character's own lines / narration and by genuinely shared lines.
+ // Otherwise e.g. the partner laughing, scheming or blushing would change
+ // this character's face too.
+ const speakers=t.match(/[ァ-ヶー]{2,}「/g)||[];
+ if(speakers.length>1||t.includes('／')){
+  const segs=t.split(/[\n／]/).filter(seg=>
+   seg.includes(name)||/(二人|三人|みんな|全員)/.test(seg));
+  t=segs.join('\n');
+ }
  if(img==='images/cyan.png'){
-  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった)/.test(t))return CYAN_SCHEME;
+  if(/(謝|ごめん|悲し|泣|事件|故人|刑務所|最低|振られ|別れたいと言われ|断られ|拒否され)/.test(t)&&!/(パシリ|利用|騙|嘘|噂を流|見下|薄く笑|冷たい笑|嘲)/.test(t))return img;
+  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|薄く笑|冷たい笑|嘲笑|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった)/.test(t))return CYAN_SCHEME;
   return img;
  }
  if(img==='images/rose.png'){
-  if(/(パシリ|お使い|利用|死|刑務所|悲し|泣|怒|最低|事件|故人)/.test(t))return img;
-  if(/(照れ|頬を染|頬が赤|顔が赤|赤くな|恥ずかし|甘え|デレ|どきどき|ドキドキ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(t))return ROSE_BLUSH;
+  if(/(パシリ|お使い|利用|死|刑務所|悲し|泣|怒|最低|事件|故人|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|関係を変える前|恋人になることはできません|別れたいと言う)/.test(t))return img;
+  if(/(照れ|頬を染|頬が赤|頬を赤らめ|顔が赤|赤くな|耳まで赤|恥ずかし|甘え|デレ|どきどき|ドキドキ|ドキッ|ときめ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|もじもじ|上目遣い|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(t))return ROSE_BLUSH;
   return img;
  }
- if(img!=='images/ruby.png')return img;
- if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失)/.test(t))return img;
- if(/(笑|へへ|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度 \+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎)/.test(t))return RUBY_SMILE;
+ if(/(死|刑務所|悲し|泣|怒|最低|拒否|断ら|暗い|事件|故人|喪失|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|笑顔が消え|笑顔が静かに消え|むっと|しょんぼり|肩を落と)/.test(t))return img;
+ if(/(笑|へへ|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎)/.test(t))return img==='images/volt.png'?VOLT_SMILE:RUBY_SMILE;
  return img;
 }
 function show(img,speaker,text,choices){
