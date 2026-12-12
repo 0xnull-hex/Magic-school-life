@@ -109,41 +109,41 @@ input{font-size:18px;padding:12px;border-radius:10px;border:1px solid rgba(255,2
 
 <script>
 const chars=[
- {id:'ruby',name:'ルビア',img:'images/ruby.png',type:'竜族 / 爪と紅蓮',desc:'赤い角と竜の爪を持つ暴れん坊。「考えるより先に飛び込む！」が信条。',hp:125,mp:50,atk:18,special:'紅蓮ドラゴンブレス',line:'「あたしの爪で、扉ごとぶっ壊してやる！」'},
- {id:'cyan',name:'シアン',img:'images/cyan.png',type:'氷結 / 知略',desc:'水色の長髪の策士。いつも微笑みながら相手の3手先を読んでいる。',hp:92,mp:85,atk:14,special:'絶対零度ミラージュ',line:'「ふふ、君の負け筋はもう見えたよ」'},
- {id:'rose',name:'ロゼリア',img:'images/rose.png',type:'精霊 / 光',desc:'妖精ピクを連れたツインテールの令嬢。優しい顔で毒舌。',hp:98,mp:78,atk:15,special:'妖精王の祝福光',line:'「ピク、光を貸して。……あら、怖かった？」'},
- {id:'ignis',name:'イグニス',img:'images/ignis.png',type:'炎 / 爆発',desc:'炎を操る熱血魔法使い。笑いながら最大火力をぶっ放す危険人物。',hp:105,mp:68,atk:17,special:'爆焔インフェルノ',line:'「燃やし尽くすぜ！ 派手に行こう！」'},
- {id:'crimson',name:'セイン',img:'images/crimson.png',type:'緋糸 / 十字',desc:'白髪に赤い瞳、頬に十字の印。赤い糸で運命すら縛る、笑顔が怖い同級生。',hp:110,mp:60,atk:16,special:'緋糸断罪セイクリッド・スレッド',line:'「へへ、お前の運命の糸、もう俺の指の中だぜ」'},
- {id:'volt',name:'ライガ',img:'images/volt.png',type:'雷 / 速度',desc:'金髪をなびかせ黄金の雷を放つスピードスター。真顔で最速を目指す。',hp:100,mp:70,atk:16,special:'天雷ゴールドサンダー',line:'「遅い。雷は待ってくれないぜ」'},
- {id:'void',name:'ノクト',img:'images/void.png',type:'闇剣 / 魔角',desc:'紫の魔剣を担ぐ寡黙な白髪の剣士。右目に宿る薔薇の紋様が魔力を吸う。',hp:118,mp:55,atk:19,special:'紫滅ヴォイドスラッシュ',line:'「……斬る。それだけでいい」'},
- {id:'mono',name:'ハル',img:'images/mono.png',type:'真理 / 解読',desc:'白と黒の髪、紫の瞳の眼鏡男子。眠そうな顔で封印も呪文も即解読する天才。',hp:88,mp:88,atk:13,special:'真理解読モノクローム・アイズ',line:'「ふむ、この封印、3秒で解ける。……たぶんね」'},
- {id:'melty',name:'ミラ',img:'images/melty.png',type:'魅了 / ハート',desc:'ピンクと黒のツインテール、瞳にハートが浮かぶ同級生。甘い笑顔で相手の心を溶かしてしまう。',hp:90,mp:82,atk:14,special:'どきどき♡ラブリー・チャーム',line:'「ねえ、わたしだけ見てて？ 約束だよ♡」'},
- {id:'necro',name:'モルガ',img:'images/necro.png',type:'死霊 / 魔角',desc:'大きな黒角と灰色の長髪。髑髏の聖杯に魂の紫炎を灯す、無表情な死霊使い。',hp:95,mp:84,atk:15,special:'魂炎ネクロ・フレア',line:'「……死者は静か。あなたも、少し黙って」'},
- {id:'fallen',name:'ルカ',img:'images/fallen.png',type:'堕天使 / 紫翼',desc:'黒紫の大きな片翼を持つ堕天使。いたずらっぽく笑いながら空から魔法を放つ。',hp:108,mp:66,atk:17,special:'堕天パープル・フェザー',line:'「ふふ、天国よりこっちの方が自由だろ？」'},
- {id:'elf',name:'シルヴェ',img:'images/elf.png',type:'氷星 / エルフ',desc:'銀白の長髪と尖った耳、赤い瞳のエルフ。手のひらに氷の星を浮かべる高貴な魔法使い。',hp:92,mp:86,atk:15,special:'氷星スターダスト・フロスト',line:'「静かに凍れ。星屑のように美しく」'},
- {id:'chrono',name:'ティオ',img:'images/chrono.png',type:'時間 / 懐中時計',desc:'金と青のオッドアイ、銀の長髪。黄金の懐中時計で時間を巻き戻す、余裕たっぷりの魔法使い。',hp:94,mp:88,atk:14,special:'時間停止クロノ・ストップ',line:'「時間は僕の味方だよ。もう3回やり直したしね」'},
- {id:'glacier',name:'レイ',img:'images/glacier.png',type:'氷結 / 結晶',desc:'鮮やかな青髪に青い瞳。指先に氷の星の結晶を浮かべる、クールで少し不機嫌な氷使い。',hp:100,mp:74,atk:16,special:'氷星ブルー・プリズム',line:'「凍らせるのは一瞬だ。油断するな」'},
- {id:'blackrose',name:'ヴェル',img:'images/blackrose.png',type:'黒薔薇 / 喪失',desc:'銀髪に黒薔薇の眼帯、片目だけ金の瞳が光る。毛皮のマントを纏う寡黙な同級生。',hp:112,mp:62,atk:16,special:'黒薔薇ブラッディ・ソーン',line:'「……この薔薇は、亡くしたものの代わりです」'},
- {id:'seraph',name:'セラフィ',img:'images/seraph.png',type:'聖光 / 十字',desc:'ブロンドのボブに青い瞳。金の十字架を握り祈りを力に変える、真面目で清らかな聖魔法使い。',hp:96,mp:84,atk:14,special:'聖十字ホーリー・ジャッジメント',line:'「祈りを力に変えます。あなたは、必ず救います」'},
- {id:'ember',name:'フレア',img:'images/ember.png',type:'竜翼 / 相棒ドラゴン',desc:'オレンジの髪に赤い竜の翼。肩には相棒の小竜コエンを乗せた、元気いっぱいの竜使い。',hp:115,mp:58,atk:18,special:'竜翼フレア・ダイブ',line:'「コエンと一緒なら、空だって怖くない！」'},
- {id:'ghost',name:'ミコ',img:'images/ghost.png',type:'幽霊 / 青炎',desc:'茶髪のお団子ヘアに×の髪留め。青い幽霊の翼を背負い、青く燃える髑髏を手に浮かべる不思議な子。',hp:88,mp:90,atk:14,special:'青炎ゴースト・スカル',line:'「……あの髑髏、あなたのこと気に入ったみたい」'},
- {id:'dream',name:'ネム',img:'images/dream.png',type:'夢 / シャボン',desc:'ピンクの長髪でいつも星の枕を抱えて眠そうにしている。夢と虹色のシャボン玉の魔法使い。寝ている時ほど強い。',hp:90,mp:92,atk:13,special:'夢泡ドリーミー・バブル',line:'「ん……あと5分寝たら、すごい魔法使うから……」'},
- {id:'snake',name:'セト',img:'images/snake.png',type:'大蛇 / 呪紋',desc:'黒髪ボブに褐色の肌、胸に古代の呪紋。黒と金の大蛇を従える、不敵に笑う蛇使い。白シャツが制服より目立つ問題児。',hp:110,mp:64,atk:17,special:'黒金大蛇ナーガ・バインド',line:'「ヒッヒッ、俺の蛇から逃げられると思うなよ」'},
- {id:'aegis',name:'ユーリ',img:'images/aegis.png',type:'守護 / 光盾',desc:'金髪に青い瞳。翼の紋章が輝く巨大な光の盾を構える守護魔法の使い手。防御は学年トップ。',hp:132,mp:60,atk:13,special:'聖盾イージス・ウォールバッシュ',line:'「僕の盾は、仲間を守るためにある」'},
- {id:'verde',name:'エメラ',img:'images/verde.png',type:'催眠 / 翠瞳',desc:'緑の長髪に紫に渦巻く瞳、レースのチョーカー。腕組みして微笑むだけで相手を眠らせる催眠魔法の名手。',hp:90,mp:88,atk:14,special:'翠瞳ヒュプノ・アイズ',line:'「ふふ、私の目を見て？ ……もう眠いでしょう？」'},
- {id:'violetknight',name:'ヴィオラ',img:'images/violetknight.png',type:'剣騎士 / 紫髪',desc:'紫の長髪ポニーテールに青い瞳。銀のレイピアを構える真面目な騎士タイプ。口数は少ないが剣は学年最速。',hp:112,mp:58,atk:18,special:'紫電レイピア・スラッシュ',line:'「騎士として、仲間は必ず守る」'},
- {id:'catlantern',name:'フェリ',img:'images/catlantern.png',type:'猫耳 / 精霊ランタン',desc:'金髪に猫耳、緑の瞳。青緑の精霊が宿るランタンを大切に抱えた獣耳の同級生。暗闇では一番頼りになる。',hp:96,mp:76,atk:15,special:'精霊ランタン・ルミナス',line:'「にゃは、このランタンの子が道を照らすよ」'},
- {id:'voodoo',name:'ラヴィ',img:'images/voodoo.png',type:'呪い人形 / 紫炎',desc:'薄紫の巻き髪に小さなシルクハット。紫炎に包まれた呪いの人形を操る、笑顔がちょっと怖い呪術師。',hp:92,mp:86,atk:15,special:'呪縛ヴードゥー・フレア',line:'「ふふ、この子に触れると……呪われちゃうよ？」'},
- {id:'aqualily',name:'リーリア',img:'images/aqualily.png',type:'水姫 / 霊瞳',desc:'水色の姫カットロングヘア、紫とピンクに輝く瞳。水の霊視で嘘と魔力の流れを見抜く、無口な水魔法使い。',hp:88,mp:90,atk:14,special:'霊水アクア・ミラージュ',line:'「……見える。水は、全部覚えているから」'},
- {id:'prim',name:'プリム',img:'images/prim.png',type:'星影 / 従者',desc:'銀白の大きなドリルツインテールに赤い瞳、赤いリボン。背後に青い目を光らせる影の従者を連れ、手のひらに星を灯す不思議な子。',hp:94,mp:84,atk:15,special:'星灯スターライト・シャドウ',line:'「……星が、呼んでる。あの子もそう言ってる」'},
- {id:'abyss',name:'カイ',img:'images/abyss.png',type:'深海 / 禁書',desc:'黒い長髪に青い瞳。椅子に腰かけ禁書を読み、青く光る大蛸の触手を召喚する深海魔法の使い手。',hp:106,mp:78,atk:16,special:'深淵アビス・テンタクル',line:'「深海は静かだ。……君も、飲まれる前に引け」'},
- {id:'alchemist',name:'ユーリス',img:'images/alchemist.png',type:'錬金 / 薬学',desc:'紫と青のグラデーションの髪に小さな三つ編み、緑の瞳。机いっぱいの薬瓶と魔導書で新しい薬を作る若き錬金術師。',hp:90,mp:88,atk:14,special:'錬金ポーション・バースト',line:'「実験開始。……爆発しても、たぶん大丈夫」'},
- {id:'prism',name:'ルミナ',img:'images/prism.png',type:'虹結晶 / 水晶角',desc:'青とピンクに染まる長髪、水晶の角、虹色の瞳。ピンクの結晶を掲げ、虹色の魔法を放射する華やかな魔法使い。',hp:96,mp:82,atk:16,special:'虹結晶プリズム・シャワー',line:'「見てて。虹って、魔法でできてるんだよ」'},
- {id:'demonpink',name:'アゼル',img:'images/demonpink.png',type:'悪魔 / 蝙蝠翼',desc:'桃色の髪に黒い角とコウモリ翼、緑の瞳とハート型の尻尾。一人称は僕、二人称は君。馴れ馴れしくて距離が近く、下ネタも平気で言う小悪魔な同級生。',hp:104,mp:70,atk:17,special:'悪魔翼デーモン・ダンス',line:'「ねえ君、契約しよ？ 楽しいことも、ちょっとエッチなことも、たくさん教えてあげる」'},
- {id:'lily',name:'ユリカ',img:'images/lily.png',type:'白百合 / 回復',desc:'薄緑のボブ、片目を白百合で隠した静かな子。花の香りで心を鎮める浄化と回復の魔法が得意。',hp:86,mp:92,atk:13,special:'白百合リリウム・ピュリファイ',line:'「……大丈夫。百合が、守ってくれるから」'},
- {id:'shadowwolf',name:'ガロ',img:'images/shadowwolf.png',type:'影狼 / 召喚',desc:'濃紫の髪に紫の瞳。金の装丁の魔導書を開き、紫の目を光らせる巨大な影の狼を従える召喚士。',hp:108,mp:72,atk:17,special:'影狼シャドウ・ファング',line:'「行け。影は、獲物を逃がさない」'},
- {id:'scholarblue',name:'レオ',img:'images/scholarblue.png',type:'書士 / 影人形',desc:'水色の髪を低く結び、白手袋で赤い本を読む物静かな書士。本の上には小さな影の人形がいつも乗っている。',hp:92,mp:90,atk:14,special:'禁書リーディング・スペル',line:'「本は嘘をつかない。……人は、よくつくけどね」'},
- {id:'spiral',name:'ノイ',img:'images/spiral.png',type:'渦巻眼鏡 / 絵画魔法',desc:'紺色のボサボサ髪に渦巻き眼鏡、小さな牙がチラリ。机に本を積み上げ、描いた絵を掲げるマイペースな絵描き。描いたものが実体化する絵画魔法の使い手。',hp:88,mp:85,atk:14,special:'実体化ドローイング・スペル',line:'「見て見て！ 描いたらホントに出てきた！ ……え、まずい？」'}
+ {id:'ruby',name:'ルビア',img:'images/ruby.webp',type:'竜族 / 爪と紅蓮',desc:'赤い角と竜の爪を持つ暴れん坊。「考えるより先に飛び込む！」が信条。',hp:125,mp:50,atk:18,special:'紅蓮ドラゴンブレス',line:'「あたしの爪で、扉ごとぶっ壊してやる！」'},
+ {id:'cyan',name:'シアン',img:'images/cyan.webp',type:'氷結 / 知略',desc:'水色の長髪の策士。いつも微笑みながら相手の3手先を読んでいる。',hp:92,mp:85,atk:14,special:'絶対零度ミラージュ',line:'「ふふ、君の負け筋はもう見えたよ」'},
+ {id:'rose',name:'ロゼリア',img:'images/rose.webp',type:'精霊 / 光',desc:'妖精ピクを連れたツインテールの令嬢。優しい顔で毒舌。',hp:98,mp:78,atk:15,special:'妖精王の祝福光',line:'「ピク、光を貸して。……あら、怖かった？」'},
+ {id:'ignis',name:'イグニス',img:'images/ignis.webp',type:'炎 / 爆発',desc:'炎を操る熱血魔法使い。笑いながら最大火力をぶっ放す危険人物。',hp:105,mp:68,atk:17,special:'爆焔インフェルノ',line:'「燃やし尽くすぜ！ 派手に行こう！」'},
+ {id:'crimson',name:'セイン',img:'images/crimson.webp',type:'緋糸 / 十字',desc:'白髪に赤い瞳、頬に十字の印。赤い糸で運命すら縛る、笑顔が怖い同級生。',hp:110,mp:60,atk:16,special:'緋糸断罪セイクリッド・スレッド',line:'「へへ、お前の運命の糸、もう俺の指の中だぜ」'},
+ {id:'volt',name:'ライガ',img:'images/volt.webp',type:'雷 / 速度',desc:'金髪をなびかせ黄金の雷を放つスピードスター。真顔で最速を目指す。',hp:100,mp:70,atk:16,special:'天雷ゴールドサンダー',line:'「遅い。雷は待ってくれないぜ」'},
+ {id:'void',name:'ノクト',img:'images/void.webp',type:'闇剣 / 魔角',desc:'紫の魔剣を担ぐ寡黙な白髪の剣士。右目に宿る薔薇の紋様が魔力を吸う。',hp:118,mp:55,atk:19,special:'紫滅ヴォイドスラッシュ',line:'「……斬る。それだけでいい」'},
+ {id:'mono',name:'ハル',img:'images/mono.webp',type:'真理 / 解読',desc:'白と黒の髪、紫の瞳の眼鏡男子。眠そうな顔で封印も呪文も即解読する天才。',hp:88,mp:88,atk:13,special:'真理解読モノクローム・アイズ',line:'「ふむ、この封印、3秒で解ける。……たぶんね」'},
+ {id:'melty',name:'ミラ',img:'images/melty.webp',type:'魅了 / ハート',desc:'ピンクと黒のツインテール、瞳にハートが浮かぶ同級生。甘い笑顔で相手の心を溶かしてしまう。',hp:90,mp:82,atk:14,special:'どきどき♡ラブリー・チャーム',line:'「ねえ、わたしだけ見てて？ 約束だよ♡」'},
+ {id:'necro',name:'モルガ',img:'images/necro.webp',type:'死霊 / 魔角',desc:'大きな黒角と灰色の長髪。髑髏の聖杯に魂の紫炎を灯す、無表情な死霊使い。',hp:95,mp:84,atk:15,special:'魂炎ネクロ・フレア',line:'「……死者は静か。あなたも、少し黙って」'},
+ {id:'fallen',name:'ルカ',img:'images/fallen.webp',type:'堕天使 / 紫翼',desc:'黒紫の大きな片翼を持つ堕天使。いたずらっぽく笑いながら空から魔法を放つ。',hp:108,mp:66,atk:17,special:'堕天パープル・フェザー',line:'「ふふ、天国よりこっちの方が自由だろ？」'},
+ {id:'elf',name:'シルヴェ',img:'images/elf.webp',type:'氷星 / エルフ',desc:'銀白の長髪と尖った耳、赤い瞳のエルフ。手のひらに氷の星を浮かべる高貴な魔法使い。',hp:92,mp:86,atk:15,special:'氷星スターダスト・フロスト',line:'「静かに凍れ。星屑のように美しく」'},
+ {id:'chrono',name:'ティオ',img:'images/chrono.webp',type:'時間 / 懐中時計',desc:'金と青のオッドアイ、銀の長髪。黄金の懐中時計で時間を巻き戻す、余裕たっぷりの魔法使い。',hp:94,mp:88,atk:14,special:'時間停止クロノ・ストップ',line:'「時間は僕の味方だよ。もう3回やり直したしね」'},
+ {id:'glacier',name:'レイ',img:'images/glacier.webp',type:'氷結 / 結晶',desc:'鮮やかな青髪に青い瞳。指先に氷の星の結晶を浮かべる、クールで少し不機嫌な氷使い。',hp:100,mp:74,atk:16,special:'氷星ブルー・プリズム',line:'「凍らせるのは一瞬だ。油断するな」'},
+ {id:'blackrose',name:'ヴェル',img:'images/blackrose.webp',type:'黒薔薇 / 喪失',desc:'銀髪に黒薔薇の眼帯、片目だけ金の瞳が光る。毛皮のマントを纏う寡黙な同級生。',hp:112,mp:62,atk:16,special:'黒薔薇ブラッディ・ソーン',line:'「……この薔薇は、亡くしたものの代わりです」'},
+ {id:'seraph',name:'セラフィ',img:'images/seraph.webp',type:'聖光 / 十字',desc:'ブロンドのボブに青い瞳。金の十字架を握り祈りを力に変える、真面目で清らかな聖魔法使い。',hp:96,mp:84,atk:14,special:'聖十字ホーリー・ジャッジメント',line:'「祈りを力に変えます。あなたは、必ず救います」'},
+ {id:'ember',name:'フレア',img:'images/ember.webp',type:'竜翼 / 相棒ドラゴン',desc:'オレンジの髪に赤い竜の翼。肩には相棒の小竜コエンを乗せた、元気いっぱいの竜使い。',hp:115,mp:58,atk:18,special:'竜翼フレア・ダイブ',line:'「コエンと一緒なら、空だって怖くない！」'},
+ {id:'ghost',name:'ミコ',img:'images/ghost.webp',type:'幽霊 / 青炎',desc:'茶髪のお団子ヘアに×の髪留め。青い幽霊の翼を背負い、青く燃える髑髏を手に浮かべる不思議な子。',hp:88,mp:90,atk:14,special:'青炎ゴースト・スカル',line:'「……あの髑髏、あなたのこと気に入ったみたい」'},
+ {id:'dream',name:'ネム',img:'images/dream.webp',type:'夢 / シャボン',desc:'ピンクの長髪でいつも星の枕を抱えて眠そうにしている。夢と虹色のシャボン玉の魔法使い。寝ている時ほど強い。',hp:90,mp:92,atk:13,special:'夢泡ドリーミー・バブル',line:'「ん……あと5分寝たら、すごい魔法使うから……」'},
+ {id:'snake',name:'セト',img:'images/snake.webp',type:'大蛇 / 呪紋',desc:'黒髪ボブに褐色の肌、胸に古代の呪紋。黒と金の大蛇を従える、不敵に笑う蛇使い。白シャツが制服より目立つ問題児。',hp:110,mp:64,atk:17,special:'黒金大蛇ナーガ・バインド',line:'「ヒッヒッ、俺の蛇から逃げられると思うなよ」'},
+ {id:'aegis',name:'ユーリ',img:'images/aegis.webp',type:'守護 / 光盾',desc:'金髪に青い瞳。翼の紋章が輝く巨大な光の盾を構える守護魔法の使い手。防御は学年トップ。',hp:132,mp:60,atk:13,special:'聖盾イージス・ウォールバッシュ',line:'「僕の盾は、仲間を守るためにある」'},
+ {id:'verde',name:'エメラ',img:'images/verde.webp',type:'催眠 / 翠瞳',desc:'緑の長髪に紫に渦巻く瞳、レースのチョーカー。腕組みして微笑むだけで相手を眠らせる催眠魔法の名手。',hp:90,mp:88,atk:14,special:'翠瞳ヒュプノ・アイズ',line:'「ふふ、私の目を見て？ ……もう眠いでしょう？」'},
+ {id:'violetknight',name:'ヴィオラ',img:'images/violetknight.webp',type:'剣騎士 / 紫髪',desc:'紫の長髪ポニーテールに青い瞳。銀のレイピアを構える真面目な騎士タイプ。口数は少ないが剣は学年最速。',hp:112,mp:58,atk:18,special:'紫電レイピア・スラッシュ',line:'「騎士として、仲間は必ず守る」'},
+ {id:'catlantern',name:'フェリ',img:'images/catlantern.webp',type:'猫耳 / 精霊ランタン',desc:'金髪に猫耳、緑の瞳。青緑の精霊が宿るランタンを大切に抱えた獣耳の同級生。暗闇では一番頼りになる。',hp:96,mp:76,atk:15,special:'精霊ランタン・ルミナス',line:'「にゃは、このランタンの子が道を照らすよ」'},
+ {id:'voodoo',name:'ラヴィ',img:'images/voodoo.webp',type:'呪い人形 / 紫炎',desc:'薄紫の巻き髪に小さなシルクハット。紫炎に包まれた呪いの人形を操る、笑顔がちょっと怖い呪術師。',hp:92,mp:86,atk:15,special:'呪縛ヴードゥー・フレア',line:'「ふふ、この子に触れると……呪われちゃうよ？」'},
+ {id:'aqualily',name:'リーリア',img:'images/aqualily.webp',type:'水姫 / 霊瞳',desc:'水色の姫カットロングヘア、紫とピンクに輝く瞳。水の霊視で嘘と魔力の流れを見抜く、無口な水魔法使い。',hp:88,mp:90,atk:14,special:'霊水アクア・ミラージュ',line:'「……見える。水は、全部覚えているから」'},
+ {id:'prim',name:'プリム',img:'images/prim.webp',type:'星影 / 従者',desc:'銀白の大きなドリルツインテールに赤い瞳、赤いリボン。背後に青い目を光らせる影の従者を連れ、手のひらに星を灯す不思議な子。',hp:94,mp:84,atk:15,special:'星灯スターライト・シャドウ',line:'「……星が、呼んでる。あの子もそう言ってる」'},
+ {id:'abyss',name:'カイ',img:'images/abyss.webp',type:'深海 / 禁書',desc:'黒い長髪に青い瞳。椅子に腰かけ禁書を読み、青く光る大蛸の触手を召喚する深海魔法の使い手。',hp:106,mp:78,atk:16,special:'深淵アビス・テンタクル',line:'「深海は静かだ。……君も、飲まれる前に引け」'},
+ {id:'alchemist',name:'ユーリス',img:'images/alchemist.webp',type:'錬金 / 薬学',desc:'紫と青のグラデーションの髪に小さな三つ編み、緑の瞳。机いっぱいの薬瓶と魔導書で新しい薬を作る若き錬金術師。',hp:90,mp:88,atk:14,special:'錬金ポーション・バースト',line:'「実験開始。……爆発しても、たぶん大丈夫」'},
+ {id:'prism',name:'ルミナ',img:'images/prism.webp',type:'虹結晶 / 水晶角',desc:'青とピンクに染まる長髪、水晶の角、虹色の瞳。ピンクの結晶を掲げ、虹色の魔法を放射する華やかな魔法使い。',hp:96,mp:82,atk:16,special:'虹結晶プリズム・シャワー',line:'「見てて。虹って、魔法でできてるんだよ」'},
+ {id:'demonpink',name:'アゼル',img:'images/demonpink.webp',type:'悪魔 / 蝙蝠翼',desc:'桃色の髪に黒い角とコウモリ翼、緑の瞳とハート型の尻尾。一人称は僕、二人称は君。馴れ馴れしくて距離が近く、下ネタも平気で言う小悪魔な同級生。',hp:104,mp:70,atk:17,special:'悪魔翼デーモン・ダンス',line:'「ねえ君、契約しよ？ 楽しいことも、ちょっとエッチなことも、たくさん教えてあげる」'},
+ {id:'lily',name:'ユリカ',img:'images/lily.webp',type:'白百合 / 回復',desc:'薄緑のボブ、片目を白百合で隠した静かな子。花の香りで心を鎮める浄化と回復の魔法が得意。',hp:86,mp:92,atk:13,special:'白百合リリウム・ピュリファイ',line:'「……大丈夫。百合が、守ってくれるから」'},
+ {id:'shadowwolf',name:'ガロ',img:'images/shadowwolf.webp',type:'影狼 / 召喚',desc:'濃紫の髪に紫の瞳。金の装丁の魔導書を開き、紫の目を光らせる巨大な影の狼を従える召喚士。',hp:108,mp:72,atk:17,special:'影狼シャドウ・ファング',line:'「行け。影は、獲物を逃がさない」'},
+ {id:'scholarblue',name:'レオ',img:'images/scholarblue.webp',type:'書士 / 影人形',desc:'水色の髪を低く結び、白手袋で赤い本を読む物静かな書士。本の上には小さな影の人形がいつも乗っている。',hp:92,mp:90,atk:14,special:'禁書リーディング・スペル',line:'「本は嘘をつかない。……人は、よくつくけどね」'},
+ {id:'spiral',name:'ノイ',img:'images/spiral.webp',type:'渦巻眼鏡 / 絵画魔法',desc:'紺色のボサボサ髪に渦巻き眼鏡、小さな牙がチラリ。机に本を積み上げ、描いた絵を掲げるマイペースな絵描き。描いたものが実体化する絵画魔法の使い手。',hp:88,mp:85,atk:14,special:'実体化ドローイング・スペル',line:'「見て見て！ 描いたらホントに出てきた！ ……え、まずい？」'}
 ];
 const byId={}; chars.forEach(c=>byId[c.id]=c);
 let S=null,battle=null,galleryFrom='title';
@@ -504,34 +504,34 @@ function updateHud(){
 }
 function fillP(t){ return (typeof t==='string'&&S&&S.name)?t.split('{P}').join(S.name):t; }
 function choiceLabel(label){ const t0=fillP(label); if(!S||!S.gender)return t0; const p=S.gender==='female'?'あたし':'僕'; let t=t0.split('俺（私）').join(p).split('僕／私').join(p).split('私／僕').join(p).split('俺／私').join(p); ['あたし','わたし','僕','俺','私'].forEach(w=>{ if(w!==p)t=t.split(w).join(p); }); return t; }
-const RUBY_SMILE='images/ruby_smile.png';
-const CYAN_SCHEME='images/cyan_scheme.png';
-const ROSE_BLUSH='images/rose_blush.png';
-const VOLT_SMILE='images/volt_smile.png';
-const MONO_SMILE='images/mono_smile.png';
-const MELTY_SMILE='images/melty_smile.png';
-const CHRONO_SMILE='images/chrono_smile.png';
-const GLACIER_SMILE='images/glacier_smile.png';
-const BLACKROSE_SMILE='images/blackrose_smile.png';
-const EMBER_SURPRISE='images/ember_surprise.png';
-const DREAM_SMILE='images/dream_smile.png';
-const SNAKE_SCHEME='images/snake_scheme.png';
-const VERDE_SMILE='images/verde_smile.png';
-const AQUALILY_SMILE='images/aqualily_smile.png';
-const PRIM_SMILE='images/prim_smile.png';
-const ABYSS_SMILE='images/abyss_smile.png';
-const ALCHEMIST_SMILE='images/alchemist_smile.png';
-const PRISM_SMILE='images/prism_smile.png';
-const DEMONPINK_SMILE='images/demonpink_smile.png';
-const LILY_SMILE='images/lily_smile.png';
-const SCHOLARBLUE_SMILE='images/scholarblue_smile.png';
-const SPIRAL_NOGLASSES='images/spiral_noglasses.png';
-const RUBY_CASUAL_SA='images/ruby_casual_spring_autumn.png';
-const CYAN_CASUAL='images/cyan_casual.png';
-const ROSE_CASUAL='images/rose_casual.png';
-const CASUAL_OUTFITS={'images/cyan.png':'images/cyan_casual.png','images/rose.png':'images/rose_casual.png','images/volt.png':'images/volt_casual.png','images/melty.png':'images/melty_casual.png','images/necro.png':'images/necro_casual.png','images/elf.png':'images/elf_casual.png','images/blackrose.png':'images/blackrose_casual.png','images/dream.png':'images/dream_casual.png','images/snake.png':'images/snake_casual.png','images/aqualily.png':'images/aqualily_casual.png','images/prim.png':'images/prim_casual.png','images/abyss.png':'images/abyss_casual.png','images/alchemist.png':'images/alchemist_casual.png','images/demonpink.png':'images/demonpink_casual.png','images/lily.png':'images/lily_casual.png','images/spiral.png':'images/spiral_casual.png'};
+const RUBY_SMILE='images/ruby_smile.webp';
+const CYAN_SCHEME='images/cyan_scheme.webp';
+const ROSE_BLUSH='images/rose_blush.webp';
+const VOLT_SMILE='images/volt_smile.webp';
+const MONO_SMILE='images/mono_smile.webp';
+const MELTY_SMILE='images/melty_smile.webp';
+const CHRONO_SMILE='images/chrono_smile.webp';
+const GLACIER_SMILE='images/glacier_smile.webp';
+const BLACKROSE_SMILE='images/blackrose_smile.webp';
+const EMBER_SURPRISE='images/ember_surprise.webp';
+const DREAM_SMILE='images/dream_smile.webp';
+const SNAKE_SCHEME='images/snake_scheme.webp';
+const VERDE_SMILE='images/verde_smile.webp';
+const AQUALILY_SMILE='images/aqualily_smile.webp';
+const PRIM_SMILE='images/prim_smile.webp';
+const ABYSS_SMILE='images/abyss_smile.webp';
+const ALCHEMIST_SMILE='images/alchemist_smile.webp';
+const PRISM_SMILE='images/prism_smile.webp';
+const DEMONPINK_SMILE='images/demonpink_smile.webp';
+const LILY_SMILE='images/lily_smile.webp';
+const SCHOLARBLUE_SMILE='images/scholarblue_smile.webp';
+const SPIRAL_NOGLASSES='images/spiral_noglasses.webp';
+const RUBY_CASUAL_SA='images/ruby_casual_spring_autumn.webp';
+const CYAN_CASUAL='images/cyan_casual.webp';
+const ROSE_CASUAL='images/rose_casual.webp';
+const CASUAL_OUTFITS={'images/cyan.webp':'images/cyan_casual.webp','images/rose.webp':'images/rose_casual.webp','images/volt.webp':'images/volt_casual.webp','images/melty.webp':'images/melty_casual.webp','images/necro.webp':'images/necro_casual.webp','images/elf.webp':'images/elf_casual.webp','images/blackrose.webp':'images/blackrose_casual.webp','images/dream.webp':'images/dream_casual.webp','images/snake.webp':'images/snake_casual.webp','images/aqualily.webp':'images/aqualily_casual.webp','images/prim.webp':'images/prim_casual.webp','images/abyss.webp':'images/abyss_casual.webp','images/alchemist.webp':'images/alchemist_casual.webp','images/demonpink.webp':'images/demonpink_casual.webp','images/lily.webp':'images/lily_casual.webp','images/spiral.webp':'images/spiral_casual.webp'};
 function smileImg(img,text){
- const names={'images/ruby.png':'ルビア','images/cyan.png':'シアン','images/rose.png':'ロゼリア','images/volt.png':'ライガ','images/mono.png':'ハル','images/melty.png':'ミラ','images/necro.png':'モルガ','images/elf.png':'シルヴェ','images/chrono.png':'ティオ','images/glacier.png':'レイ','images/blackrose.png':'ヴェル','images/ember.png':'フレア','images/dream.png':'ネム','images/snake.png':'セト','images/verde.png':'エメラ','images/aqualily.png':'リーリア','images/prim.png':'プリム','images/abyss.png':'カイ','images/alchemist.png':'ユーリス','images/prism.png':'ルミナ','images/demonpink.png':'アゼル','images/lily.png':'ユリカ','images/scholarblue.png':'レオ','images/spiral.png':'ノイ'};
+ const names={'images/ruby.webp':'ルビア','images/cyan.webp':'シアン','images/rose.webp':'ロゼリア','images/volt.webp':'ライガ','images/mono.webp':'ハル','images/melty.webp':'ミラ','images/necro.webp':'モルガ','images/elf.webp':'シルヴェ','images/chrono.webp':'ティオ','images/glacier.webp':'レイ','images/blackrose.webp':'ヴェル','images/ember.webp':'フレア','images/dream.webp':'ネム','images/snake.webp':'セト','images/verde.webp':'エメラ','images/aqualily.webp':'リーリア','images/prim.webp':'プリム','images/abyss.webp':'カイ','images/alchemist.webp':'ユーリス','images/prism.webp':'ルミナ','images/demonpink.webp':'アゼル','images/lily.webp':'ユリカ','images/scholarblue.webp':'レオ','images/spiral.webp':'ノイ'};
  const name=names[img]; if(!name)return img;
  let t=String(text||''); const fullText=t;
  // In two-person scenes the whole text is shared, so judge each face only by
@@ -552,7 +552,7 @@ function smileImg(img,text){
    ||/探索 ― (封印の森|星屑の洞窟|浮遊島の遺跡)/.test(seg));
   t=segs.join('\n');
  }
- if(img==='images/ruby.png'&&(seasonIdx()===0||seasonIdx()===2)){
+ if(img==='images/ruby.webp'&&(seasonIdx()===0||seasonIdx()===2)){
   // Spring/autumn casual outfit: only when actually out, never inside the
   // academy, never in summer/winter. Merely mentioning an outing is not
   // being out: plans/invitations ("今度三人で出かける計画"), negations,
@@ -573,7 +573,7 @@ function smileImg(img,text){
   const outingNowC=/街へ出かけた。/.test(t)&&!/(学園へ戻れた|説教を受けているうちに)/.test(fullText);
   if(strongC||outingNowC)return CASUAL_OUTFITS[img];
  }
- if(img==='images/dream.png'){
+ if(img==='images/dream.webp'){
   // Same outfit is her pajamas: in the dorm room (visiting her room or
   // as roommate) at dawn/night/midnight, and sometimes she is in the
   // common room still wearing it at those times.
@@ -583,24 +583,24 @@ function smileImg(img,text){
    if(S.place==='free'&&(((S.day||1)*31+slot*7)%3===0))return CASUAL_OUTFITS[img];
   }
  }
- if(img==='images/spiral.png'){
+ if(img==='images/spiral.webp'){
   if(/(眼鏡をかけ直しもせず|眼鏡をかけ直さず|眼鏡を外したまま)/.test(t))return SPIRAL_NOGLASSES;
   if(/(眼鏡をかけ直|眼鏡をかけた|眼鏡をかけて)/.test(t))return img;
   if(/(眼鏡を外し|眼鏡なし|素顔|眼鏡がない|眼鏡を握りしめ|眼鏡を置い|眼鏡を外した顔|眼鏡を持ったまま|眼鏡を持って|眼鏡を手の中で|眼鏡なしの顔|眼鏡のない顔|メガネを外し|メガネなし)/.test(t))return SPIRAL_NOGLASSES;
   return img;
  }
- if(img==='images/cyan.png'||img==='images/snake.png'){
+ if(img==='images/cyan.webp'||img==='images/snake.webp'){
   if(/(謝|ごめん|悲し|泣|事件|故人|刑務所|最低|振られ|別れたいと言われ|断られ|拒否され)/.test(t)&&!/(パシリ|利用|騙|嘘|噂を流|見下|薄く笑|冷たい笑|嘲)/.test(t))return img;
   const ts=t.replace(/(嘘でしょ|うそでしょ|嘘みたい|ヒッヒッ)/g,'');
-  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|薄く笑|冷たい笑|嘲笑|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった|毒を盛|毒薬|毒入り|噛み付|噛ませ|締め上げ|脅|逃がさねえ|逃がさない|面白いことしろ|楽しいことしよう)/.test(ts))return img==='images/snake.png'?SNAKE_SCHEME:CYAN_SCHEME;
+  if(/(パシリ|お使い|利用|計画|作戦|盤面|駒|負け筋|読み通り|計算通り|罠|仕掛|騙|嘘|企|悪いこと|面白いこと|ニヤ|にやり|ふふ|クク|薄く笑|冷たい笑|嘲笑|都合のいい|便利だ|助かるよ.*君|君なら.*できる|やってもら|買ってきて|奢って|宿題.*やって|噂を流|広めて|二股|浮気|裏切|見下|バカと話す|時間の無駄|低能|暇人|キモい|目障り|被害者ぶって|死ねばよかった|毒を盛|毒薬|毒入り|噛み付|噛ませ|締め上げ|脅|逃がさねえ|逃がさない|面白いことしろ|楽しいことしよう)/.test(ts))return img==='images/snake.webp'?SNAKE_SCHEME:CYAN_SCHEME;
   return img;
  }
- if(img==='images/ember.png'){
+ if(img==='images/ember.webp'){
   const u2=t.replace(/(驚かない|驚いてない|びっくりしない|驚かせ)/g,'');
   if(/(驚|びっくり|ビックリ|目を丸|目を大きく|口をぽかん|ぽかん|信じられない|まさか|嘘でしょ|うそでしょ|本当[？!！]|ほんと[？!！]|えっ[？!！、]|わっ[？!！、]|きゃっ|ひゃっ|うわっ|ぎょっ|息を呑|言葉を失|固まっ|飛び上が|心臓が跳ね|ドキッと)/.test(u2))return EMBER_SURPRISE;
   return img;
  }
- if(img==='images/rose.png'){
+ if(img==='images/rose.webp'){
   if(/(パシリ|お使い|利用|死|刑務所|悲し|泣|怒|最低|事件|故人|別れ|振る|振られ|飽きた|冷たく|蔑ろ|雑に扱|傷つ|浮気|二股|裏切|謝|ごめん|限界|つらい|寂し|もういい|関係を変える前|恋人になることはできません|別れたいと言う)/.test(t))return img;
   const u3=t.replace(/(大好きじゃない|恋人じゃない|好きじゃない|キスしない|手を繋ぎたくない)/g,'');
   if(/(照れ|頬を染|頬が赤|頬を赤らめ|顔が赤|赤くな|耳まで赤|恥ずかし|甘え|デレ|どきどき|ドキドキ|ドキッ|ときめ|胸が|そばにい|一緒にいたい|離れたくない|抱き|手を繋|手をつな|キス|大好き|好きよ|好きだ|愛し|恋人|特別な人|あなただけ|君だけ|もっと.*話|もう少し.*一緒|隣に座|隣にい|頭を撫|撫で|もじもじ|上目遣い|可愛いと言|かわいいと言|嬉しい.*あなた|あなた.*嬉しい)/.test(u3))return ROSE_BLUSH;
@@ -614,7 +614,7 @@ function smileImg(img,text){
  const u=t.replace(/(嬉しくない|嬉しくなかった|楽しくない|楽しくなかった|楽しくなく|楽しみじゃない|楽しみではない|大好きじゃない|ワクワクしない|わくわくしない|喜べない|喜んでない|最高じゃない|ありがたくない)/g,'')
           .replace(/(笑うな|笑えない|笑ってない|笑顔じゃない|笑顔はなく|無理に笑[わいっ]|苦笑[いし]|冷笑|嘲笑|作り笑い|乾いた笑い|愛想笑い|笑おうとして笑えなかった)/g,'')
           .replace(/(あなた|\{P\})が笑(った|っている|てる)/g,'');
- if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.png':RUBY_SMILE,'images/volt.png':VOLT_SMILE,'images/mono.png':MONO_SMILE,'images/melty.png':MELTY_SMILE,'images/chrono.png':CHRONO_SMILE,'images/glacier.png':GLACIER_SMILE,'images/blackrose.png':BLACKROSE_SMILE,'images/dream.png':DREAM_SMILE,'images/verde.png':VERDE_SMILE,'images/aqualily.png':AQUALILY_SMILE,'images/prim.png':PRIM_SMILE,'images/abyss.png':ABYSS_SMILE,'images/alchemist.png':ALCHEMIST_SMILE,'images/prism.png':PRISM_SMILE,'images/demonpink.png':DEMONPINK_SMILE,'images/lily.png':LILY_SMILE,'images/scholarblue.png':SCHOLARBLUE_SMILE}[img]||img;
+ if(/(笑|へへ|あはは|はは[っ、！]|ふふ|ふっ[、！]|にっこり|にこにこ|嬉し|うれし|楽し|やった|ありがと|大好き|好感度\s*\+|喜ん|ご機嫌|満面|ニヤ|にやり|ワクワク|わくわく|最高|大歓迎|口角を上げ|頬が緩)/.test(u))return {'images/ruby.webp':RUBY_SMILE,'images/volt.webp':VOLT_SMILE,'images/mono.webp':MONO_SMILE,'images/melty.webp':MELTY_SMILE,'images/chrono.webp':CHRONO_SMILE,'images/glacier.webp':GLACIER_SMILE,'images/blackrose.webp':BLACKROSE_SMILE,'images/dream.webp':DREAM_SMILE,'images/verde.webp':VERDE_SMILE,'images/aqualily.webp':AQUALILY_SMILE,'images/prim.webp':PRIM_SMILE,'images/abyss.webp':ABYSS_SMILE,'images/alchemist.webp':ALCHEMIST_SMILE,'images/prism.webp':PRISM_SMILE,'images/demonpink.webp':DEMONPINK_SMILE,'images/lily.webp':LILY_SMILE,'images/scholarblue.webp':SCHOLARBLUE_SMILE}[img]||img;
  return img;
 }
 function show(img,speaker,text,choices){
@@ -2282,7 +2282,7 @@ const EXPLORE_PLACES=[
  {id:'ruins',icon:'🏝️',name:'浮遊島の遺跡',desc:'空に浮かぶ島の遺跡。レアアイテムの宝庫だが、強い魔物が巣くっている。',encounter:0.55,weights:[20,40,40],enemy:{name:'遺跡の守護獣',icon:'🦁',hp:140,dmg:[13,22]},find:'崩れた祭壇の下に、封印の布に包まれたものが眠っていた。',trap:'遺跡の罠が作動して、魔力の矢がかすめた。',calm:'浮遊島から学園を一望した。風が気持ちよく、やる気が湧いてきた。'}
 ];
 const EXPLORE_LINE={"ruby": "ルビア「ん、なんか匂う。竜の鼻はごまかせないんだよ。……ほら、あんたの足元、掘ってみな。あたしの勘、当たるから」", "cyan": "シアン「ふふ、足跡の間隔が変わってる。誰かがここで立ち止まった証拠だね。……ほら、その下。僕の読み通りでしょ」", "rose": "ロゼリア「ピクが騒いでいるわ。あの子、光るものには目がないの。……あら、ほんと。あなたの足元、見てみなさい」", "ignis": "イグニス「おい、今なんか燃える匂いしなかったか？ 俺の炎が勝手に反応してる。……ここだ、絶対なんか埋まってるぜ」", "crimson": "セイン「へへ、俺の糸が引っ張られてる。運命の糸ってやつは、面白いものに絡まるんだよ。ほら、こっち辿ってみな」", "volt": "ライガ「待て。空気がピリッとした。雷は嘘をつかない。……あの影の裏だ。俺より先に見つけたのは、雷のほうだな」", "void": "ノクト「……止まれ。魔剣が震えている。……ここだ。掘れ。……{P}、手が空いてるなら手伝え」", "mono": "ハル「ふむ、床の模様、ここだけ一枚ずれてる。誰かが隠したんだろうね。……ほら、開けてみなよ。たぶん当たり」", "melty": "ミラ「ねえねえ、わたしのハートがドキドキしてるの♡ こういう時はね、素敵なものが近くにあるんだよ。ほら、あそこ♡」", "necro": "モルガ「……静かに。死者の声が、ここを指している。……怖くない。拾って。……あなたが拾えば、呪われない」", "fallen": "ルカ「ふふ、上から見るとよく分かるんだよね、こういうの。あの茂み、形が不自然だろ？ 降りて確かめてみようか」", "elf": "シルヴェ「……氷の星が、わずかに震えた。魔力の残り香がここに集まっている。僕の感覚は外れない。足元を見たまえ」", "chrono": "ティオ「ああ、これね。僕、さっきの時間で見たよ。……ほら、あの石の下。未来の僕が『当たり』って言ってた」", "glacier": "レイ「……結晶が曇った。近くに何かある証拠だ。あそこ、掘ってみろ。……俺の氷は、こういう時だけ正直なんだ」", "blackrose": "ヴェル「……お待ちください。黒薔薇の棘が、そちらを向いています。何かあるはずです。あなた、足元をご覧なさい」", "seraph": "セラフィ「あの、十字架が少し温かくなって……。きっと、誰かの忘れ物か、導きだと思います。ほら、あの光の先です」", "ember": "フレア「コエンが騒いでる！ あたしの相棒、光るもの大好きなんだ。……ほらほら、あそこ！ コエンの目、輝いてるでしょ」", "ghost": "ミコ「……あの髑髏が、こっちを見てる。……何かあるみたい。……{P}、怖くないよ。……拾ってあげて」", "dream": "ネム「ん……夢の中で見た場所だぁ……。星の枕が教えてくれたの。……あの木の根っこ、掘ってみて……たぶんあるよ」", "snake": "セト「ヒッヒッ、俺の蛇が舌を出してる。あんたには分からない匂いがするんだよ。……ほら、あの岩の裏。行ってみな」", "aegis": "ユーリ「待って、盾の紋章が光った。守るべきものが近くにある合図だ。……あそこだね。僕が先に行くから、ついてきて」", "verde": "エメラ「ふふ、私の瞳が渦巻いてるでしょう？ 何か隠されてる場所では、こうなるの。……ほら、あの棚の奥よ」", "violetknight": "ヴィオラ「……足音の響きが違う。床の下に空洞がある。騎士の耳はごまかせない。ここを開けてみよう」", "catlantern": "フェリ「にゃは、ランタンの子がピカッて光った！ 暗いところの宝物、見つけるの得意なんだ。ほら、あの隅っこだよ」", "voodoo": "ラヴィ「ふふ、この子が震えてる。呪いの人形って、面白いものに反応するのよ。……ほら、糸の先。辿ってみて」", "aqualily": "リーリア「……水の流れが、ここで止まってる。……何か、沈んでる。……{P}、手を入れてみて。……大丈夫、見えてるから」", "prim": "プリム「……星が、呼んでる。あの子も、そっちを指してる。……影が濃い場所に、隠れてるみたい。……見てみて」", "abyss": "カイ「……禁書のページが、勝手にめくれた。深海のものは、隠れたものを好む。……あの水たまりの底だ。拾ってみろ」", "alchemist": "ユーリス「あ、試薬が色を変えた！ 近くに魔力の濃いものがある証拠だよ。……ほら、あの石の裏。実験開始だね」", "prism": "ルミナ「見て見て、虹色の光が跳ねてる！ 結晶の角が反応してるんだ。……あそこ、あの光の先に何かあるよ」", "demonpink": "アゼル「ねえねえ、僕の尻尾が勝手に揺れてる。悪魔の勘って、当たるんだよ？ 君と二人きりだと、なおさらね。ほら、あの茂み。{P}、一緒に見よう」", "lily": "ユリカ「……百合の香りが、強くなった。……誰かが、大切にしてたものかも。……あの花壇のそば、見てみて」", "shadowwolf": "ガロ「……狼が鼻を鳴らした。獲物の匂いじゃない。……あの影の中だ。俺が先に行く。ついてこい」", "scholarblue": "レオ「……本の上の影の人形が、ページを叩いてる。ここに何かあるってことだね。……ほら、あの本棚の裏だよ」", "spiral": "ノイ「あっ、スケッチブックに勝手に絵が浮かんだ！ 描いてないのに！ ……ほら、この絵の場所、あの木の裏だよ」"};
-function itemCount(){ if(!S.items)S.items={}; return Object.values(S.items).reduce((a,b)=>a+b,0); }
+function itemCount(){ if(!S.items)S.items={}; if(!S.gifts)S.gifts={}; return Object.values(S.items).reduce((a,b)=>a+b,0)+Object.values(S.gifts).reduce((a,b)=>a+b,0); }
 
 const FOOD_SHELF={cookie:3,cupcake:2,tea:5,candy:7};
 const SHOP_ITEM_PRICE={potion:300,candy:350,quill:500,bouquet:600,clover:900,moon:1100,bomb:1000,amulet:1000,hourglass:1300,scale:2200,bookmark:1800,rainbow:2000,goldkey:2600};
@@ -2303,7 +2303,8 @@ function spoilSync(){
  }); };
  sync('g',S.gifts); sync('i',S.items);
 }
-function spoilAdd(src,id){ if(!FOOD_SHELF[id])return; spoilSync(); S.spoil[spoilKey(src,id)].push({got:S.day,n:1,rotten:false}); }
+// Callers increment the inventory first; spoilSync adds exactly one batch for the new item.
+function spoilAdd(src,id){ if(!FOOD_SHELF[id])return; spoilSync(); }
 function spoilCount(src,id,rotten){ spoilSync(); return (S.spoil[spoilKey(src,id)]||[]).filter(b=>!!b.rotten===!!rotten).reduce((a,b)=>a+b.n,0); }
 function spoilConsume(src,id,rotten){
  if(!FOOD_SHELF[id])return false;
@@ -2424,8 +2425,9 @@ function itemMenu(){
  if(S.itemFlags&&S.itemFlags.key)flags.push('🗝️黄金の鍵（次の探索で宝箱確定）');
  if(S.itemFlags&&S.itemFlags.bomb)flags.push('💣爆発ポーション（次のバトルで敵に50ダメージ）');
  if(S.itemFlags&&S.itemFlags.amulet)flags.push('🧿守護のお守り（次のバトルで被ダメージ半分）');
- show('', '🎒 アイテム', '所持アイテム：'+itemCount()+'個　回復ポーション：'+(S.potions||0)+'個'+(flags.length?'\n効果中：'+flags.join('／'):'')+(owned.length?'\n使いたいアイテムを選んでください（使うのは行動を消費しません）。':'\nまだアイテムを持っていません。探索で手に入ります。'),
-  owned.flatMap(id=>{
+ const goodsOwned=SHOP_GOODS.filter(g=>(S.gifts[g.id]||0)>0);
+ show('', '🎒 アイテム', '所持アイテム：'+itemCount()+'個　回復ポーション：'+(S.potions||0)+'個'+(flags.length?'\n効果中：'+flags.join('／'):'')+((owned.length||goodsOwned.length||(S.potions||0)>0)?'\n使いたいアイテムを選んでください（使うのは行動を消費しません）。購買部や店で買った食べ物じゃない持ち物は、選ぶとクラスメイトにプレゼントできます（渡す時に1行動）。':'\nまだアイテムを持っていません。探索や買い物で手に入ります。'),
+  ((S.potions||0)>0?[{label:'🧪 回復ポーション ×'+S.potions+' ― バトルで使うとHP+35（購買部からプレゼントもできる）',next:()=>show('','🎒 アイテム','🧪 回復ポーションは'+S.potions+'個持っている。バトル中に使うとHPが35回復する。クラスメイトにプレゼントしたい時は、購買部の「持ち物をクラスメイトにプレゼントする」から渡せる。',[{label:'続けてアイテムを見る',next:()=>itemMenu()},{label:'学園生活に戻る',next:()=>hub()}])}]:[]).concat(owned.flatMap(id=>{
     if(id==='candy'){
       const opts=[]; const fresh=spoilCount('i','candy',false), rot=spoilCount('i','candy',true);
       if(fresh>0)opts.push({label:'🍬 星屑キャンディ ×'+fresh+' ― 食べるとMP+30'+foodFreshNote('i','candy'),next:()=>eatFood('i','candy',false)});
@@ -2438,7 +2440,9 @@ function itemMenu(){
     if(fresh>0)opts.push({label:g.icon+' '+g.name+' ×'+fresh+' ― 自分で食べる／飲む'+foodFreshNote('g',g.id),next:()=>eatFood('g',g.id,false)});
     if(rot>0)opts.push({label:'🤢 腐った'+g.name+' ×'+rot+' ― 食べると体調を崩すかも',next:()=>eatFood('g',g.id,true)});
     return opts;
-  })).concat([{label:'学園生活に戻る',next:()=>hub()}]));
+  })).concat(SHOP_GOODS.filter(g=>!FOOD_SHELF[g.id]&&(S.gifts[g.id]||0)>0).map(g=>(
+    {label:g.icon+' '+g.name+' ×'+S.gifts[g.id]+' ― '+g.cat+'（プレゼントできる）',next:()=>giftPickChar({id:g.id,name:g.name,icon:g.icon,cat:g.cat,src:'g',rotten:false,fromItem:true})}
+  ))).concat([{label:'学園生活に戻る',next:()=>hub()}])));
 }
 function useItem(id){
  if(!S.items||!(S.items[id]>0))return;
@@ -2678,14 +2682,14 @@ const SEASON_EVENTS=[
    {label:'日陰でかき氷を食べる',text:'冷たいかき氷で涼みながら、のんびり過ごした。',aff:1,mp:20}]},
  {season:1,day:12,icon:'🎆',name:'夏祭り',desc:'学園の夏祭りだ。屋台が並び、夜には花火が上がる。',choices:[
    {label:'屋台を巡って食べ歩く',text:'焼きそばに綿あめ、祭りの味を楽しんだ。',aff:2,score:20,money:-200},
-   {label:'射的で景品を狙う',text:'魔法の射的で見事に景品を撃ち落とした！',aff:2,score:30,money:300},
+   {label:'射的で景品を狙う',text:'魔法の射的で見事に景品を撃ち落とした！',aff:2,score:30,money:300,item:['i','clover']},
    {label:'花火を眺める',text:'夜空に咲く花火を、みんなで見上げた。',aff:3,score:20}]},
  {season:2,day:5,icon:'🎪',name:'学園祭',desc:'年に一度の学園祭だ。各クラスが模擬店や出し物を競い合っている。',choices:[
    {label:'模擬店を手伝う',text:'大忙しだったが、売り上げは上々。先生にも評価された。',aff:2,grade:10,money:500},
    {label:'魔法ショーに出演する',text:'観客の拍手喝采を浴びた。',aff:2,score:40,grade:5},
    {label:'出し物を巡って楽しむ',text:'いろんなクラスの出し物を楽しんだ。',aff:3,score:20}]},
  {season:2,day:12,icon:'🎃',name:'ハロウィン',desc:'ハロウィンの夜。仮装したクラスメイトたちが寮を巡っている。',choices:[
-   {label:'仮装して寮を巡る',text:'お菓子をたくさんもらって、楽しい夜になった。',aff:3,score:20,money:200},
+   {label:'仮装して寮を巡る',text:'お菓子をたくさんもらって、楽しい夜になった。',aff:3,score:20,money:200,item:['g','cookie']},
    {label:'魔法で本物そっくりの幽霊を出す',text:'みんなを驚かせて大成功。ちょっと怒られたけど。',aff:2,score:30},
    {label:'お菓子作りを手伝う',text:'かぼちゃのタルトを焼いて、みんなに振る舞った。',aff:2,hp:20}]},
  {season:3,day:5,icon:'⛄',name:'雪合戦大会',desc:'校庭に雪が積もり、雪合戦大会が開かれている。',choices:[
@@ -2693,7 +2697,7 @@ const SEASON_EVENTS=[
    {label:'氷魔法で雪の城を作る',text:'立派な雪の城ができて、みんなの拠点になった。',aff:2,score:30,grade:5},
    {label:'暖かい飲み物を配る',text:'冷えた体に温かいココアが染み渡った。',aff:2,mp:20}]},
  {season:3,day:12,icon:'🎄',name:'クリスマス',desc:'クリスマスの夜。談話室に大きなツリーが飾られ、プレゼント交換会が開かれている。',choices:[
-   {label:'プレゼント交換に参加する',text:'素敵なプレゼントをもらって、温かい気持ちになった。',aff:3,score:20,money:300},
+   {label:'プレゼント交換に参加する',text:'素敵なプレゼントをもらって、温かい気持ちになった。',aff:3,score:20,money:300,item:['g','plush']},
    {label:'ツリーに魔法の光を灯す',text:'ツリーが星のように輝き、歓声が上がった。',aff:2,score:30,grade:5},
    {label:'みんなでケーキを食べる',text:'甘いケーキと笑い声で、幸せな夜になった。',aff:2,hp:20}]}];
 function seasonDay(){ return ((S.day||1)-1)%15+1; }
@@ -2778,6 +2782,7 @@ function eventResult(ev,c,ch){
  if(ch.money){ S.money=Math.max(0,(S.money||0)+ch.money); notes.push('所持金'+(ch.money>0?'+':'')+ch.money+'円'); }
  if(ch.hp){ S.hp=Math.max(1,Math.min(S.maxHp,S.hp+ch.hp)); notes.push('HP'+(ch.hp>0?'+':'')+ch.hp); }
  if(ch.mp){ S.mp=Math.min(S.maxMp,S.mp+ch.mp); notes.push('MP+'+ch.mp); }
+ if(ch.item){ const info=outingProductInfo(ch.item); notes.push('🎁 '+outingGainProduct(info)+'を受け取った（所持アイテムに入った）'); }
  updateHud();
  show(c?c.img:'',ev.icon+' '+ev.name,ev.desc+'\n\n'+ch.text+(c?'\n'+c.name+'も楽しそうだった。':'')+'\n\n（'+notes.join('、')+'）',
   [{label:'学園生活に戻る',next:()=>hub()}]);
@@ -2966,7 +2971,7 @@ function giftPickChar(g){
   if(!blocked)d.onclick=()=>giveGift(c,g);
   grid.appendChild(d); });
  area.appendChild(grid);
- const box=$('choices'); const b=document.createElement('button'); b.className='choice'; b.textContent='やめる'; b.onclick=()=>giftPickItem(); box.appendChild(b);
+ const box=$('choices'); const b=document.createElement('button'); b.className='choice'; b.textContent='やめる'; b.onclick=()=>g.fromItem?itemMenu():giftPickItem(); box.appendChild(b);
 }
 const RETURN_LINE={"seraph": {"candy": "セラフィ「{I}を私に？ ありがとうございます、{P}さん。嬉しいです。お返しに星屑キャンディを差し上げますね。祈りを込めておきましたから、疲れた時に食べてください」\nセラフィは微笑んで、きらきら光るキャンディを手渡してくれた。", "quill": "セラフィ「{I}を私に？ ありがとうございます、{P}さん。お返しに集中の羽ペンを差し上げますね。祈りを込めてありますから、勉強の時に使うと心が落ち着きますよ」\nセラフィは白い羽ペンをそっと手渡してくれた。", "bouquet": "セラフィ「{I}を私に？ ありがとうございます、{P}さん。嬉しいです。お返しに花束をどうぞ。礼拝堂の庭で摘んだ花です」\nセラフィは微笑んで、小さな花束を手渡してくれた。", "clover": "セラフィ「{I}を私に？ ありがとうございます、{P}さん。お返しに幸運の四つ葉を差し上げますね。見つけた時、{P}さんの顔が浮かんだんです」\nセラフィは押し花にした四つ葉を手渡してくれた。"}, "ghost": {"candy": "ミコ「……{I}、私に……？ ……ありがとう。……お返しに、星屑キャンディ。……青い炎で少し温めてある。……甘いよ」\nミコは小さなキャンディをそっと差し出した。", "quill": "ミコ「……{I}、私に……？ ……ありがとう。……お返しに、集中の羽ペン。……霊たちが静かにしてくれる羽根で作った」\nミコは青く光る羽ペンをそっと差し出した。", "bouquet": "ミコ「……{I}、私に……？ ……ありがとう。……お返しに、花束。……墓地の隅で咲いてた花。……綺麗でしょう」\nミコは淡い色の花束をそっと差し出した。", "clover": "ミコ「……{I}、私に……？ ……ありがとう。……お返しに、幸運の四つ葉。……霊が教えてくれた場所にあった」\nミコは小さな四つ葉をそっと差し出した。"}, "dream": {"candy": "ネム「ん……{I}？ ありがとう、{P}……。お返しに星屑キャンディをあげるね……。夢の中で拾った星みたいに、甘いよ……」\nネムは眠そうに微笑んで、きらきらするキャンディを渡してくれた。", "quill": "ネム「ん……{I}？ ありがとう、{P}……。お返しに集中の羽ペン……。枕の下に入れると、勉強の夢が見れるかも……」\nネムは眠そうに微笑んで、ふわふわの羽ペンを渡してくれた。", "bouquet": "ネム「ん……{I}？ ありがとう、{P}……。お返しに花束をあげるね……。夢の中で摘んだみたいに、ふわふわしてるよ……」\nネムは眠そうに微笑んで、小さな花束を渡してくれた。", "clover": "ネム「ん……{I}？ ありがとう、{P}……。お返しに幸運の四つ葉……。夢の中で見つけた場所に、本当にあったの……」\nネムは眠そうに微笑んで、四つ葉を渡してくれた。"}, "alchemist": {"candy": "ユーリス「わあ、{I}！ ちょうど実験の材料に欲しかったんだ。{P}、ありがとう。お返しに星屑キャンディ、僕の特製だよ。食べると少しだけ光るけど、たぶん大丈夫」\n（ユーリスは嬉しそうにキャンディを差し出した）", "quill": "ユーリス「わあ、{I}！ ありがとう、{P}。お返しに集中の羽ペン、実験で作ったんだ。書くほど頭が冴えるはずだよ」\n（ユーリスは嬉しそうに羽ペンを差し出した）", "bouquet": "ユーリス「わあ、{I}！ ありがとう、{P}。お返しに花束をどうぞ。薬草を混ぜてあるから、普通の花束より長持ちするよ」\n（ユーリスは嬉しそうに花束を差し出した）", "clover": "ユーリス「わあ、{I}！ ありがとう、{P}。お返しに幸運の四つ葉、栽培実験で増やしたんだ。効果は保証するよ」\n（ユーリスは嬉しそうに四つ葉を差し出した）"}, "lily": {"candy": "ユリカ「……{I}、私に？ ありがとう、{P}。……嬉しい。お返しに星屑キャンディを。……百合の蜜を少し混ぜてあるから、優しい甘さだと思う」\n（ユリカは頬を染めながら、そっとキャンディを差し出した）", "quill": "ユリカ「……{I}、私に？ ありがとう、{P}。……嬉しい。お返しに集中の羽ペンを。……白百合の茎で作ったの。勉強の時に使って」\n（ユリカは頬を染めながら、そっと羽ペンを差し出した）", "bouquet": "ユリカ「……{I}、私に？ ありがとう、{P}。……嬉しい。お返しに、この花束を。……白百合を中心に束ねたから、部屋に飾って」\n（ユリカは頬を染めながら、そっと花束を差し出した）", "clover": "ユリカ「……{I}、私に？ ありがとう、{P}。……嬉しい。お返しに幸運の四つ葉を。……百合畑の隅で見つけたの。{P}に、いいことがありますように」\n（ユリカは頬を染めながら、そっと四つ葉を差し出した）"}};
 function giftAvailable(g){
@@ -3046,7 +3051,7 @@ function giveGift(c,g){
  if(consumed){ if(!g.rotten)addStat('gift'); giftConsume(g); }
  updateHud();
  show(c.img,c.name,line.split('{I}').join(g.name).split('{P}').join(S.name)+'\n\n'+eff+'\n\n📊 成績ポイント-3（現在 '+S.grade+'点）　残り行動：'+S.actions+'回',[
-  {label:'購買部に戻る',next:()=>shopMenu()},
+  g.fromItem?{label:'アイテムに戻る',next:()=>itemMenu()}:{label:'購買部に戻る',next:()=>shopMenu()},
   {label:'学園生活に戻る',next:()=>hub()}]);
 }
 function pickSupport(nextLabel,after,purpose){
@@ -3332,7 +3337,7 @@ function nextDay(auto){
  if((S.sleepDebt||0)>=3&&Math.random()<0.3){ const overHoliday=isHoliday(S.day); S.day++; if(!overHoliday)S.grade=Math.max(0,(S.grade===undefined?650:S.grade)-15); S.sleepDebt=0; oversleepNote='😱 睡眠不足が限界で、行動する前に丸一日寝てしまった！ 勝手に日付が進んで、1日分の行動を無駄にしてしまった…'+(overHoliday?'（寝過ごした日は学校が休みだったので、欠席扱いにはならなかった）':'（成績ポイント-15、現在 '+S.grade+'点）')+'\n\n'; }
  S.hp=S.maxHp; S.mp=S.maxMp; S.potions=Math.max(3,S.potions||0); S.dayActionsUsed=0; S.talked={}; S.attended={}; S.actions=10;
  const spoiledNow=spoilCheck();
- const spoilNote=spoiledNow>0?'\n\n🤢 持ち物の食べ物が'+spoiledNow+'個、腐ってしまった…。早く食べるか、誰かに渡すか、捨てるしかない。':'';
+ const spoilNote=spoiledNow>0?'\n\n🤢 持ち物の食べ物が'+spoiledNow+'個、腐ってしまった…。早く食べるか、誰かに渡すしかない。':'';
  const sickNote=isSick()?'\n\n🤢 まだ体調不良が続いている。あと'+(S.sickUntil-S.day)+'日は、寮の自室で眠る以外の行動ができない。':(S.sickUntil&&S.day>=S.sickUntil?'\n\n💪 体調が回復した！ 今日から普通に行動できる。':'');
  if(S.sickUntil&&S.day>=S.sickUntil)S.sickUntil=0;
  const sulked=[];
@@ -4562,6 +4567,57 @@ function outingReturnEstimate(dist){ const used=(S.dayActionsUsed||0)+dist; retu
 // money never decreases on these, whatever the character's pay style.
 const OUTING_NOSHOP_LINE={void:'……買い物じゃない。……金は、いらない。……歩くだけだ',necro:'……今日は、眺めるだけ。……お金は、使わないわ。……静かに歩きましょう',ghost:'……今日は、本を眺めるだけ。……お金、使わないから……大丈夫',dream:'んぅ……公園で寝るだけだから、お金はいらないよ……財布、なくても平気……',snake:'買い物に来たわけじゃねえよ、あんた。裏通りをぶらぶらするだけだ。財布はしまっとけ',aegis:'今日は見回りだから、買い物はしないよ。{P}の財布はしまっておいて。困ってる人がいないか、一緒に見て回ろう',abyss:'今日は本を眺めるだけだ。買わない以上、{P}の金もいらない。静かについてきなよ',spiral:'今日はスケッチするだけだよ。お金は使わないから、財布がなくても平気。噴水、綺麗だね',aqualily:'……今日は、噴水を見るだけ。買い物はしないから、お金はいらないの。……水の音、聞いてて'};
 function outingShopping(c){ return !OUTING_NOSHOP_LINE[c.id]; }
+// Products sold at the shop each shopping outing visits. Own-share
+// characters let the player choose and pay; treat characters buy the
+// chosen product (the expensive one may strain them, as before).
+const OUTING_SHOP_PRODUCTS={
+ cyan:{shop:'古書店',items:[['g','book'],['g','pen'],['i','quill']]},
+ elf:{shop:'高級な紅茶専門店',items:[['g','tea'],['g','cookie'],['g','cupcake']]},
+ glacier:{shop:'スポーツ用品店',items:[['i','potion'],['i','candy'],['i','amulet']]},
+ scholarblue:{shop:'古書店',items:[['g','book'],['i','quill'],['i','bookmark']]},
+ rose:{shop:'紅茶専門店',items:[['g','tea'],['g','cookie'],['g','cupcake']],expensive:['g','pendant']},
+ chrono:{shop:'時計屋と雑貨店',items:[['g','plush'],['g','pen'],['i','quill']],expensive:['i','hourglass']},
+ blackrose:{shop:'静かな喫茶店',items:[['g','tea'],['g','cookie'],['g','cupcake']],expensive:['g','pendant']},
+ seraph:{shop:'パン屋',items:[['g','cookie'],['g','cupcake'],['g','tea']],expensive:['g','pendant']},
+ violetknight:{shop:'武具屋',items:[['i','potion'],['i','amulet'],['g','cookie']],expensive:['g','pendant']},
+ lily:{shop:'花屋',items:[['i','bouquet'],['g','rosebouquet'],['g','tea']],expensive:['g','pendant']}
+};
+function outingProductInfo(prod){
+ const src=prod[0],id=prod[1];
+ if(src==='g'){ const g=SHOP_GOODS.find(x=>x.id===id); return {src,id,icon:g.icon,name:g.name,price:g.price,desc:g.cat}; }
+ const it=ITEMS[id]; return {src,id,icon:it.icon,name:it.name,price:SHOP_ITEM_PRICE[id],desc:it.desc};
+}
+function outingCheapest(c){
+ const d=OUTING_SHOP_PRODUCTS[c.id]; if(!d)return 0;
+ return Math.min(...d.items.map(prod=>outingProductInfo(prod).price));
+}
+function outingGainProduct(info){
+ if(info.src==='g'){ if(!S.gifts)S.gifts={}; S.gifts[info.id]=(S.gifts[info.id]||0)+1; spoilAdd('g',info.id); }
+ else gainItem(info.id);
+ return info.icon+' '+info.name;
+}
+function outingShopMenu(c,dist,msg){
+ const d=OUTING_SHOP_PRODUCTS[c.id];
+ const pay=OUTING_PAY[c.id];
+ const treat=pay==='treat';
+ const line=treat?OUTING_TREAT_DATA[c.id].choose:OUTING_PAY_DATA[c.id];
+ const choices=d.items.map(prod=>{
+  const info=outingProductInfo(prod);
+  const afford=treat||(S.money||0)>=info.price;
+  return {label:info.icon+' '+info.name+'（'+info.price+'円）― '+info.desc+(afford?'':'（所持金が足りない）'),
+   next:()=>afford?outingGo(c,dist,{tier:'normal',info}):outingShopMenu(c,dist,'所持金が足りない…（'+info.name+'は'+info.price+'円、所持金は'+(S.money||0)+'円）')};
+ });
+ if(treat&&d.expensive){
+  const info=outingProductInfo(d.expensive);
+  choices.push({label:'💎 高いもの：'+info.icon+' '+info.name+'（'+info.price+'円）― '+info.desc+'（無理をさせてしまうかも）',
+   next:()=>outingGo(c,dist,{tier:'expensive',info})});
+ }
+ choices.push({label:treat?'何も買ってもらわない':'何も買わない',next:()=>outingGo(c,dist,'none')});
+ show(c.img,'🏙️ 外出中','街へ出かけた。\n\n'+c.name+'と'+d.shop+'に来た。\n\n'+c.name+'「'+line+'」\n\n'+(msg?msg+'\n\n':'')+(treat?c.name+'が奢ってくれるようだ。買ってもらうものを選ぼう。高いものを選ぶと、無理をさせてしまうかもしれない。':'自分の分は自分で払う。何を買う？（所持金 '+(S.money||0)+'円）'),choices);
+}
+// Characters whose outing scene has them buy the player something
+// (a drink, a crepe, a skewer, half a bun): it goes into the items.
+const OUTING_BOUGHT_GIFT={crimson:['g','tea'],verde:['g','cupcake'],shadowwolf:['g','cookie'],glacier:['g','cookie']};
 function outingBanned(){ return !!(S.outingBanUntil&&S.day<S.outingBanUntil); }
 function outingAbsoluteRefuse(c){
  if(isGone(c.id))return goneLabel(c.id);
@@ -4591,7 +4647,7 @@ function outingMenu(){
  if(outingBanned()){ show('','🚫 外出禁止中','帰りが遅いことが続いたため、先生から外出禁止を言い渡されている。\nあと'+(S.outingBanUntil-S.day)+'日は外出できない。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
  const slot=timeSlot();
  if(slot===0||slot>=4){ show('','🏙️ 外出に誘う','外出していいのは朝から夕方までだ。今は'+TIME_SLOTS[slot]+'なので、外には出られない。',[{label:'学園生活に戻る',next:()=>hub()}]); return; }
- show('','🏙️ 外出に誘う（'+dayLabel()+' '+timeLabel()+'）','クラスメイトを誘って街へ出かけよう。かかる時間は行き先次第（近場は2行動、遠い場所は5行動）。仲の良い子は基本断らないが、仲の悪い子は断られやすい。\n'+(isHoliday()?'🎌 今日は学校が休み。授業がないので、朝から誰でも誘える。':slot===3?'📅 今日は授業がある日だけど、今は放課後。真面目な子も誘える。':'📅 今日は授業がある日。今は授業中なので、誘って乗ってくれるのはサボリ魔だけ。真面目な子は「放課後まで待って」「休みの日に」と言う（断りではないので、夕方に誘い直せる）。')+'\n門限は夜まで。夜までに帰れば遅刻ではないが、深夜に帰ると遅刻で先生に説教され、成績が下がり、行動回数を無駄に消費する。何度も繰り返すと外出禁止になる。'+(slot===3?((S.dayActionsUsed||0)>=7?'\n⚠️ もう夕方遅い。近場でも深夜帰りになって遅刻するかもしれない。':'\n今は夕方。近場なら夜帰りで門限セーフだが、遠い場所は深夜帰りで遅刻する。'):'')+'\n所持金：'+(S.money||0)+'円（お金が減るのは買い物に行く外出だけ。公園や散歩など、買い物じゃない外出では減らない。パシリにしている相手と買い物に行く時は、所持金が'+OUTING_WALLET_MIN+'円未満だと財布を見せろと言われて断る）',
+ show('','🏙️ 外出に誘う（'+dayLabel()+' '+timeLabel()+'）','クラスメイトを誘って街へ出かけよう。かかる時間は行き先次第（近場は2行動、遠い場所は5行動）。仲の良い子は基本断らないが、仲の悪い子は断られやすい。\n'+(isHoliday()?'🎌 今日は学校が休み。授業がないので、朝から誰でも誘える。':slot===3?'📅 今日は授業がある日だけど、今は放課後。真面目な子も誘える。':'📅 今日は授業がある日。今は授業中なので、誘って乗ってくれるのはサボリ魔だけ。真面目な子は「放課後まで待って」「休みの日に」と言う（断りではないので、夕方に誘い直せる）。')+'\n門限は夜まで。夜までに帰れば遅刻ではないが、深夜に帰ると遅刻で先生に説教され、成績が下がり、行動回数を無駄に消費する。何度も繰り返すと外出禁止になる。'+(slot===3?((S.dayActionsUsed||0)>=7?'\n⚠️ もう夕方遅い。近場でも深夜帰りになって遅刻するかもしれない。':'\n今は夕方。近場なら夜帰りで門限セーフだが、遠い場所は深夜帰りで遅刻する。'):'')+'\n所持金：'+(S.money||0)+'円（お金が減るのは買い物に行く外出だけ。公園や散歩など、買い物じゃない外出では減らない。自分の分だけ払う子や奢ってくれる子と買い物に行くと、行った店で商品を選んで買える。パシリにしている相手と買い物に行く時は、所持金が'+OUTING_WALLET_MIN+'円未満だと財布を見せろと言われて断る）',
   [{label:'やめておく',next:()=>hub()}]);
  const area=$('pickArea'); const g=document.createElement('div'); g.className='grid';
  aliveChars().forEach(c=>{
@@ -4717,11 +4773,8 @@ function outingReturn(c,text,late,shown){
  show(c.img,'🏙️ 外出から帰る',finalText,over?[{label:'朝を迎える（徹夜してしまった…）',next:()=>nextDay(true)}]:[{label:'学園生活に戻る',next:()=>hub()}]);
 }
 function outingGo(c,dist,treatChoice){
- if(!treatChoice&&S.pasiri!==c.id&&OUTING_PAY[c.id]==='treat'&&outingShopping(c)){
-  show(c.img,'🏙️ 外出中','街へ出かけた。\n\n'+c.name+'「'+OUTING_TREAT_DATA[c.id].choose+'」\n\n'+c.name+'が奢ってくれるようだ。基本何でも買ってもらえそうだが、高いものを選ぶと無理をさせてしまうかもしれない。',
-   [{label:'普通のものを選ぶ',next:()=>outingGo(c,dist,'normal')},
-    {label:'高いものを選ぶ',next:()=>outingGo(c,dist,'expensive')},
-    {label:'何も買ってもらわない',next:()=>outingGo(c,dist,'none')}]);
+ if(!treatChoice&&S.pasiri!==c.id&&outingShopping(c)&&OUTING_SHOP_PRODUCTS[c.id]&&(OUTING_PAY[c.id]==='treat'||(OUTING_PAY[c.id]==='own'&&(S.money||0)>=outingCheapest(c)))){
+  outingShopMenu(c,dist);
   return;
  }
  if(dist==='secret')dist=Math.random()<0.5?5:2;
@@ -4752,23 +4805,33 @@ function outingGo(c,dist,treatChoice){
    if(OUTING_ZERO_ANGRY[c.id]){ affGain=-3; note='お金がないと分かると、露骨に不機嫌になってしまった。'; }
    else { affGain=2; note='お金がなくても笑って済ませてくれた。'; }
   }
-  else if(money0&&pay==='own'){
+  else if(pay==='own'&&(S.money||0)<outingCheapest(c)){
    zeroLine=OUTING_MOCK_DATA[c.id]; affGain=0; noScore=true;
    note='何も買わないのでバカにされてしまい、好感度も上がらず時間だけが経ってしまった。';
   }
   else if(pay==='treat'){
-   if(treatChoice==='expensive'){
-    if(Math.random()<0.7){ affGain=-2; if(!S.outingTreatStrain)S.outingTreatStrain={}; S.outingTreatStrain[c.id]=S.day; note=c.name+'は無理をして高いものを買ってくれたが、少し困った顔をしていた。次に誘う時、断られるかもしれない。'; }
+   if(treatChoice&&treatChoice.tier==='expensive'){
+    if(Math.random()<0.7){ affGain=-2; if(!S.outingTreatStrain)S.outingTreatStrain={}; S.outingTreatStrain[c.id]=S.day; note=c.name+'は無理をして'+outingGainProduct(treatChoice.info)+'を買ってくれた（所持アイテムに入った）が、少し困った顔をしていた。次に誘う時、断られるかもしれない。所持金は減らなかった。'; }
     else { affGain=1; note='高いものはさすがに買えなかったようで、'+c.name+'は申し訳なさそうにしていた。'; }
    }
    else if(treatChoice==='none'){ affGain=3; note='何も買ってもらわず、一緒に街を歩いた。'; }
-   else { affGain=4; note=c.name+'が好きなものを買ってくれた。所持金は減らなかった。'; }
+   else if(treatChoice&&treatChoice.info){ affGain=4; note=c.name+'が'+outingGainProduct(treatChoice.info)+'を買ってくれた。所持アイテムに入った。所持金は減らなかった。'; }
+   else { affGain=4; note=c.name+'が食事を奢ってくれた。所持金は減らなかった。'; }
   }
   else if(pay==='walk'){ note='自分の分は自分で払ってくれたので、所持金は減らなかった。'; }
-  else if(pay==='own'){ cost=Math.min(Math.max(0,S.money||0),200+Math.floor(Math.random()*3)*100); affGain=2; note='自分の分だけ払った。'; }
+  else if(pay==='own'){
+   affGain=2;
+   if(treatChoice==='none'){ note='何も買わずに店を出た。所持金は減らなかった。'; }
+   else if(treatChoice&&treatChoice.info){ cost=treatChoice.info.price; note=OUTING_SHOP_PRODUCTS[c.id].shop+'で'+outingGainProduct(treatChoice.info)+'を買った。所持アイテムに入った。自分の分だけ払った。'; }
+   else { cost=Math.min(Math.max(0,S.money||0),200+Math.floor(Math.random()*3)*100); note='自分の食事代だけ払った。'; }
+  }
   else if(pay==='nowallet'){ cost=Math.min(Math.max(0,S.money||0),300+Math.floor(Math.random()*6)*100); note='財布を持ってきていなかったので、代わりに払った。'; }
   else { cost=Math.min(Math.max(0,S.money||0),500+Math.floor(Math.random()*6)*100); note=c.name+'の分まで奢らされた。'; }
   S.money=Math.max(0,(S.money||0)-cost);
+  if(OUTING_BOUGHT_GIFT[c.id]&&!zeroLine){
+   const giftInfo=outingProductInfo(OUTING_BOUGHT_GIFT[c.id]);
+   note+=' '+c.name+'が買ってくれた'+outingGainProduct(giftInfo)+'が所持アイテムに入った。';
+  }
   const g=bond(c.id,affGain);
   if(!noScore)S.score=(S.score||0)+10;
   costText=(zeroLine?'\n\n'+c.name+'「'+zeroLine+'」':line)+'\n\n'+note+'（所持金-'+cost+'円／'+c.name+'の好感度'+(g>0?'+'+g:g<0?g:'±0')+(noScore?'':'／スコア+10')+'）';
